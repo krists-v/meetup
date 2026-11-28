@@ -12,12 +12,11 @@
         <x-ui.shell>
             @include('games.partials.starting-soon', ['stripClass' => 'mx-auto w-full max-w-5xl px-4 pt-8'])
 
-            <section class="bg-ink text-white">
             <div class="mx-auto grid w-full max-w-5xl items-center gap-12 px-4 py-16 lg:grid-cols-2 lg:py-24">
                 <div class="space-y-6">
-                    <h1 class="text-5xl font-bold tracking-tight sm:text-6xl">Bored at home? <span class="text-accent">Go play.</span></h1>
-                    <p class="text-xl text-white/80">Less scrolling, more playing.</p>
-                    <p class="max-w-md text-lg text-white/80">See what's on near you. Padel, tennis, bowling, climbing. Then go.</p>
+                    <h1 class="text-5xl font-bold tracking-tight sm:text-6xl">Bored at home? Go play.</h1>
+                    <p class="text-xl text-ink-muted">Less scrolling, more playing.</p>
+                    <p class="max-w-md text-lg text-ink-muted">See what's on near you. Padel, tennis, bowling, climbing. Then go.</p>
                     <div class="grid gap-3">
                         <x-ui.button :href="route('bored')">Bored?</x-ui.button>
                         <x-ui.button variant="secondary" :href="route('games.index')">See what's on</x-ui.button>
@@ -27,9 +26,11 @@
 
                 <div class="mx-auto w-full max-w-sm" aria-hidden="true">
                     <div class="overflow-hidden rounded-card border border-line bg-white shadow-card">
-                        <div class="relative">
-                            <img src="{{ asset('images/sports/padel.svg') }}" alt="" class="aspect-[3/2] w-full object-cover" />
-                            <x-ui.image-pill label="Padel" />
+                        <div class="px-3 pt-3">
+                            <div class="relative overflow-hidden rounded-2xl">
+                                <img src="{{ asset('images/sports/padel.svg') }}" alt="" class="h-48 w-full object-cover" />
+                                <x-ui.image-pill label="Padel" />
+                            </div>
                         </div>
                         <div class="space-y-4 px-5 pb-5 pt-4">
                             <div class="flex items-start justify-between gap-3">
@@ -45,7 +46,7 @@
                             <div class="border-t border-line pt-4">
                                 <div class="flex items-center justify-between gap-3">
                                     <p class="text-base text-ink-muted">Hosted by Alex</p>
-                                    <p class="text-base font-bold tabular-nums text-ink">€5 / person</p>
+                                    <p class="text-base font-bold text-ink">€5 / person</p>
                                 </div>
                                 <x-ui.button tabindex="-1" block class="mt-4">I'm in</x-ui.button>
                             </div>
@@ -53,7 +54,6 @@
                     </div>
                 </div>
             </div>
-            </section>
 
             <main>
                 <section class="mx-auto w-full max-w-5xl px-4 py-16">
@@ -77,10 +77,9 @@
                     @endif
                 </section>
 
-                <section class="bg-ink text-white">
-                <div class="mx-auto w-full max-w-5xl px-4 py-16">
+                <section class="mx-auto w-full max-w-5xl px-4 pb-16">
                     <h2 class="text-3xl font-bold tracking-tight">Rainy day? Go indoors</h2>
-                    <p class="mt-2 max-w-xl text-white/80">Bowling, climbing, padel. The weather can stay outside.</p>
+                    <p class="mt-2 max-w-xl text-ink-muted">Bowling, climbing, padel. The weather can stay outside.</p>
                     <div class="mt-6 flex flex-wrap gap-2">
                         @foreach (App\Models\Event::ACTIVITIES as $slug => $activity)
                             @if (($activity['setting'] ?? null) === 'indoor')
@@ -91,27 +90,23 @@
                             @endif
                         @endforeach
                     </div>
-                </div>
                 </section>
 
-                <section class="mx-auto w-full max-w-5xl px-4 py-16">
+                <section class="mx-auto w-full max-w-5xl px-4 pb-16">
                     <h2 class="text-3xl font-bold tracking-tight">How it works</h2>
                     <ol class="mt-6 grid gap-4 sm:grid-cols-3">
                         <li class="rounded-card border border-line bg-white p-6 shadow-card">
-                            <p class="text-4xl font-bold tracking-tight text-accent">1</p>
-                            <x-ui.icon name="map-pin" class="mt-4 h-6 w-6 text-ink-faint" />
+                            <x-ui.icon name="map-pin" class="h-6 w-6 text-ink-faint" />
                             <h3 class="mt-4 text-lg font-bold">Find a game</h3>
                             <p class="mt-1 text-base text-ink-muted">See what's on near you.</p>
                         </li>
                         <li class="rounded-card border border-line bg-white p-6 shadow-card">
-                            <p class="text-4xl font-bold tracking-tight text-accent">2</p>
-                            <x-ui.icon name="check" class="mt-4 h-6 w-6 text-ink-faint" />
+                            <x-ui.icon name="check" class="h-6 w-6 text-ink-faint" />
                             <h3 class="mt-4 text-lg font-bold">Tap I'm in</h3>
                             <p class="mt-1 text-base text-ink-muted">One tap, and you're on the list.</p>
                         </li>
                         <li class="rounded-card border border-line bg-white p-6 shadow-card">
-                            <p class="text-4xl font-bold tracking-tight text-accent">3</p>
-                            <x-ui.icon name="users" class="mt-4 h-6 w-6 text-ink-faint" />
+                            <x-ui.icon name="users" class="h-6 w-6 text-ink-faint" />
                             <h3 class="mt-4 text-lg font-bold">Show up and play</h3>
                             <p class="mt-1 text-base text-ink-muted">Meet someone new and play.</p>
                         </li>
@@ -119,14 +114,12 @@
                     <a href="{{ route('how-it-works') }}" class="mt-6 inline-flex min-h-11 items-center text-base font-medium text-ink underline">See how a game works</a>
                 </section>
 
-                <section class="bg-ink text-white">
-                <div class="mx-auto w-full max-w-5xl px-4 py-16">
+                <section class="mx-auto w-full max-w-5xl px-4 pb-16">
                     <h2 class="text-3xl font-bold tracking-tight">New here? Totally fine</h2>
-                    <p class="mt-3 max-w-xl text-white/80">You don't need a regular group. Beginners are welcome. Show up and meet someone new.</p>
-                </div>
+                    <p class="mt-3 max-w-xl text-ink-muted">You don't need a regular group. Beginners are welcome. Show up and meet someone new.</p>
                 </section>
 
-                <section class="mx-auto w-full max-w-5xl px-4 py-16">
+                <section class="mx-auto w-full max-w-5xl px-4 pb-16">
                     <h2 class="text-3xl font-bold tracking-tight">Pick an activity</h2>
                     <div class="mt-6 flex flex-wrap gap-2">
                         @foreach (App\Models\Event::SPORTS as $slug => $label)
@@ -140,15 +133,13 @@
                     </div>
                 </section>
 
-                <section class="bg-ink text-white">
-                <div class="mx-auto w-full max-w-5xl px-4 py-16 text-center">
+                <section class="mx-auto w-full max-w-5xl px-4 pb-16 text-center">
                     <h2 class="text-5xl font-bold tracking-tight sm:text-6xl">Your weekend just got a plan.</h2>
-                    <p class="mx-auto mt-3 max-w-md text-white/80">Less time on the couch. More time on a court, a lane, or a trail.</p>
+                    <p class="mx-auto mt-3 max-w-md text-ink-muted">Less time on the couch. More time on a court, a lane, or a trail.</p>
                     <div class="mx-auto mt-6 grid max-w-sm gap-3">
                         <x-ui.button :href="route('games.index')">See what's on</x-ui.button>
                         <x-ui.button variant="secondary" :href="route('register')">Start a game</x-ui.button>
                     </div>
-                </div>
                 </section>
             </main>
         </x-ui.shell>

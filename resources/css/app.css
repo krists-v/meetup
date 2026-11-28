@@ -47,8 +47,6 @@
     --pitch-900: 20 65 41;
     --pitch-950: 10 36 22;
     --ink: 17 17 17;
-    --accent: 255 85 0;
-    --accent-hover: 224 64 0;
     --ink-muted: 110 110 115;
     --ink-faint: 174 174 178;
     --canvas: 245 245 247;
@@ -101,8 +99,6 @@
     --color-pitch-900: rgb(var(--pitch-900));
     --color-pitch-950: rgb(var(--pitch-950));
     --color-ink: rgb(var(--ink));
-    --color-accent: rgb(var(--accent));
-    --color-accent-hover: rgb(var(--accent-hover));
     --color-ink-muted: rgb(var(--ink-muted));
     --color-ink-faint: rgb(var(--ink-faint));
     --color-canvas: rgb(var(--canvas));
@@ -207,11 +203,6 @@
     to { transform: translate(var(--x), var(--y)) scale(0.4); opacity: 0; }
 }
 
-@keyframes motion-sheet-in {
-    from { transform: translateY(16px); opacity: 0; }
-    to { transform: none; opacity: 1; }
-}
-
 @keyframes motion-spin {
     to { transform: rotate(360deg); }
 }
@@ -222,7 +213,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .motion-press:active {
-        transform: scale(0.97);
+        transform: scale(0.98);
     }
 
     .motion-pop {
@@ -266,7 +257,7 @@
         margin: -3px;
         border-radius: 999px;
         background: currentColor;
-        animation: motion-burst 300ms ease-out forwards;
+        animation: motion-burst 400ms ease-out forwards;
     }
 
     .motion-burst span:nth-child(1) { --x: 0px; --y: -28px; }
@@ -298,10 +289,6 @@
 
     .motion-hero-phone {
         animation-delay: 120ms;
-    }
-
-    .filters-sheet:not([hidden]) {
-        animation: motion-sheet-in 200ms ease-out;
     }
 }
 
@@ -362,7 +349,6 @@
     inset: 0;
     z-index: 40;
     background: rgb(var(--ink) / 0.4);
-    backdrop-filter: blur(4px);
 }
 
 .filters-sheet:not([hidden]) {

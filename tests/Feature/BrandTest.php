@@ -16,8 +16,7 @@ class BrandTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('EJAM')
-            ->assertSee('Bored at home?')
-            ->assertSee('Go play.')
+            ->assertSee('Bored at home? Go play.')
             ->assertSee('Less scrolling, more playing.');
     }
 

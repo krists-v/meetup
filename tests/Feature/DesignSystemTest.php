@@ -63,8 +63,8 @@ class DesignSystemTest extends TestCase
         $this->blade('<x-ui.button>I\'m in</x-ui.button>')
             ->assertSee('I\'m in', false)
             ->assertSee('motion-press', false)
-            ->assertSee('bg-accent', false)
-            ->assertSee('text-ink', false);
+            ->assertSee('bg-ink', false)
+            ->assertSee('text-white', false);
 
         $this->blade('<x-ui.button variant="secondary">See what\'s on</x-ui.button>')
             ->assertSee('motion-press', false)
@@ -294,7 +294,7 @@ class DesignSystemTest extends TestCase
         $plain = (string) $this->blade('<x-ui.game-card :event="$event" />', ['event' => $event]);
         $this->assertStringContainsString('border-line bg-white shadow-card', $plain);
         $this->assertStringNotContainsString('data-highlight="1"', $plain);
-        $this->assertStringContainsString('bg-accent', $plain);
+        $this->assertStringContainsString('bg-ink', $plain);
 
         $highlight = (string) $this->blade('<x-ui.game-card :event="$event" highlight />', ['event' => $event]);
         $this->assertStringContainsString('data-highlight="1"', $highlight);
@@ -302,7 +302,7 @@ class DesignSystemTest extends TestCase
         $this->assertStringNotContainsString('border-line bg-white', $highlight);
         $this->assertStringNotContainsString('shadow-card', $highlight);
         $this->assertStringContainsString('text-ink', $highlight);
-        $this->assertStringContainsString('bg-accent', $highlight);
+        $this->assertStringContainsString('bg-ink', $highlight);
         $this->assertStringContainsString("I'm in", $highlight);
     }
 
