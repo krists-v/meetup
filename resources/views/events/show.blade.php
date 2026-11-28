@@ -55,7 +55,9 @@
                     @else
                         <x-ui.info-row variant="date">{{ $event->whenLabel() }}</x-ui.info-row>
                     @endif
-                    <x-ui.info-row variant="place" :href="$event->mapUrl()">{{ $event->location }}</x-ui.info-row>
+                    @unless (filled($event->place_id))
+                        <x-ui.info-row variant="place" :href="$event->mapUrl()">{{ $event->location }}</x-ui.info-row>
+                    @endunless
                     <x-ui.info-row variant="spots">
                         <span @class(['motion-tick' => $justJoined])>{{ $event->playersLabel() }}</span>
                     </x-ui.info-row>
@@ -78,6 +80,8 @@
                 @endif
             </div>
         </article>
+
+        @include('events.partials.venue')
 
         @if ($userStatus === 'expired')
             <p class="text-base text-ink-muted" role="status" data-request-expired="1">Request expired</p>

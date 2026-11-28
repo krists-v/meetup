@@ -83,10 +83,56 @@
             <x-ui.icon name="map-pin" class="h-5 w-5 text-ink-faint" />
             Where
         </h2>
-        <div class="space-y-2">
+        <div
+            class="space-y-2"
+            x-data="placeSearch(@js(['location' => old('location', $editing ? $event->location : ''), 'placeId' => old('place_id', $editing ? $event->place_id : '')]))"
+            x-on:keydown="onKeydown($event)"
+        >
             <x-ui.label for="location" value="Place" />
-            <x-ui.input id="location" name="location" type="text" :value="old('location', $editing ? $event->location : '')" required placeholder="Court, lane, or park" />
+            <input type="hidden" name="place_id" x-bind:value="placeId">
+            <input type="hidden" name="place_session" x-bind:value="session">
+            <x-ui.input
+                id="location"
+                name="location"
+                type="text"
+                required
+                placeholder="Court, lane, or park"
+                autocomplete="off"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="place-results"
+                x-model="query"
+                x-on:input="onInput()"
+                x-bind:aria-expanded="open ? 'true' : 'false'"
+            />
+            <ul
+                id="place-results"
+                x-show="open"
+                x-cloak
+                role="listbox"
+                class="overflow-hidden rounded-control border border-line bg-white shadow-lift"
+            >
+                <template x-for="(place, index) in results" :key="place.id">
+                    <li>
+                        <button
+                            type="button"
+                            role="option"
+                            class="min-h-11 w-full px-3 py-2 text-start hover:bg-mist"
+                            x-bind:class="index === active ? 'bg-mist' : ''"
+                            x-bind:aria-selected="index === active ? 'true' : 'false'"
+                            x-on:click="pick(place)"
+                            x-on:mouseenter="active = index"
+                        >
+                            <span class="block text-base font-medium text-ink" x-text="place.name"></span>
+                            <span class="block text-sm text-ink-muted" x-show="place.address" x-text="place.address"></span>
+                        </button>
+                    </li>
+                </template>
+            </ul>
             <p class="text-base text-ink-muted">A real place. People open it in maps.</p>
+            <div x-show="query.trim() !== ''" x-cloak>
+                <x-ui.button type="button" variant="ghost" x-on:click="clear()">Clear</x-ui.button>
+            </div>
             <x-ui.error :messages="$errors->get('location')" />
         </div>
         <div class="space-y-2">

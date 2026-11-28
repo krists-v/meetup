@@ -25,6 +25,17 @@ class Event extends Model
         'custom_sport',
         'event_date',
         'location',
+        'place_id',
+        'place_name',
+        'place_address',
+        'place_lat',
+        'place_lng',
+        'place_maps_url',
+        'place_website',
+        'place_phone',
+        'place_rating',
+        'place_rating_count',
+        'place_hours',
         'max_participants',
         'description',
         'visibility',
@@ -46,6 +57,11 @@ class Event extends Model
         'max_participants' => 'integer',
         'price' => 'decimal:2',
         'come_solo' => 'boolean',
+        'place_lat' => 'decimal:7',
+        'place_lng' => 'decimal:7',
+        'place_rating' => 'decimal:1',
+        'place_rating_count' => 'integer',
+        'place_hours' => 'array',
     ];
 
     protected static function boot()
@@ -443,7 +459,30 @@ class Event extends Model
 
     public function mapUrl(): string
     {
-        return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($this->location);
+        if (filled($this->place_maps_url)) {
+            return (string) $this->place_maps_url;
+        }
+
+        return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode((string) $this->location);
+    }
+
+    public function todayHours(): ?string
+    {
+        $hours = $this->place_hours;
+
+        if (! is_array($hours)) {
+            return null;
+        }
+
+        $lines = $hours['weekdayDescriptions'] ?? null;
+
+        if (! is_array($lines) || $lines === []) {
+            return null;
+        }
+
+        $line = $lines[now()->timezone((string) config('app.timezone', 'Europe/Riga'))->dayOfWeekIso - 1] ?? null;
+
+        return is_string($line) && $line !== '' ? $line : null;
     }
 
     public function matchesInviteToken(mixed $token): bool
