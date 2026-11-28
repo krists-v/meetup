@@ -281,6 +281,30 @@ class Event extends Model
         return 'in '.max(1, (int) round($minutes / 60)).' h';
     }
 
+    public function relativeStartLabel(): ?string
+    {
+        if ($this->isPoll() || $this->event_date === null || ! $this->event_date->isFuture()) {
+            return null;
+        }
+
+        $timezone = (string) config('app.timezone');
+        $today = now()->timezone($timezone)->startOfDay();
+        $day = $this->event_date->timezone($timezone)->copy()->startOfDay();
+        $days = (int) round(($day->getTimestamp() - $today->getTimestamp()) / 86400);
+
+        if ($days >= 1) {
+            return $days === 1 ? 'in 1 day' : 'in '.$days.' days';
+        }
+
+        $minutes = (int) ceil(($this->event_date->getTimestamp() - now()->getTimestamp()) / 60);
+
+        if ($minutes < 60) {
+            return 'in '.max(1, $minutes).' min';
+        }
+
+        return 'in '.max(1, (int) round($minutes / 60)).' h';
+    }
+
     public function needsMoreLabel(): ?string
     {
         if ($this->isPoll() || $this->max_participants === null || $this->event_date === null) {

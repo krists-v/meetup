@@ -36,7 +36,7 @@ Page background is paper. Cards, sheets, menus, and inputs are white with a 1px 
 
 Orange is the action color. Lime is the shout on a dark background. Green stays for status only: "You're in", open spots. Danger stays red. Do not paint a whole page or a chip with an activity accent, and do not use Tailwind's default rainbow scale.
 
-The next game uses the highlight fill (`#F4F9D6`) and a 1px lime edge. Text stays ink. The button on it stays orange.
+The next game is an ink card (`#191D19`) with white text. Lime is only a small sticker or the countdown. The button on it stays orange. Best time stays a white card with an ink edge, not a lime fill.
 
 ## Fonts
 

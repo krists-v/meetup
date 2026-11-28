@@ -276,8 +276,9 @@ class DesignSystemTest extends TestCase
             ->assertSee('p-4', false);
 
         $this->blade('<x-ui.card highlight>Best time</x-ui.card>')
-            ->assertSee('bg-highlight', false)
-            ->assertSee('border-highlight-line', false)
+            ->assertSee('border-ink bg-white', false)
+            ->assertDontSee('bg-highlight', false)
+            ->assertDontSee('border-highlight-line', false)
             ->assertDontSee('shadow-card', false)
             ->assertDontSee('outline-2', false);
     }
@@ -298,10 +299,11 @@ class DesignSystemTest extends TestCase
 
         $highlight = (string) $this->blade('<x-ui.game-card :event="$event" highlight />', ['event' => $event]);
         $this->assertStringContainsString('data-highlight="1"', $highlight);
-        $this->assertStringContainsString('border-highlight-line bg-highlight', $highlight);
+        $this->assertStringContainsString('feature-card', $highlight);
+        $this->assertStringNotContainsString('bg-highlight', $highlight);
+        $this->assertStringNotContainsString('border-highlight-line', $highlight);
         $this->assertStringNotContainsString('border-line bg-white', $highlight);
         $this->assertStringNotContainsString('shadow-card', $highlight);
-        $this->assertStringContainsString('text-ink', $highlight);
         $this->assertStringContainsString('bg-orange', $highlight);
         $this->assertStringContainsString("I'm in", $highlight);
     }

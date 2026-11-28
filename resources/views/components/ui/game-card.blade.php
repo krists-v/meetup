@@ -1,6 +1,9 @@
 @props(['event', 'highlight' => false])
 
-<article style="--vt-name: game-{{ $event->id }}" @if ($highlight) data-highlight="1" @endif {{ $attributes->merge(['class' => $highlight ? 'game-card is-highlight text-ink border-highlight-line bg-highlight' : 'game-card text-ink border-line bg-white shadow-card']) }}>
+@if ($highlight)
+    <x-ui.feature-card :event="$event" {{ $attributes }} />
+@else
+<article style="--vt-name: game-{{ $event->id }}" {{ $attributes->merge(['class' => 'game-card text-ink border-line bg-white shadow-card']) }}>
     <a class="game-photo" href="{{ route('events.show', $event) }}" aria-label="View {{ $event->title }}">
         <img src="{{ $event->photoUrl() }}" alt="" />
         <x-ui.image-pill :label="$event->sportLabel()" />
@@ -33,3 +36,4 @@
         <p class="sr-only">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</p>
     </div>
 </article>
+@endif

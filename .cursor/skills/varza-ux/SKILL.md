@@ -36,7 +36,7 @@ Icon is Lucide, 20px, `text-ink-faint`, `aria-hidden`. Text is `text-lg text-ink
 
 ## Cards
 
-Same anatomy on every game card. White, 1px grey border, big radius, generous type. Color only on the status chip. The highlight variant (`highlight` on `x-ui.game-card`) is the one exception: `#F0FAF3` fill, one thin green border, ink text, and the same near-black I'm in button. No second border.
+Same anatomy on every game card. White, 1px grey border, big radius, generous type. Color only on the status chip. The next-game feature card is the exception: ink background, white text, a photo with a dark gradient, lime only as a small sticker or countdown, and an orange I'm in button. Best time is a white card with an ink edge, not a lime fill.
 
 1. Rounded photo. Sport pill top-left. One status pill top-right, and only from real data: "Needs 1 more" or "Needs 2 more", else "Full", else the time when it starts today (`in 2 h`). Warm or neutral. Green is only "You're in".
 2. Bold title, and nothing beside it.

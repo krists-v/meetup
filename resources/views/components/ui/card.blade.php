@@ -2,7 +2,7 @@
 
 @php
     $surface = $highlight
-        ? 'border-highlight-line bg-highlight'
+        ? 'border-ink bg-white'
         : 'border-line bg-white shadow-card';
 @endphp
 
