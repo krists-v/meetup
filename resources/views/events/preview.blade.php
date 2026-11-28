@@ -8,16 +8,14 @@
     <x-ui.page-header :title="$preview->title" :subtitle="$preview->description" />
 
     @if ($event)
-        <article class="mt-6 overflow-hidden rounded-card border border-line bg-white shadow-card">
-            <div class="px-3 pt-3">
-                <div class="relative overflow-hidden rounded-2xl">
-                    <img src="{{ $event->photoUrl($joinToken) }}" alt="{{ $event->sportLabel() }}" class="h-48 w-full object-cover" />
-                    <x-ui.image-pill :label="$event->sportLabel()" />
-                    <x-ui.status-pill :event="$event" />
-                </div>
+        <article class="mt-6 grid items-start gap-8 lg:grid-cols-2">
+            <div class="game-photo overflow-hidden rounded-[13px]" style="height: auto;">
+                <img src="{{ $event->photoUrl($joinToken) }}" alt="{{ $event->sportLabel() }}" class="h-72 w-full object-cover sm:h-96" />
+                <x-ui.image-pill :label="$event->sportLabel()" />
+                <x-ui.status-pill :event="$event" />
             </div>
-            <div class="space-y-4 px-5 pb-5 pt-4">
-                <h2 class="text-xl font-bold tracking-tight text-ink">{{ $event->title }}</h2>
+            <div class="space-y-4">
+                <h2 class="detail-title text-ink">{{ $event->title }}</h2>
                 <div class="space-y-3 text-lg">
                     @if ($event->isPoll())
                         <x-ui.info-row variant="time">{{ $event->whenLabel() }}</x-ui.info-row>

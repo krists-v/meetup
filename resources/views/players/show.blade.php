@@ -1,4 +1,5 @@
 <x-app-layout :title="$player->name" :description="$player->name">
+    <div class="mx-auto max-w-xl">
     <x-ui.page-header :title="$player->name" :subtitle="auth()->user()->is($player) ? 'This is you.' : 'On the games they join.'" />
 
     <div class="mt-6 space-y-4">
@@ -17,5 +18,6 @@
                 @include('players.partials.actions', ['player' => $player, 'prefix' => 'profile', 'open' => true])
             </x-ui.card>
         @endif
+    </div>
     </div>
 </x-app-layout>

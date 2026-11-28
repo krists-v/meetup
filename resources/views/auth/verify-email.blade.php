@@ -1,6 +1,6 @@
 <x-guest-layout title="Confirm your email" description="Open the link we sent so we know this address is yours.">
     <div class="space-y-1">
-        <h1 class="text-3xl font-bold tracking-tight">Confirm your email</h1>
+        <h1 class="display-title text-ink">Confirm your email</h1>
         <p class="text-base text-ink-muted">We sent a link. Open it so we know this address is yours. If it's missing, we can send another.</p>
     </div>
 

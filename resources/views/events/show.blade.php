@@ -3,13 +3,7 @@
         'going' => ['label' => 'Going', 'people' => $event->participants->where('pivot.status', 'going')],
         'waitlist' => [
             'label' => 'Waitlist',
-            'people' => $event->participants
-                ->where('pivot.status', 'waitlist')
-                ->sortBy([
-                    fn ($person) => $person->pivot->created_at?->getTimestamp() ?? 0,
-                    fn ($person) => $person->pivot->id,
-                ])
-                ->values(),
+            'people' => $event->waitlistParticipants,
         ],
         'maybe' => ['label' => 'Maybe', 'people' => $event->participants->where('pivot.status', 'maybe')],
         'not_going' => ['label' => 'Not going', 'people' => $event->participants->where('pivot.status', 'not_going')],
@@ -36,52 +30,72 @@
     :image="$preview->image"
     :url="$preview->url"
 >
-    <x-ui.page-header :title="$event->title" />
+    <a href="{{ route('games.index') }}" class="inline-flex min-h-11 items-center gap-1.5 text-xs font-extrabold text-ink hover:text-orange">
+        <x-ui.icon name="arrow-left" class="h-4 w-4" /> All games
+    </a>
 
-    <div class="mt-6 space-y-4">
-        <article class="overflow-hidden rounded-card border border-line bg-white shadow-card" style="--vt-name: game-{{ $event->id }}">
-            <div class="px-3 pt-3">
-                <div class="relative overflow-hidden rounded-2xl">
-                    <img src="{{ $event->photoUrl() }}" alt="{{ $event->sportLabel() }}" class="h-56 w-full object-cover" />
-                    <x-ui.image-pill :label="$event->sportLabel()" />
-                    <x-ui.status-pill :event="$event" />
-                </div>
+    <div class="mt-4 grid items-start gap-8 lg:grid-cols-2 lg:gap-14">
+        <div class="lg:sticky lg:top-24">
+            <div class="game-photo h-[300px] overflow-hidden rounded-[13px] sm:h-[420px] lg:h-[640px]" style="height: auto;">
+                <img src="{{ $event->photoUrl() }}" alt="{{ $event->sportLabel() }}" class="h-[300px] w-full object-cover sm:h-[420px] lg:h-[640px]" />
+                <x-ui.image-pill :label="$event->sportLabel()" />
+                <x-ui.status-pill :event="$event" />
             </div>
-            <div class="space-y-4 p-5 sm:p-6">
-                <h2 class="text-xl font-bold tracking-tight text-ink">{{ $event->title }}</h2>
-                <div class="space-y-3 text-lg">
-                    @if ($event->isPoll())
-                        <x-ui.info-row variant="time">{{ $event->whenLabel() }}</x-ui.info-row>
-                    @else
-                        <x-ui.info-row variant="date">{{ $event->whenLabel() }}</x-ui.info-row>
+        </div>
+
+        <article class="min-w-0">
+            <div class="eyebrow dark-eyebrow">
+                <span class="live-dot"></span>
+                @if ($event->isPoll())
+                    PICK A TIME
+                @else
+                    {{ strtoupper($event->event_date->timezone(config('app.timezone'))->format('l')) }}
+                    @if ($event->areaLabel() !== '')
+                        · {{ strtoupper($event->areaLabel()) }}
                     @endif
-                    @unless (filled($event->place_id))
-                        <x-ui.info-row variant="place" :href="$event->mapUrl()">{{ $event->location }}</x-ui.info-row>
-                        @include('events.partials.map')
-                    @endunless
-                    <x-ui.info-row variant="spots">
-                        <span @class(['motion-tick' => $justJoined])>{{ $event->playersLabel() }}</span>
-                    </x-ui.info-row>
-                    <x-ui.info-row variant="level">{{ $event->levelLabel() }}</x-ui.info-row>
-                    <x-ui.info-row :variant="$event->isIndoor() ? 'indoor' : 'outdoor'">
-                        {{ $event->isIndoor() ? 'Indoors' : 'Outdoors' }}
-                    </x-ui.info-row>
-                </div>
-                <div class="border-t border-line pt-4">
-                    <div class="flex items-center justify-between gap-3">
-                        <p class="text-base text-ink-muted">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</p>
-                        @if ($event->priceLabel())
-                            <p class="text-base font-bold text-ink">{{ $event->priceLabel() }}</p>
-                        @endif
-                    </div>
-                </div>
-                <x-ui.game-tags :event="$event" />
-                @if ($event->description)
-                    <p class="whitespace-pre-line text-base text-ink">{{ $event->description }}</p>
                 @endif
             </div>
-        </article>
+            <span class="detail-chip">{{ strtoupper($event->sportLabel()) }} · {{ strtoupper($event->levelLabel()) }}</span>
+            <h1 class="detail-title text-ink">{{ $event->title }}</h1>
+            @if ($event->description)
+                <p class="detail-description whitespace-pre-line">{{ $event->description }}</p>
+            @endif
 
+            <div class="mt-6 space-y-1 border-y border-line py-2">
+                @if ($event->isPoll())
+                    <x-ui.info-row variant="time">{{ $event->whenLabel() }}</x-ui.info-row>
+                @else
+                    <x-ui.info-row variant="date">{{ $event->whenLabel() }}</x-ui.info-row>
+                @endif
+                @unless (filled($event->place_id))
+                    <x-ui.info-row variant="place" :href="$event->mapUrl()">{{ $event->location }}</x-ui.info-row>
+                    @include('events.partials.map')
+                @endunless
+                <x-ui.info-row variant="spots">
+                    <span @class(['motion-tick' => $justJoined])>{{ $event->playersLabel() }}</span>
+                </x-ui.info-row>
+                <x-ui.info-row variant="level">{{ $event->levelLabel() }}</x-ui.info-row>
+                <x-ui.info-row :variant="$event->isIndoor() ? 'indoor' : 'outdoor'">
+                    {{ $event->isIndoor() ? 'Indoors' : 'Outdoors' }}
+                </x-ui.info-row>
+            </div>
+
+            <div class="mt-5 flex items-center gap-3">
+                <x-ui.avatar :name="$event->creator->name" :user="$event->creator" />
+                <div class="min-w-0">
+                    <p class="truncate text-sm font-extrabold text-ink">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</p>
+                    <p class="text-xs text-ink-muted">Hosting this game</p>
+                </div>
+            </div>
+            <x-ui.game-tags :event="$event" class="mt-4" />
+
+            @if ($event->priceLabel())
+                <p class="mt-4 text-2xl font-extrabold text-ink">{{ $event->priceLabel() }}</p>
+            @endif
+        </article>
+    </div>
+
+    <div class="mt-8 space-y-4">
         @include('events.partials.venue')
 
         @if ($userStatus === 'expired')
@@ -91,8 +105,26 @@
         @if ($event->isPoll())
             @include('events.partials.time-poll')
         @else
+            <div class="detail-join">
+                <div>
+                    <strong>{{ $event->playersLabel() }}</strong>
+                    <span class="block">{{ $offerWaitlist ? 'It\'s full' : ($event->spotsLeftLabel() ?? 'Open') }}</span>
+                </div>
+                @if ($rsvpSettled)
+                    <div @class(['relative inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-success-soft px-4 text-sm font-extrabold text-success', 'motion-pop motion-joined' => $justJoined]) role="status">
+                        @if ($rsvpLabel === "You're in")
+                            @if ($justJoined)
+                                <span class="motion-burst text-success" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
+                            @endif
+                            <x-ui.icon name="check" class="h-4 w-4" />
+                        @endif
+                        {{ $rsvpLabel }}
+                    </div>
+                @endif
+            </div>
+
             <x-ui.card class="space-y-3">
-                <h2 class="text-lg font-bold text-ink">Are you in?</h2>
+                <h2 class="font-display text-2xl font-normal uppercase text-ink">Are you in?</h2>
                 @if ($offerWaitlist)
                     <p class="text-base text-warn">It's full. Join the waitlist, or say maybe.</p>
                     @if ($userStatus === 'waitlist')
@@ -107,21 +139,11 @@
                 @endif
                 <form id="rsvp-form" method="POST" action="{{ route('events.rsvp', $event) }}" class="space-y-2">
                     @csrf
-                    @if ($rsvpSettled)
-                        <div @class(['relative hidden min-h-11 items-center justify-center gap-2 rounded-control bg-success-soft px-4 text-sm font-bold text-success sm:flex', 'motion-pop motion-joined' => $justJoined]) role="status">
-                            @if ($rsvpLabel === "You're in")
-                                @if ($justJoined)
-                                    <span class="motion-burst {{ \App\Models\Event::accentInk($event->sportSelection()) }}" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
-                                @endif
-                                <x-ui.icon name="check" class="h-4 w-4" />
-                            @endif
-                            {{ $rsvpLabel }}
-                        </div>
-                    @else
+                    @unless ($rsvpSettled)
                         <div class="hidden sm:block">
                             <x-ui.button type="submit" name="status" value="{{ $rsvpValue }}" block>{{ $rsvpLabel }}</x-ui.button>
                         </div>
-                    @endif
+                    @endunless
                     <div class="grid grid-cols-2 gap-2">
                         @foreach (['maybe' => 'Maybe', 'not_going' => 'Not going'] as $value => $label)
                             <x-ui.button
@@ -137,22 +159,12 @@
                 </form>
             </x-ui.card>
 
-            <div class="sticky-action fixed inset-x-0 z-40 border-t border-line bg-white p-3 sm:hidden" style="bottom: calc(3.5rem + env(safe-area-inset-bottom))">
-                @if ($rsvpSettled)
-                    <div @class(['relative flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-success-soft px-4 text-sm font-bold text-success', 'motion-pop motion-joined' => $justJoined]) role="status">
-                        @if ($rsvpLabel === "You're in")
-                            @if ($justJoined)
-                                <span class="motion-burst {{ \App\Models\Event::accentInk($event->sportSelection()) }}" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
-                            @endif
-                            <x-ui.icon name="check" class="h-4 w-4" />
-                        @endif
-                        {{ $rsvpLabel }}
-                    </div>
-                @else
+            @unless ($rsvpSettled)
+                <div class="sticky-action fixed inset-x-0 z-40 border-t border-line bg-white p-3 sm:hidden" style="bottom: calc(3.5rem + env(safe-area-inset-bottom))">
                     <x-ui.button type="submit" form="rsvp-form" name="status" value="{{ $rsvpValue }}" block>{{ $rsvpLabel }}</x-ui.button>
-                @endif
-            </div>
-            <div class="h-16 sm:hidden" aria-hidden="true"></div>
+                </div>
+                <div class="h-16 sm:hidden" aria-hidden="true"></div>
+            @endunless
         @endif
 
         @unless ($event->isPoll())
@@ -207,7 +219,7 @@
         @endunless
 
         <x-ui.card class="space-y-3">
-            <h2 class="text-lg font-bold text-ink">Host</h2>
+            <h2 class="font-display text-2xl font-normal uppercase text-ink">Host</h2>
             <div class="flex items-center gap-3">
                 <x-ui.avatar :name="$event->creator->name" :user="$event->creator" />
                 <div class="min-w-0">

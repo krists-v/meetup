@@ -1,4 +1,5 @@
 <x-app-layout title="You" description="This is the name people see when you show up.">
+    <div class="mx-auto max-w-xl">
     <x-ui.page-header title="You" subtitle="This is the name people see when you show up." />
 
     <div class="mt-6 space-y-4">
@@ -42,5 +43,6 @@
             @csrf
             <x-ui.button type="submit" variant="secondary">Log out</x-ui.button>
         </form>
+    </div>
     </div>
 </x-app-layout>

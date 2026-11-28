@@ -1,6 +1,6 @@
 <x-guest-layout title="Log in" description="Log in, then see what's on.">
     <div class="space-y-1">
-        <h1 class="text-3xl font-bold tracking-tight">Welcome back</h1>
+        <h1 class="display-title text-ink">Welcome back</h1>
         <p class="text-base text-ink-muted">Log in, then see what's on.</p>
     </div>
 

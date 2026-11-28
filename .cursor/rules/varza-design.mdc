@@ -1,11 +1,6 @@
----
-description: EJAM visual language and product direction. Follow on every UI change.
-alwaysApply: true
----
-
 # EJAM design
 
-EJAM gets people off the couch to play, socialize, and meet someone new. Rainy Saturday, bored at home, open EJAM, see what is on nearby, go. The look is calm and quiet: light grey page, white cards, soft grey borders, big type. Color is for status only. Every page uses the same header and footer.
+EJAM gets people off the couch to play, socialize, and meet someone new. Rainy Saturday, bored at home, open EJAM, see what is on nearby, go. The look is warm paper, big Anton headlines, and orange that means "go".
 
 Copy: follow the `varza-voice` skill before any user-facing text. Screen structure: follow the `varza-ux` skill. A new activity: follow the `varza-new-activity` skill.
 
@@ -13,113 +8,74 @@ Do not describe EJAM as a tool for ten friends, a small crew, or a WhatsApp repl
 
 ## Voice
 
-Warm, social, a bit cheeky. Second person. Plain English. No exclamation marks. Buttons are verbs: "I'm in", "See what's on", "Start a game". The long before-and-after list is in the voice skill.
+Warm, social, a bit cheeky. Second person. Plain English. No exclamation marks. Buttons are verbs: "I'm in", "Find a game", "Start a game", "Let's play".
 
-Spirit: "Bored at home? Go play."
+Spirit: "Bored? Go play."
 
 Locked strings, until a copy change updates the tests too: "Your next game", "Open near you", "Vote on a time", "Availability", "Best time", "Your RSVP", "Lock in this time", "This time has passed".
 
-## Color
+## Wordmark
 
-Tokens live in `resources/css/app.css` as CSS variables and are mapped in `tailwind.config.js`. The page is light grey (`canvas`, `#F5F5F7`), text is near-black (`ink`), secondary text is grey (`ink-muted`, `ink-faint`), soft fills are `mist` (a step darker than the page), and borders are `line`. `success` and `success-soft` are the only green, and only for status. Do not color a link, a button, a logo, or a page with pitch green.
+"EJAM." in Anton, uppercase, tight tracking. The dot is orange `#E95735`. Use it in the header, the footer, and mail. Do not put a separate icon next to the word.
 
-- The page, header, and mobile nav use `canvas`. The header keeps a bottom `line` border and `shadow-card` so the bar still reads on the grey. Cards, sheets, menus, and inputs stay white with a 1px `line` border, a large radius, and `shadow-card`. No heavy shadow, no gradient, no mesh.
-- Highlight variant: the next game and the best time use `bg-highlight` (`#F0FAF3`) and a single 1px `border-highlight-line`. No second border, no 2px outline, no ring, no shadow. Text stays ink. The primary button stays near-black.
-- Pitch green is for a confirmed "You're in", a warning, and a danger. It is not a button color. A game picture has one status pill, warm or neutral: "Needs 1 more", "Full", or the time when it starts today.
-- Primary buttons, including "I'm in", are `bg-ink` with white text. Hover is `bg-ink/90`. Secondary buttons are `bg-mist` with ink text and a `line` ring, so they read on both the grey page and a white card. Focus rings are ink.
-- Button width lives on `x-ui.button`. Every button is `w-full`. Do not set a content width, and do not pass a one-off width class. `block` is accepted and does not change the width. Stack buttons, or put a pair in an equal grid. The only exceptions are an icon-only control (copy, close, a menu kebab, a roster row icon) and a header or nav item. Those are not `x-ui.button`.
-- Chips share one style through `x-ui.chip`: white, a `line` ring, ink text, at least 44px tall. The selected chip is `bg-ink` with white text. Use it for filters, the sport picker, activity options, form choices, homepage activities, and the activity name. Attribute tags such as "Come solo" and "Private" are white with a `line` ring and ink text. Green is only "You're in", a warning, and a danger. Each of these has to stay visible on `canvas` and on white.
-- One image pill, `x-ui.image-pill`: the sport name, top-left on the picture. Same size, font, white background, and padding everywhere. A separate status pill may sit top-right. No place name on the picture. Place stays in the map-pin row.
-- Body and helper text is `text-base`. `text-sm` is for badges, chips, and timestamps.
-- People lists use a 44px avatar. A smaller avatar is only for a tight meta row, such as the header or a note next to its time.
-- Page titles sit in the main column with `x-ui.page-header`. There is no extra bordered title bar. The footer is `max-w-content`. Only the footer adds space for the mobile nav.
-- Neutrals: `canvas` page background, `ink` text, `ink-muted` secondary text, `ink-faint` placeholders, `line` borders, `sand` inside illustrations.
-- Status: `success` (same green family), `warn`, `danger`, each with a `soft` background.
-- Do not color a chip, a button, or a page with an activity accent.
-- Do not use Tailwind's default rainbow classes (`indigo`, `orange`, `sky`, `rose`, and the rest). Extra hues go through an `--activity-*` token.
+## Tokens
 
-Logged-in screens use the grey canvas and white cards. No mesh, grain, or glass there.
+Tokens live in `resources/css/app.css` and are mapped in `tailwind.config.js`.
 
-## Marketing pages
+| Token | Hex | Use |
+| --- | --- | --- |
+| Orange | `#E95735` | Primary buttons, the wordmark dot, links on hover, fact icons |
+| Orange hover | `#CF4527` | Primary hover |
+| Ink | `#191D19` | Text, the dark "how it works" band |
+| Paper | `#F5F2EB` | Page, header, mobile nav |
+| Lime | `#D7F05A` | Headline accent on dark bands, stickers |
+| Blue | `#7597E8` | A palette accent. Not a button color |
+| Border | `#E5E0D6` | Cards, inputs, footer rule |
 
-The homepage uses the same tokens as the app. The hero and the closing line are `text-5xl` or `text-6xl font-bold tracking-tight`. Section titles are `text-3xl font-bold`. No mesh, grain, dark band, or glass.
+Page background is paper. Cards, sheets, menus, and inputs are white with a 1px border and a 12px radius. No mesh, no grain, no glass, no heavy shadow. A card may lift on hover: `translateY(-4px)` and a soft shadow.
 
-## Typography
+Orange is the action color. Lime is the shout on a dark background. Green stays for status only: "You're in", open spots. Danger stays red. Do not paint a whole page or a chip with an activity accent, and do not use Tailwind's default rainbow scale.
 
-Inter, self-hosted in `public/fonts`, with the system sans fallback. Weights in use: 400, 500, 600, 700.
+The next game uses the highlight fill (`#F4F9D6`) and a 1px lime edge. Text stays ink. The button on it stays orange.
 
-Inter, weights 400, 500, 600, 700. Page titles are `text-3xl font-bold tracking-tight`. Section and card titles are `text-lg font-bold`. Card facts are `text-lg`. Body and helper copy is `text-base` with `text-ink-muted`. `text-sm` is for badges, chips, and timestamps. Links are ink with an underline, not green. Do not set a font below 16px on inputs (iOS zoom).
+## Fonts
 
-## Spacing
+Anton for headlines. DM Sans 400–800 for everything else. Both are self-hosted in `public/fonts` and declared in `resources/css/app.css`. Do not load Google Fonts.
 
-Use the 4px scale: 1, 2, 3, 4, 6, 8, 12, 16 (`--space-*`). Stack related items with `gap` or `space-y-*`, not ad-hoc margins between siblings. Page content is `max-w-content` (40rem), padded `px-4` on mobile. Touch targets are at least 44px (`min-h-11`).
+Headlines are Anton, uppercase, weight 400, tight line-height. Page titles use `.display-title`. Section titles on the homepage are the same face, larger. Body and helper text is DM Sans, 16px. `text-sm` is for badges, chips, and timestamps. Do not set a font below 16px on inputs (iOS zoom).
 
-## Radius and shadow
+## Buttons
 
-- `rounded-control` (14px) on inputs, buttons, and chips.
-- `rounded-card` (28px) on cards. Photos inside a card are `rounded-2xl`.
-- `rounded-full` on badges, avatars, and activity chips.
-- `shadow-card` is a faint lift on white cards and the header. `shadow-lift` is for menus and dialogs. A 1px `line` border is still the edge. Buttons have no shadow.
+Primary is orange, white text, weight 800, 7px radius, at least 44px tall. Hover darkens to `#CF4527`. In the app, `x-ui.button` is full width so a form action does not sit as a tiny pill. Marketing header, hero, and card "I'm in" buttons are content-width and do not wrap their label.
 
-## Icons
+Secondary is white, ink text, 1px border. Ghost is transparent. Danger is white with danger text. One primary action per screen.
 
-One set: [Lucide](https://lucide.dev) (ISC). Outline, 24px viewBox, stroke 2, `currentColor`, round caps and joins.
+## Chips, cards, pills
 
-Render icons only as `<x-ui.icon name="..." />`. Paths in that component are Lucide. Do not add `blade-heroicons`, `blade-lucide-icons`, emoji, or one-off SVG icons in a page. Add a new Lucide path to `x-ui.icon` when a screen needs a new symbol.
+Chips (`x-ui.chip`) are white, a border, ink text, at least 44px tall, pill shaped. Selected is ink with white text.
 
-Info-row names the UX skill expects: `calendar`, `clock`, `map-pin`, `users`, `bar-chart`, `sun`, `home`. Icon color is `ink-faint`.
+Game cards are white, 12px radius, 1px border. Photo on top. Sport name is a white chip, top-left. One status pill, top-right: white, with a green dot, or an orange dot when the game is full. The label comes from real data ("Needs 1 more", "Full", or the time when it starts today). Place stays under the title, with an orange pin, and the map link is not inside the title link.
+
+Facts on a game are info rows: orange Lucide icon, then the text. Icons render only as `<x-ui.icon>`.
+
+## Photos
+
+Real people mid-game. Natural light, warm colour. Host uploads win. With no upload, use `public/images/sports/{sport}.svg`. Marketing photos live in `public/images/marketing` and are credited in a comment. Do not hotlink.
 
 ## Motion
 
-A small kit, CSS and Alpine only. No GSAP, Motion One, anime.js, AOS, or other animation libraries. Durations 150–400ms.
+150–300ms. CSS and Alpine only. No animation libraries.
 
-- Press: `.motion-press` scales to 0.98 on active, 150ms. Buttons already use it.
-- Success pop: `.motion-pop`, a one-shot scale from 0.96 to 1, 200ms.
-- Sliding active indicator: `.motion-slide`, transform, 200ms.
-- Count tick: a number changes with a short vertical slide, about 200ms.
-- Skeleton pulse: `.motion-skeleton`, opacity only, about 1.2s, and only while loading.
-- View transitions: `.motion-view` opts one element in. Do not set it on two elements.
-- No hero entrance. Keep feedback to the press scale.
+- Press: `.motion-press` scales to 0.98, 150ms.
+- Hover lift on marketing buttons and cards, 200–250ms.
+- `prefers-reduced-motion: reduce` is global in `app.css`. Do not override it. Under reduced motion: no transform, no pulse, no entrance.
 
-`prefers-reduced-motion: reduce` is handled globally in `app.css`. Do not override it. Under reduced motion: no transform, no pulse, no entrance, instant state. The logged-in app does not use the hero entrance.
+## Chrome
 
-## Components
+One header: wordmark, text nav, one orange CTA. Logged-out: Find a game, How it works, Log in, Sign up. Logged-in: Games, My games, What's on, Start a game, account menu. The mobile menu covers the guest links. The logged-in bottom nav stays, with an orange active mark.
 
-Use these Blade components instead of restyling raw elements.
-
-| Component | Use |
-| --- | --- |
-| `x-ui.shell` | The one chrome: `x-ui.header`, the page, `x-ui.footer`, and the logged-in mobile nav. Every layout uses it. |
-| `x-ui.wordmark` | The mark plus the word EJAM. Link it home. |
-| `x-ui.page-header` | The title of a screen, with optional subtitle and `actions` slot. |
-| `x-ui.section` | A labeled group on a page. |
-| `x-ui.card` | A white surface for a form, a detail block, or a poll option. Padding is `p-4 sm:p-6`. Pass `highlight` for the soft green best-time card. |
-| `x-ui.button` | `primary`, `secondary`, `ghost`, `danger`. Always `w-full`. Pass `href` for a link. Primary is the one next step. Includes `.motion-press`. |
-| `x-ui.info-row` | Icon plus text. Variants: `date`, `time`, `place`, `spots`, `level`, `outdoor`, `indoor`. `place` takes `href` for the map. |
-| `x-ui.header` | The one header. Logged out: wordmark, Log in, Sign up. Logged in: Games, My games, What's on, Start a game, account menu. |
-| `x-ui.game-card` | Photo, title, status chip, info rows, host, price, I'm in. Map link sits outside the title link. Pass `highlight` for the green tint and one green border. |
-| `x-ui.chip` | The one chip. A link, a radio label (`for`), or a static name. Selected is ink. |
-| `x-ui.label` | Every control's label. |
-| `x-ui.input` | Text, email, password, number, date, and poll datetimes. |
-| `x-ui.select` | A native select when there are many short options and chips would wrap into a mess. |
-| `x-ui.textarea` | Notes and descriptions. |
-| `x-ui.error` | Validation messages for one field. |
-| `x-ui.badge` | Status such as "Best time" or "You're in". Tones: `pitch`, `warn`, `neutral`. Presets: `full`, `beginners`, `indoor`, `outdoor`. Attribute tags are neutral. |
-| `x-ui.sport-chip` | The activity name. Delegates to `x-ui.chip`. |
-| `x-ui.image-pill` | Sport name, top-left on a game picture, white. The status pill is separate, top-right. |
-| `x-ui.avatar` | Photo, or initials. People lists are 44px. `size="meta"` is the small row. `size="photo"` is the profile picture. |
-| `x-ui.empty-state` | A titled empty list with an illustration and an optional action. |
-| `x-ui.checkbox` | Remember me, reminders, and remove photo. |
-| `x-ui.file` | The one file input, for a game photo or an avatar. |
-| `x-ui.modal` | Confirm dialogs. |
-| `x-ui.status` | A short success line, such as a reset link sent. |
-| `x-ui.icon` | The Lucide set. |
-| `x-illustrations.hero` | Landing hero only. |
-| `x-illustrations.sport` | Unused on the game card. A game shows its photo, or `public/images/sports/{sport}.svg`. |
-| `x-illustrations.empty` | Empty states. Variants: `games`, `public`, `invites`, `votes`. |
-
-Game photos are the host's upload. With no upload, the card uses `public/images/sports/{sport}.svg`: a soft pastel tile in that activity's color and a large centered drawing of the ball or object. No sport name baked into the file. `generic.svg` is the fallback. The sport name is `x-ui.image-pill` on the picture, including a custom name when the activity is other. Empty states stay inline SVG. No stock photos, no hotlinked images, no emoji.
+The footer is the wordmark, "Go meet your people.", and the text links. It clears the bottom nav.
 
 ## Checklist
 
-Point at the one primary action. Facts are info rows. Grey page, white cards, near-black primary, color only for status, except the highlight variant. Then run the `varza-voice` and `varza-ux` checklists.
+Paper page, white cards, Anton headlines, DM Sans body, orange primary, lime only on dark bands, green only for status. One primary action. Then run the `varza-voice` and `varza-ux` checklists.

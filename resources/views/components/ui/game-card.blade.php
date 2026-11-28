@@ -1,56 +1,35 @@
 @props(['event', 'highlight' => false])
 
-@php
-    $frame = $highlight
-        ? 'border-highlight-line bg-highlight'
-        : 'border-line bg-white shadow-card';
-@endphp
-
-<article style="--vt-name: game-{{ $event->id }}" @if ($highlight) data-highlight="1" @endif {{ $attributes->merge(['class' => "overflow-hidden rounded-card border {$frame}"]) }}>
-    <div class="px-3 pt-3">
-        <a href="{{ route('events.show', $event) }}" class="relative block overflow-hidden rounded-2xl">
-            <img src="{{ $event->photoUrl() }}" alt="{{ $event->sportLabel() }}" class="h-48 w-full object-cover" />
-            <x-ui.image-pill :label="$event->sportLabel()" />
-            <x-ui.status-pill :event="$event" />
+<article style="--vt-name: game-{{ $event->id }}" @if ($highlight) data-highlight="1" @endif {{ $attributes->merge(['class' => $highlight ? 'game-card is-highlight text-ink border-highlight-line bg-highlight' : 'game-card text-ink border-line bg-white shadow-card']) }}>
+    <a class="game-photo" href="{{ route('events.show', $event) }}" aria-label="View {{ $event->title }}">
+        <img src="{{ $event->photoUrl() }}" alt="" />
+        <x-ui.image-pill :label="$event->sportLabel()" />
+        <x-ui.status-pill :event="$event" />
+        <span class="card-arrow" aria-hidden="true"><x-ui.icon name="arrow-up-right" class="h-4 w-4" /></span>
+    </a>
+    <div class="game-info">
+        <div class="game-date">{{ $event->whenLabel() }}</div>
+        <a href="{{ route('events.show', $event) }}"><h3>{{ $event->title }}</h3></a>
+        <a class="game-place" href="{{ $event->mapUrl() }}" target="_blank" rel="noopener noreferrer">
+            <x-ui.icon name="map-pin" class="h-4 w-4" />
+            <span class="truncate">{{ $event->location }}</span>
         </a>
-    </div>
-
-    <div class="space-y-4 px-5 pb-5 pt-4">
-        <a href="{{ route('events.show', $event) }}" class="min-w-0">
-            <h3 class="text-xl font-bold tracking-tight text-ink">{{ $event->title }}</h3>
-        </a>
-
-        <div class="space-y-3 text-lg">
-            @if ($event->isPoll())
-                <x-ui.info-row variant="time">{{ $event->whenLabel() }}</x-ui.info-row>
-            @else
-                <x-ui.info-row variant="date">{{ $event->whenLabel() }}</x-ui.info-row>
-            @endif
-            <x-ui.info-row variant="place" :href="$event->mapUrl()">{{ $event->location }}</x-ui.info-row>
-            <x-ui.info-row variant="spots">{{ $event->playersLabel() }}</x-ui.info-row>
-            <x-ui.info-row variant="level">{{ $event->levelLabel() }}</x-ui.info-row>
-        </div>
-
-        <x-ui.game-tags :event="$event" />
-
-        <div class="border-t border-line pt-4">
-            <div class="flex items-center justify-between gap-3">
-                <p class="text-base text-ink-muted">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</p>
-                @if ($event->priceLabel())
-                    <p class="text-base font-bold text-ink">{{ $event->priceLabel() }}</p>
-                @endif
-            </div>
+        <p class="game-meta">{{ $event->levelLabel() }}</p>
+        <x-ui.game-tags :event="$event" class="mt-2" />
+        <div class="game-bottom">
             @if ($event->relationLoaded('goingParticipants') && $event->goingParticipants->isNotEmpty())
-                <div class="mt-3 flex items-center gap-1">
-                    @foreach ($event->goingParticipants->take(4) as $player)
+                <span class="host-avatars" aria-hidden="true">
+                    @foreach ($event->goingParticipants->take(3) as $player)
                         <x-ui.avatar :name="$player->name" :user="$player" size="meta" />
                     @endforeach
-                    @if ($event->goingCount() > 4)
-                        <span class="pl-1 text-sm font-medium text-ink-muted">+{{ $event->goingCount() - 4 }}</span>
-                    @endif
-                </div>
+                </span>
             @endif
-            <x-ui.button :href="route('events.show', $event)" block class="mt-4">I'm in</x-ui.button>
+            <span class="going">{{ $event->playersLabel() }}</span>
+            @if ($event->priceLabel())
+                <span class="price-note">{{ $event->priceLabel() }}</span>
+            @endif
+            <a class="join-button bg-orange" href="{{ route('events.show', $event) }}">I'm in <x-ui.icon name="arrow-right" class="h-3.5 w-3.5" /></a>
         </div>
+        <p class="sr-only">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</p>
     </div>
 </article>

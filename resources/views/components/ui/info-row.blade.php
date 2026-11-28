@@ -29,7 +29,7 @@
     <div {{ $attributes->merge(['class' => $root]) }}>
 @endif
         @if ($icon)
-            <x-ui.icon :name="$icon" @class(['h-5 w-5 shrink-0 text-ink-faint', 'mt-0.5' => (bool) $label]) />
+            <x-ui.icon :name="$icon" @class(['h-5 w-5 shrink-0 text-orange', 'mt-0.5' => (bool) $label]) />
         @endif
         <span class="min-w-0">
             @if ($label)

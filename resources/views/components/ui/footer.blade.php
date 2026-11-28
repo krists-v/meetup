@@ -1,7 +1,14 @@
-<footer {{ $attributes->merge(['class' => 'flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-ink-muted']) }}>
-    <p class="w-full text-ink-faint">See what's on. Then go play.</p>
-    <a class="inline-flex min-h-11 items-center font-medium text-ink-muted hover:text-ink" href="{{ route('how-it-works') }}">How it works</a>
-    <a class="inline-flex min-h-11 items-center font-medium text-ink-muted hover:text-ink" href="{{ route('privacy') }}">Privacy</a>
-    <a class="inline-flex min-h-11 items-center font-medium text-ink-muted hover:text-ink" href="{{ route('terms') }}">Terms</a>
-    <a class="inline-flex min-h-11 items-center font-medium text-ink-muted hover:text-ink" href="mailto:{{ config('app.contact_email') ?: 'hello@example.com' }}">Send feedback</a>
+<footer {{ $attributes->merge(['class' => 'footer']) }}>
+    <a href="{{ url('/') }}" class="wordmark" aria-label="EJAM home">EJAM<span class="wordmark-dot">.</span></a>
+    <p>Go meet your people.</p>
+    <div class="footer-links">
+        <a href="{{ route('games.index') }}">Find a game</a>
+        <a href="{{ auth()->check() ? route('events.create') : route('register') }}">Host a game</a>
+        <a href="{{ route('how-it-works') }}">How it works</a>
+        <a href="{{ url('/#faq') }}">FAQ</a>
+        <a href="{{ route('privacy') }}">Privacy</a>
+        <a href="{{ route('terms') }}">Terms</a>
+        <a href="mailto:{{ config('app.contact_email') ?: 'hello@example.com' }}">Say hi</a>
+    </div>
+    <span class="copyright">© {{ now()->year }} EJAM · MADE FOR RIGA</span>
 </footer>

@@ -187,13 +187,13 @@ class CardRedesignTest extends TestCase
             ->assertSee('data-app-header', false)
             ->assertSee('Log in')
             ->assertSee('Sign up')
-            ->assertSee('See what\'s on. Then go play.', false);
+            ->assertSee('Go meet your people.', false);
 
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('data-app-header', false)
             ->assertSee('Sign up')
-            ->assertSee('See what\'s on. Then go play.', false);
+            ->assertSee('Go meet your people.', false);
 
         $member = User::factory()->create();
 
@@ -202,7 +202,7 @@ class CardRedesignTest extends TestCase
             ->assertOk()
             ->assertSee('data-app-header', false)
             ->assertSee('Start a game')
-            ->assertSee('See what\'s on. Then go play.', false)
+            ->assertSee('Go meet your people.', false)
             ->assertDontSee('Sign up');
     }
 
@@ -210,9 +210,7 @@ class CardRedesignTest extends TestCase
     {
         $home = $this->get('/');
         $home->assertOk();
-        $this->assertSame(1, substr_count($home->getContent(), 'data-image-pill'));
         $home->assertSee('Padel')
-            ->assertSee('Riga · Mežaparks Tennis Courts')
             ->assertDontSee('>Mežaparks<', false);
 
         $event = Event::factory()->create([

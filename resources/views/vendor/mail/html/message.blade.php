@@ -21,7 +21,7 @@ EJAM
 {{-- Footer --}}
 <x-slot:footer>
 <x-mail::footer>
-EJAM. Pick a time, lock the pitch, play.
+Go meet your people.
 </x-mail::footer>
 </x-slot:footer>
 </x-mail::layout>

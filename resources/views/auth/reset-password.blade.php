@@ -1,6 +1,6 @@
 <x-guest-layout title="Choose a new password" description="Make it long, and don't reuse it.">
     <div class="space-y-1">
-        <h1 class="text-3xl font-bold tracking-tight">Choose a new password</h1>
+        <h1 class="display-title text-ink">Choose a new password</h1>
         <p class="text-base text-ink-muted">Make it long, and don't reuse it.</p>
     </div>
 

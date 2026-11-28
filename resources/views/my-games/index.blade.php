@@ -13,9 +13,11 @@
 
         <x-ui.error :messages="$errors->get('status')" />
 
+        <div class="grid gap-4 md:grid-cols-2">
         @forelse ($events as $event)
             @include('my-games.partials.row', ['event' => $event, 'tab' => $tab])
         @empty
+            <div class="md:col-span-2">
             @if ($tab === 'hosting')
                 <x-ui.empty-state
                     illustration="games"
@@ -37,6 +39,8 @@
                     </x-slot>
                 </x-ui.empty-state>
             @endif
+            </div>
         @endforelse
+        </div>
     </div>
 </x-app-layout>

@@ -63,12 +63,12 @@ class DesignSystemTest extends TestCase
         $this->blade('<x-ui.button>I\'m in</x-ui.button>')
             ->assertSee('I\'m in', false)
             ->assertSee('motion-press', false)
-            ->assertSee('bg-ink', false)
+            ->assertSee('bg-orange', false)
             ->assertSee('text-white', false);
 
         $this->blade('<x-ui.button variant="secondary">See what\'s on</x-ui.button>')
             ->assertSee('motion-press', false)
-            ->assertSee('bg-mist', false)
+            ->assertSee('bg-white', false)
             ->assertSee('ring-line', false)
             ->assertSee('text-ink', false);
 
@@ -201,7 +201,7 @@ class DesignSystemTest extends TestCase
         $this->blade('<x-ui.game-card :event="$event" />', ['event' => $event->fresh()])
             ->assertSee('1 / 1 players')
             ->assertSee('Full')
-            ->assertSee('bg-warn-soft', false);
+            ->assertSee('spots-full', false);
     }
 
     public function test_poll_card_asks_for_a_time_instead_of_a_date(): void
@@ -258,16 +258,16 @@ class DesignSystemTest extends TestCase
         $css = file_get_contents(resource_path('css/app.css'));
 
         $this->assertIsString($css);
-        $this->assertStringContainsString('--canvas: 245 245 247;', $css);
-        $this->assertStringContainsString('--mist: 229 229 234;', $css);
-        $this->assertStringContainsString('--highlight: 240 250 243;', $css);
-        $this->assertStringContainsString('--highlight-line: 197 232 208;', $css);
+        $this->assertStringContainsString('--canvas: 245 242 235;', $css);
+        $this->assertStringContainsString('--mist: 242 239 232;', $css);
+        $this->assertStringContainsString('--highlight: 244 249 214;', $css);
+        $this->assertStringContainsString('--highlight-line: 196 220 70;', $css);
 
         $this->get('/')
             ->assertOk()
             ->assertSee('bg-canvas', false)
             ->assertSee('data-app-header', false)
-            ->assertSee('content="#F5F5F7"', false);
+            ->assertSee('content="#F5F2EB"', false);
 
         $this->blade('<x-ui.card>Thursday padel</x-ui.card>')
             ->assertSee('bg-white', false)
@@ -294,7 +294,7 @@ class DesignSystemTest extends TestCase
         $plain = (string) $this->blade('<x-ui.game-card :event="$event" />', ['event' => $event]);
         $this->assertStringContainsString('border-line bg-white shadow-card', $plain);
         $this->assertStringNotContainsString('data-highlight="1"', $plain);
-        $this->assertStringContainsString('bg-ink', $plain);
+        $this->assertStringContainsString('bg-orange', $plain);
 
         $highlight = (string) $this->blade('<x-ui.game-card :event="$event" highlight />', ['event' => $event]);
         $this->assertStringContainsString('data-highlight="1"', $highlight);
@@ -302,7 +302,7 @@ class DesignSystemTest extends TestCase
         $this->assertStringNotContainsString('border-line bg-white', $highlight);
         $this->assertStringNotContainsString('shadow-card', $highlight);
         $this->assertStringContainsString('text-ink', $highlight);
-        $this->assertStringContainsString('bg-ink', $highlight);
+        $this->assertStringContainsString('bg-orange', $highlight);
         $this->assertStringContainsString("I'm in", $highlight);
     }
 

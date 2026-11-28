@@ -12,7 +12,7 @@
     </head>
     <body class="bg-canvas font-sans text-ink antialiased">
         <x-ui.shell>
-            <main class="mx-auto max-w-content px-4 py-6 sm:px-6">
+            <main class="mx-auto w-full max-w-[1160px] px-4 py-8 sm:px-8">
                 @php
                     $status = session('status');
                     $quietStatuses = ['profile-updated', 'password-updated', 'verification-link-sent'];

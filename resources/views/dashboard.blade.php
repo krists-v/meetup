@@ -24,26 +24,32 @@
 
         @if ($hosting->isNotEmpty())
             <x-ui.section title="Hosting">
-                @foreach ($hosting as $event)
-                    <x-ui.game-card :event="$event" />
-                @endforeach
+                <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    @foreach ($hosting as $event)
+                        <x-ui.game-card :event="$event" />
+                    @endforeach
+                </div>
             </x-ui.section>
         @endif
 
         @if ($joined->isNotEmpty())
             <x-ui.section title="Joined">
-                @foreach ($joined as $event)
-                    <x-ui.game-card :event="$event" />
-                @endforeach
+                <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    @foreach ($joined as $event)
+                        <x-ui.game-card :event="$event" />
+                    @endforeach
+                </div>
             </x-ui.section>
         @endif
 
         <x-ui.section title="Open near you">
             @include('games.partials.filters', ['route' => 'dashboard'])
 
+            <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             @forelse ($openGames as $event)
                 <x-ui.game-card :event="$event" />
             @empty
+                <div class="sm:col-span-2 xl:col-span-3">
                 <x-ui.empty-state
                     illustration="public"
                     :title="$filters->active() ? 'Nothing for that.' : 'Quiet around here.'"
@@ -57,7 +63,9 @@
                         @endif
                     </x-slot>
                 </x-ui.empty-state>
+                </div>
             @endforelse
+            </div>
         </x-ui.section>
     </div>
 </x-app-layout>

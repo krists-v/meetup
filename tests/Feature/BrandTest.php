@@ -16,8 +16,9 @@ class BrandTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('EJAM')
-            ->assertSee('Bored at home? Go play.')
-            ->assertSee('Less scrolling, more playing.');
+            ->assertSee('Bored?')
+            ->assertSee('Go play.')
+            ->assertSee('LESS SCROLLING. MORE SCORE-ING.');
     }
 
     public function test_dashboard_shows_the_varza_name(): void
@@ -42,7 +43,7 @@ class BrandTest extends TestCase
         $this->assertSame('Reset your EJAM password', $mail->subject);
         $this->assertStringContainsString('EJAM', $mail->introLines[0]);
         $this->assertStringContainsString('EJAM', $html);
-        $this->assertStringContainsString('#1c633b', $html);
+        $this->assertStringContainsString('#E95735', $html);
         $this->assertStringContainsString('Choose a new password', $html);
     }
 }

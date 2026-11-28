@@ -16,9 +16,9 @@
     </head>
     <body class="bg-canvas font-sans text-ink antialiased">
         <x-ui.shell>
-            <main class="mx-auto w-full max-w-content space-y-4 px-4 py-8">
-                <div class="space-y-1">
-                    <h1 class="text-3xl font-bold tracking-tight">{{ $title }}</h1>
+            <main class="mx-auto w-full max-w-3xl space-y-6 px-4 py-10 sm:px-8">
+                <div class="space-y-3">
+                    <h1 class="display-title text-ink">{{ $title }}</h1>
                     <p class="text-base text-ink-muted">{{ $subtitle }}</p>
                 </div>
 

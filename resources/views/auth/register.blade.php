@@ -1,6 +1,6 @@
 <x-guest-layout title="Create an account" description="An account takes a minute. Then say you're in, or start a game.">
     <div class="space-y-1">
-        <h1 class="text-3xl font-bold tracking-tight">Come play</h1>
+        <h1 class="display-title text-ink">Come play</h1>
         <p class="text-base text-ink-muted">An account takes a minute. Then say you're in, or start a game.</p>
     </div>
 

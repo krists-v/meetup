@@ -12,9 +12,11 @@
             </x-slot>
         </x-ui.empty-state>
     @else
+    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
     @forelse ($events as $event)
         <x-ui.game-card :event="$event" />
     @empty
+        <div class="sm:col-span-2 xl:col-span-3">
         <x-ui.empty-state
             illustration="public"
             :title="$filters->active() ? 'Nothing for that.' : 'Quiet around here.'"
@@ -28,6 +30,8 @@
                 @endif
             </x-slot>
         </x-ui.empty-state>
+        </div>
     @endforelse
+    </div>
     @endif
 </div>

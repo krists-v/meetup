@@ -3,15 +3,14 @@
 body,
 body *:not(html):not(style):not(br):not(tr):not(code) {
     box-sizing: border-box;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+    font-family: 'DM Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     position: relative;
 }
 
 body {
     -webkit-text-size-adjust: none;
-    background-color: #f4f6f4;
-    color: #5c6b62;
+    background-color: #F5F2EB;
+    color: #77786e;
     height: 100%;
     line-height: 1.4;
     margin: 0;
@@ -28,7 +27,7 @@ blockquote {
 }
 
 a {
-    color: #1c633b;
+    color: #E95735;
 }
 
 a img {
@@ -38,7 +37,7 @@ a img {
 /* Typography */
 
 h1 {
-    color: #122117;
+    color: #191D19;
     font-size: 18px;
     font-weight: bold;
     margin-top: 0;
@@ -103,7 +102,7 @@ img {
 }
 
 .header a {
-    color: #122117;
+    color: #191D19;
     font-size: 19px;
     font-weight: bold;
     text-decoration: none;
@@ -125,9 +124,9 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #f4f6f4;
-    border-bottom: 1px solid #f4f6f4;
-    border-top: 1px solid #f4f6f4;
+    background-color: #F5F2EB;
+    border-bottom: 1px solid #F5F2EB;
+    border-top: 1px solid #F5F2EB;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -176,7 +175,7 @@ img {
 }
 
 .footer p {
-    color: #5c6b62;
+    color: #77786e;
     font-size: 12px;
     text-align: center;
 }
@@ -240,20 +239,20 @@ img {
 
 .button-blue,
 .button-primary {
-    background-color: #1c633b;
-    border-bottom: 8px solid #1c633b;
-    border-left: 18px solid #1c633b;
-    border-right: 18px solid #1c633b;
-    border-top: 8px solid #1c633b;
+    background-color: #E95735;
+    border-bottom: 8px solid #E95735;
+    border-left: 18px solid #E95735;
+    border-right: 18px solid #E95735;
+    border-top: 8px solid #E95735;
 }
 
 .button-green,
 .button-success {
-    background-color: #1c633b;
-    border-bottom: 8px solid #1c633b;
-    border-left: 18px solid #1c633b;
-    border-right: 18px solid #1c633b;
-    border-top: 8px solid #1c633b;
+    background-color: #E95735;
+    border-bottom: 8px solid #E95735;
+    border-left: 18px solid #E95735;
+    border-right: 18px solid #E95735;
+    border-top: 8px solid #E95735;
 }
 
 .button-red,
@@ -268,13 +267,13 @@ img {
 /* Panels */
 
 .panel {
-    border-left: #1c633b solid 4px;
+    border-left: #E95735 solid 4px;
     margin: 21px 0;
 }
 
 .panel-content {
     background-color: #f3faf5;
-    color: #122117;
+    color: #191D19;
     padding: 16px;
 }
 

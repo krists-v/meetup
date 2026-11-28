@@ -1,38 +1,47 @@
-@php
-    $link = 'rounded-control px-3 py-2 text-sm font-medium text-ink-muted hover:bg-mist hover:text-ink';
-    $current = 'rounded-control bg-mist px-3 py-2 text-sm font-semibold text-ink';
-@endphp
+<header data-app-header class="site-header" x-data="{ open: false }">
+    <a href="{{ url('/') }}" class="wordmark" aria-label="EJAM home">EJAM<span class="wordmark-dot">.</span></a>
 
-<header data-app-header class="sticky top-0 z-30 border-b border-line bg-canvas shadow-card">
-    <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
-        <x-ui.wordmark href="{{ url('/') }}" />
-
-        @auth
-            <nav class="hidden items-center gap-1 sm:flex" aria-label="Primary">
-                <a href="{{ route('dashboard') }}" @class([$current => request()->routeIs('dashboard'), $link => ! request()->routeIs('dashboard')])>Games</a>
-                <a href="{{ route('my-games.index') }}" @class([$current => request()->routeIs('my-games.index'), $link => ! request()->routeIs('my-games.index')])>My games</a>
-                <a href="{{ route('games.index') }}" @class([$current => request()->routeIs('games.index'), $link => ! request()->routeIs('games.index')])>What's on</a>
-                <a href="{{ route('events.create') }}" @class([$current => request()->routeIs('events.create'), $link => ! request()->routeIs('events.create')])>Start a game</a>
-            </nav>
-
-            <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false">
-                <button type="button" class="inline-flex items-center gap-2 rounded-full py-1 pe-2 ps-1 hover:bg-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink" @click="open = ! open" :aria-expanded="open.toString()" aria-haspopup="menu">
+    @auth
+        <nav class="app-nav" aria-label="Primary">
+            <a href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>Games</a>
+            <a href="{{ route('my-games.index') }}" @if (request()->routeIs('my-games.index')) aria-current="page" @endif>My games</a>
+            <a href="{{ route('games.index') }}" @if (request()->routeIs('games.index')) aria-current="page" @endif>What's on</a>
+        </nav>
+        <div class="header-actions">
+            <a class="header-cta" href="{{ route('events.create') }}">Start a game <x-ui.icon name="arrow-up-right" class="h-4 w-4" /></a>
+            <div class="relative" x-data="{ menu: false }" @keydown.escape.window="menu = false">
+                <button type="button" class="inline-flex items-center gap-2 rounded-full py-1 pe-1 ps-1 hover:bg-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink" @click="menu = ! menu" :aria-expanded="menu.toString()" aria-haspopup="menu">
                     <x-ui.avatar :name="auth()->user()->name" :user="auth()->user()" size="meta" />
-                    <span class="hidden max-w-32 truncate text-sm font-medium sm:inline">{{ auth()->user()->name }}</span>
+                    <span class="hidden max-w-32 truncate text-sm font-bold sm:inline">{{ auth()->user()->name }}</span>
                 </button>
-                <div x-show="open" x-cloak x-transition.opacity.duration.150ms @click.outside="open = false" class="absolute end-0 mt-2 w-48 rounded-card border border-line bg-white py-1 shadow-lift" role="menu">
-                    <a href="{{ route('profile.edit') }}" class="block px-4 py-2.5 text-sm text-ink hover:bg-mist" role="menuitem">Profile</a>
+                <div x-show="menu" x-cloak x-transition.opacity.duration.150ms @click.outside="menu = false" class="absolute end-0 mt-2 w-48 rounded-card border border-line bg-white py-1 shadow-lift" role="menu">
+                    <a href="{{ route('profile.edit') }}" class="block px-4 py-2.5 text-sm font-semibold text-ink hover:bg-mist" role="menuitem">Profile</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="block w-full px-4 py-2.5 text-start text-sm text-ink hover:bg-mist" role="menuitem">Log out</button>
+                        <button type="submit" class="block w-full px-4 py-2.5 text-start text-sm font-semibold text-ink hover:bg-mist" role="menuitem">Log out</button>
                     </form>
                 </div>
             </div>
-        @else
-            <div class="flex items-center gap-2">
-                <a href="{{ route('login') }}" @class([$current => request()->routeIs('login'), $link => ! request()->routeIs('login')])>Log in</a>
-                <a href="{{ route('register') }}" @class([$current => request()->routeIs('register'), $link => ! request()->routeIs('register')])>Sign up</a>
-            </div>
-        @endauth
-    </div>
+        </div>
+    @else
+        <nav class="main-nav" :class="{ 'nav-open': open }" aria-label="Primary">
+            <a href="{{ route('games.index') }}" @click="open = false">Find a game</a>
+            <a href="{{ url('/#activities') }}" @click="open = false">Activities</a>
+            <a href="{{ route('how-it-works') }}" @click="open = false">How it works</a>
+            <a href="{{ url('/#faq') }}" @click="open = false">FAQ</a>
+            <a class="nav-guest" href="{{ route('login') }}" @click="open = false">Log in</a>
+            <a class="nav-guest" href="{{ route('register') }}" @click="open = false">Sign up</a>
+            <a class="nav-guest" href="{{ route('register') }}" @click="open = false">Host a game</a>
+        </nav>
+        <div class="header-actions">
+            <a class="host-link can-hide" href="{{ route('register') }}">Host a game <x-ui.icon name="plus" class="h-4 w-4" /></a>
+            <a class="host-link" href="{{ route('login') }}">Log in</a>
+            <a class="host-link" href="{{ route('register') }}">Sign up</a>
+            <a class="header-cta" href="{{ route('games.index') }}">Let's play <x-ui.icon name="arrow-up-right" class="h-4 w-4" /></a>
+        </div>
+        <button type="button" class="menu-toggle" @click="open = ! open" :aria-expanded="open.toString()" :aria-label="open ? 'Close menu' : 'Open menu'">
+            <span x-show="! open"><x-ui.icon name="menu" class="h-6 w-6" /></span>
+            <span x-show="open" x-cloak><x-ui.icon name="x" class="h-6 w-6" /></span>
+        </button>
+    @endauth
 </header>

@@ -51,6 +51,12 @@ export default {
                     DEFAULT: 'rgb(var(--danger) / <alpha-value>)',
                     soft: 'rgb(var(--danger-soft) / <alpha-value>)',
                 },
+                orange: {
+                    DEFAULT: 'rgb(var(--orange) / <alpha-value>)',
+                    hover: 'rgb(var(--orange-hover) / <alpha-value>)',
+                },
+                lime: 'rgb(var(--lime) / <alpha-value>)',
+                pool: 'rgb(var(--pool) / <alpha-value>)',
                 activity: {
                     padel: 'rgb(var(--activity-padel) / <alpha-value>)',
                     'padel-soft': 'rgb(var(--activity-padel-soft) / <alpha-value>)',
@@ -81,7 +87,8 @@ export default {
                 },
             },
             fontFamily: {
-                sans: ['Inter', ...defaultTheme.fontFamily.sans],
+                sans: ['"DM Sans"', ...defaultTheme.fontFamily.sans],
+                display: ['Anton', 'Impact', ...defaultTheme.fontFamily.sans],
             },
             fontSize: {
                 xs: ['0.75rem', { lineHeight: '1rem' }],

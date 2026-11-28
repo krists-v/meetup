@@ -39,9 +39,16 @@ class EventController extends Controller
 
         OpenGames::hydrate($weekendGames);
 
+        $activityCounts = Event::query()
+            ->public()
+            ->upcoming()
+            ->get(['sport', 'sport_type'])
+            ->countBy(fn (Event $event) => $event->sportSelection());
+
         return view('welcome', [
             'weekendGames' => $weekendGames,
             'startingSoon' => OpenGames::startingSoon(),
+            'activityCounts' => $activityCounts,
         ]);
     }
 
