@@ -3,6 +3,7 @@
         <x-ui.info-row variant="place" :href="$event->mapUrl()">
             {{ $event->place_name }}@if (filled($event->place_address))<span class="text-ink-muted">, {{ $event->place_address }}</span>@endif
         </x-ui.info-row>
+        @include('events.partials.map')
         @if ($event->place_rating !== null)
             <p class="flex items-center gap-2 text-base text-ink">
                 <span class="flex" aria-hidden="true">

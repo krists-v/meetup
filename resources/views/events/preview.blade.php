@@ -26,6 +26,7 @@
                     @endif
                     @unless (filled($event->place_id))
                         <x-ui.info-row variant="place" :href="$event->mapUrl()">{{ $event->location }}</x-ui.info-row>
+                        @include('events.partials.map')
                     @endunless
                     <x-ui.info-row variant="spots">{{ $event->playersLabel() }}</x-ui.info-row>
                     <x-ui.info-row variant="level">{{ $event->levelLabel() }}</x-ui.info-row>

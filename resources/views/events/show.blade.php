@@ -57,6 +57,7 @@
                     @endif
                     @unless (filled($event->place_id))
                         <x-ui.info-row variant="place" :href="$event->mapUrl()">{{ $event->location }}</x-ui.info-row>
+                        @include('events.partials.map')
                     @endunless
                     <x-ui.info-row variant="spots">
                         <span @class(['motion-tick' => $justJoined])>{{ $event->playersLabel() }}</span>

@@ -466,6 +466,27 @@ class Event extends Model
         return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode((string) $this->location);
     }
 
+    public function mapEmbedUrl(): ?string
+    {
+        $key = trim((string) config('services.google.places_key'));
+
+        if ($key === '') {
+            return null;
+        }
+
+        if (filled($this->place_id)) {
+            $query = 'place_id:'.$this->place_id;
+        } elseif ($this->place_lat !== null && $this->place_lng !== null) {
+            $query = $this->place_lat.','.$this->place_lng;
+        } elseif (filled($this->location)) {
+            $query = (string) $this->location;
+        } else {
+            return null;
+        }
+
+        return 'https://www.google.com/maps/embed/v1/place?key='.rawurlencode($key).'&q='.rawurlencode($query);
+    }
+
     public function todayHours(): ?string
     {
         $hours = $this->place_hours;
