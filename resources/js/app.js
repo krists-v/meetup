@@ -180,4 +180,94 @@ document.addEventListener('submit', (event) => {
     }, 0);
 });
 
+Alpine.data('placeSearch', (initial = {}) => ({
+    query: initial.location ?? '',
+    placeId: initial.placeId ?? '',
+    session: window.crypto?.randomUUID?.() ?? `00000000-0000-4000-8000-${Date.now().toString(16).padStart(12, '0').slice(-12)}`,
+    results: [],
+    open: false,
+    active: -1,
+    timer: null,
+    onInput() {
+        this.placeId = '';
+        this.active = -1;
+        window.clearTimeout(this.timer);
+
+        if (this.query.trim().length < 3) {
+            this.results = [];
+            this.open = false;
+
+            return;
+        }
+
+        this.timer = window.setTimeout(() => this.search(), 300);
+    },
+    async search() {
+        const query = this.query.trim();
+
+        if (query.length < 3) {
+            return;
+        }
+
+        try {
+            const url = new URL('/places/search', window.location.origin);
+            url.searchParams.set('q', query);
+            url.searchParams.set('session', this.session);
+            const response = await fetch(url, {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+            });
+
+            if (! response.ok) {
+                this.results = [];
+                this.open = false;
+
+                return;
+            }
+
+            const places = await response.json();
+            this.results = Array.isArray(places) ? places : [];
+            this.open = this.results.length > 0;
+            this.active = this.results.length > 0 ? 0 : -1;
+        } catch (error) {
+            this.results = [];
+            this.open = false;
+        }
+    },
+    pick(place) {
+        const address = place.address ? `, ${place.address}` : '';
+        this.query = `${place.name}${address}`;
+        this.placeId = place.id;
+        this.open = false;
+        this.results = [];
+        this.active = -1;
+    },
+    clear() {
+        this.query = '';
+        this.placeId = '';
+        this.results = [];
+        this.open = false;
+        this.active = -1;
+        this.session = window.crypto?.randomUUID?.() ?? this.session;
+    },
+    onKeydown(event) {
+        if (! this.open) {
+            return;
+        }
+
+        if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            this.active = Math.min(this.active + 1, this.results.length - 1);
+        } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            this.active = Math.max(this.active - 1, 0);
+        } else if (event.key === 'Enter' && this.active >= 0) {
+            event.preventDefault();
+            this.pick(this.results[this.active]);
+        } else if (event.key === 'Escape') {
+            this.open = false;
+        }
+    },
+}));
+
 Alpine.start();

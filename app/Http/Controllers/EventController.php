@@ -9,6 +9,7 @@ use App\Models\Event;
 use App\Models\EventTimeOption;
 use App\Models\EventTimeVote;
 use App\Models\User;
+use App\Services\GooglePlaces;
 use App\Support\AvatarStore;
 use App\Support\GameCalendar;
 use App\Support\GameFilters;
@@ -189,7 +190,11 @@ class EventController extends Controller
 
     public function store(StoreEventRequest $request): RedirectResponse
     {
-        $data = $request->safe()->except(['options', 'photo', 'remove_photo']);
+        $data = $request->safe()->except(['options', 'photo', 'remove_photo', 'place_session']);
+        $data = array_merge($data, app(GooglePlaces::class)->columnsForSave(
+            $request->validated('place_id'),
+            $request->validated('place_session'),
+        ));
 
         if (! array_key_exists('come_solo', $data)) {
             $data['come_solo'] = true;
@@ -275,7 +280,13 @@ class EventController extends Controller
     {
         $previousLimit = $event->max_participants;
 
-        $event->update(collect($request->validated())->except(['photo', 'remove_photo'])->all());
+        $event->update(collect($request->validated())
+            ->except(['photo', 'remove_photo', 'place_session'])
+            ->merge(app(GooglePlaces::class)->columnsForSave(
+                $request->validated('place_id'),
+                $request->validated('place_session'),
+            ))
+            ->all());
         $event->refresh();
         $this->storePhoto($request, $event);
 

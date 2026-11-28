@@ -61,6 +61,8 @@ class StoreEventRequest extends FormRequest
             'options' => ['exclude_unless:schedule_type,poll', 'array'],
             'options.*' => ['nullable', 'date'],
             'location' => ['required', 'string', 'max:255'],
+            'place_id' => ['nullable', 'string', 'max:255'],
+            'place_session' => ['nullable', 'string', 'max:36'],
             'max_participants' => ['nullable', 'integer', 'min:2'],
             'description' => ['nullable', 'string', 'max:1000'],
             'visibility' => ['required', 'in:public,private'],
