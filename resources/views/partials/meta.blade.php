@@ -9,7 +9,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>{{ $previewTitle }}</title>
 <meta name="description" content="{{ $previewDescription }}">
-<meta name="theme-color" content="#F5F5F7">
+@include('partials.pwa')
 <meta property="og:site_name" content="EJAM">
 <meta property="og:title" content="{{ $previewTitle }}">
 <meta property="og:description" content="{{ $previewDescription }}">
@@ -26,4 +26,3 @@
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
 <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
-<link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
