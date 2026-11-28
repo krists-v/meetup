@@ -1,6 +1,6 @@
 <section>
     <header>
-        <h2 class="text-lg font-bold text-ink">Password</h2>
+        <h2 class="font-display text-2xl font-normal uppercase text-ink">Password</h2>
         <p class="mt-1 text-base text-ink-muted">Make it long, and don't reuse it.</p>
     </header>
 

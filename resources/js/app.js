@@ -8,14 +8,6 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('filterSheet', () => ({
         open: false,
         scrollY: 0,
-        init() {
-            const desktop = window.matchMedia('(min-width: 768px)');
-            desktop.addEventListener('change', () => {
-                if (desktop.matches) {
-                    this.close();
-                }
-            });
-        },
         show() {
             if (this.open) {
                 return;

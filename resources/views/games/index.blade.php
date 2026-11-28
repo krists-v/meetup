@@ -1,16 +1,21 @@
 <x-app-layout title="What's on" description="See what's on near you and go play.">
-    <x-ui.page-header title="What's on" subtitle="Near you. Pick one and go." />
+    <x-ui.page-band
+        eyebrow="NEAR YOU"
+        title="What's on"
+        subtitle="Near you. Pick one and go."
+        photo="volleyball.webp"
+        sticker="PICK|ONE"
+    />
 
-    @include('games.partials.starting-soon', ['stripClass' => 'mt-6'])
+    <div class="page-wrap page-stack">
+        @include('games.partials.starting-soon')
 
-    <div class="mt-4 grid gap-2">
-        <x-ui.button :href="route('bored')">Bored?</x-ui.button>
         @auth
-            <x-ui.button variant="secondary" :href="route('events.create')">Start a game</x-ui.button>
+            <div class="action-row">
+                <x-ui.button :href="route('events.create')">Start a game <x-ui.icon name="arrow-right" class="h-4 w-4" /></x-ui.button>
+            </div>
         @endauth
-    </div>
 
-    <div class="mt-6">
         @include('games.partials.list')
     </div>
 </x-app-layout>

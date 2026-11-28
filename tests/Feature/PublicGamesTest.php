@@ -225,15 +225,16 @@ class PublicGamesTest extends TestCase
             ->assertSee('role="dialog"', false)
             ->assertSee('aria-modal="true"', false);
 
-        $this->get(route('games.index', [
+        $response = $this->get(route('games.index', [
             'sport' => 'padel',
             'setting' => 'indoor',
             'level' => 'beginner',
         ]))
             ->assertOk()
             ->assertSee('data-filter-count="3"', false)
-            ->assertSee('Clear all')
-            ->assertSee('Show games');
+            ->assertSee('Clear all');
+
+        $this->assertMatchesRegularExpression('/Show \d+ games?/', $response->getContent());
     }
 
     public function test_im_in_sends_a_guest_through_login_and_joins_the_game(): void

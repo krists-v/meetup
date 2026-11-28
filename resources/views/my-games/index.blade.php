@@ -1,7 +1,14 @@
 <x-app-layout title="My games" description="Games you host, and ones you're in.">
-    <x-ui.page-header title="My games" subtitle="Games you host, and ones you're in." />
+    <x-ui.page-band
+        eyebrow="YOUR LIST"
+        title="My games"
+        subtitle="Games you host, and ones you're in."
+        photo="football.webp"
+        sticker="SHOW|UP"
+        short
+    />
 
-    <div class="mt-6 space-y-4">
+    <div class="page-wrap page-stack">
         <div class="flex flex-wrap gap-2">
             <x-ui.chip :href="route('my-games.index', ['tab' => 'hosting', 'when' => $when])" :selected="$tab === 'hosting'">Hosting</x-ui.chip>
             <x-ui.chip :href="route('my-games.index', ['tab' => 'playing', 'when' => $when])" :selected="$tab === 'playing'">Playing</x-ui.chip>
@@ -13,13 +20,14 @@
 
         <x-ui.error :messages="$errors->get('status')" />
 
-        <div class="grid gap-4 md:grid-cols-2">
+        <div class="card-grid-2">
         @forelse ($events as $event)
             @include('my-games.partials.row', ['event' => $event, 'tab' => $tab])
         @empty
-            <div class="md:col-span-2">
+            <div class="col-span-full">
             @if ($tab === 'hosting')
                 <x-ui.empty-state
+                    photo
                     illustration="games"
                     :title="$when === 'past' ? 'No past games you hosted.' : 'Nothing you\'re hosting yet.'"
                     description="Pick a time and a place. People can join from the link."
@@ -30,6 +38,7 @@
                 </x-ui.empty-state>
             @else
                 <x-ui.empty-state
+                    photo
                     illustration="public"
                     :title="$when === 'past' ? 'No past games.' : 'You\'re not in a game yet.'"
                     description="See what's on near you, then say you're in."

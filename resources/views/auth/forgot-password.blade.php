@@ -1,5 +1,6 @@
-<x-guest-layout title="Forgot your password?" description="We'll send a link to choose a new one.">
+<x-guest-layout title="Forgot your password?" description="We'll send a link to choose a new one." photo="running.webp">
     <div class="space-y-1">
+        <div class="eyebrow dark-eyebrow"><span class="live-dot"></span> PASSWORD</div>
         <h1 class="display-title text-ink">Forgot your password?</h1>
         <p class="text-base text-ink-muted">Tell us your email. We'll send a link to choose a new one.</p>
     </div>

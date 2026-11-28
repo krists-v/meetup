@@ -1,5 +1,6 @@
-<x-guest-layout title="Create an account" description="An account takes a minute. Then say you're in, or start a game.">
+<x-guest-layout title="Create an account" description="An account takes a minute. Then say you're in, or start a game." photo="reassurance.webp">
     <div class="space-y-1">
+        <div class="eyebrow dark-eyebrow"><span class="live-dot"></span> NEW HERE</div>
         <h1 class="display-title text-ink">Come play</h1>
         <p class="text-base text-ink-muted">An account takes a minute. Then say you're in, or start a game.</p>
     </div>

@@ -1,6 +1,6 @@
 <x-ui.card class="space-y-3">
     <div class="space-y-1">
-        <h2 class="text-lg font-bold text-ink">Share</h2>
+        <h2 class="font-display text-2xl font-normal uppercase text-ink">Share</h2>
         <p class="text-base text-ink-muted">
             Send this to someone who'd be up for it.
             @if ($event->visibility === 'private')
@@ -9,7 +9,7 @@
         </p>
     </div>
     <p class="break-all rounded-control bg-canvas px-3 py-2 text-base text-ink ring-1 ring-line">{{ $event->shareUrl() }}</p>
-    <div class="flex flex-col gap-2">
+    <div class="action-stack">
         <x-ui.button variant="secondary" :href="$event->whatsAppUrl()" target="_blank" rel="noopener noreferrer" block>
             <x-ui.icon name="link" />
             Share on WhatsApp

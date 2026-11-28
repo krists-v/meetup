@@ -27,27 +27,47 @@
                 font-display: swap;
                 src: url('/fonts/dm-sans-800.woff2') format('woff2');
             }
+            * { box-sizing: border-box; }
             body {
                 margin: 0;
                 min-height: 100vh;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                padding: 16px;
-                background: #F5F2EB;
-                color: #191D19;
+                background: #191d19 url('/images/marketing/running.webp') center / cover no-repeat;
+                color: #fff;
                 font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
             }
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                background: linear-gradient(180deg, rgba(16, 22, 17, 0.35), rgba(16, 22, 17, 0.82));
+            }
             main {
+                position: relative;
                 width: 100%;
-                max-width: 24rem;
-                padding: 24px;
-                background: #ffffff;
-                border: 1px solid #E5E0D6;
-                border-radius: 12px;
+                max-width: 36rem;
+                min-height: 100vh;
+                padding: 48px 20px;
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-end;
+            }
+            .kicker {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin: 0 0 12px;
+                font-size: 11px;
+                font-weight: 800;
+                letter-spacing: 0.12em;
+            }
+            .dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: #E95735;
             }
             .mark {
-                margin: 0;
+                margin: 0 0 8px;
                 font-family: Anton, Impact, sans-serif;
                 font-size: 28px;
                 letter-spacing: 1px;
@@ -55,24 +75,30 @@
             }
             .mark span { color: #E95735; }
             h1 {
-                margin: 16px 0 8px;
+                margin: 0 0 12px;
+                max-width: 100%;
                 font-family: Anton, Impact, sans-serif;
-                font-size: 2.4rem;
+                font-size: clamp(48px, 14vw, 96px);
                 font-weight: 400;
-                line-height: 0.92;
-                letter-spacing: -0.3px;
+                line-height: 0.9;
+                letter-spacing: -0.5px;
                 text-transform: uppercase;
+                overflow-wrap: anywhere;
             }
+            h1 span { color: #D7F05A; }
             p {
                 margin: 0;
+                max-width: 28rem;
                 font-size: 1rem;
                 line-height: 1.5;
-                color: #77786e;
+                color: #f0f0eb;
             }
             a {
                 display: flex;
                 align-items: center;
                 justify-content: center;
+                width: 100%;
+                max-width: 240px;
                 min-height: 44px;
                 margin-top: 24px;
                 padding: 10px 16px;
@@ -83,11 +109,21 @@
                 font-weight: 800;
                 text-decoration: none;
             }
+            @media (min-width: 1024px) {
+                body::before {
+                    background: linear-gradient(90deg, rgba(16, 22, 17, 0.82) 0%, rgba(16, 22, 17, 0.35) 55%, rgba(16, 22, 17, 0.12) 100%);
+                }
+                main { padding: 12vh 8vw 10vh; max-width: 46rem; justify-content: center; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                a { transition: none; }
+            }
         </style>
     </head>
     <body>
         <main>
             <p class="mark">EJAM<span>.</span></p>
+            <p class="kicker"><span class="dot"></span> OFFLINE</p>
             <h1>No signal.</h1>
             <p>Check your connection and try again.</p>
             <a href="/">Try again</a>

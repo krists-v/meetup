@@ -16,12 +16,14 @@
     </head>
     <body class="bg-canvas font-sans text-ink antialiased">
         <x-ui.shell>
-            <main class="mx-auto w-full max-w-3xl space-y-6 px-4 py-10 sm:px-8">
-                <div class="space-y-3">
-                    <h1 class="display-title text-ink">{{ $title }}</h1>
-                    <p class="text-base text-ink-muted">{{ $subtitle }}</p>
-                </div>
-
+            <x-ui.page-band
+                eyebrow="THE FINE PRINT"
+                :title="$title"
+                :subtitle="$subtitle"
+                photo="running.webp"
+                short
+            />
+            <main class="page-wrap">
                 <x-ui.card class="space-y-4 text-base leading-6 text-ink-muted">
                     {{ $slot }}
                     @if ($contact)

@@ -11,14 +11,14 @@
     $defaultWhen = now()->addDay()->setTime(18, 0)->format('Y-m-d\TH:i');
 @endphp
 
-<form id="game-form" method="POST" action="{{ $editing ? route('events.update', $event) : route('events.store') }}" enctype="multipart/form-data" class="space-y-4" @unless ($editing) x-data="{ schedule: @js(old('schedule_type', 'fixed')), times: @js($oldOptions) }" @endunless>
+<form id="game-form" method="POST" action="{{ $editing ? route('events.update', $event) : route('events.store') }}" enctype="multipart/form-data" class="form-grid" @unless ($editing) x-data="{ schedule: @js(old('schedule_type', 'fixed')), times: @js($oldOptions) }" @endunless>
     @csrf
     @if ($editing)
         @method('PUT')
     @endif
 
     <x-ui.card class="space-y-4">
-        <h2 class="flex items-center gap-2 text-lg font-bold text-ink">
+        <h2 class="flex items-center gap-2 font-display text-2xl font-normal uppercase text-ink">
             <x-ui.icon name="sparkles" class="h-5 w-5 text-ink-faint" />
             The game
         </h2>
@@ -32,7 +32,7 @@
     </x-ui.card>
 
     <x-ui.card class="space-y-4">
-        <h2 class="flex items-center gap-2 text-lg font-bold text-ink">
+        <h2 class="flex items-center gap-2 font-display text-2xl font-normal uppercase text-ink">
             <x-ui.icon name="calendar" class="h-5 w-5 text-ink-faint" />
             When
         </h2>
@@ -79,7 +79,7 @@
     </x-ui.card>
 
     <x-ui.card class="space-y-4">
-        <h2 class="flex items-center gap-2 text-lg font-bold text-ink">
+        <h2 class="flex items-center gap-2 font-display text-2xl font-normal uppercase text-ink">
             <x-ui.icon name="map-pin" class="h-5 w-5 text-ink-faint" />
             Where
         </h2>
@@ -148,7 +148,7 @@
     </x-ui.card>
 
     <x-ui.card class="space-y-4">
-        <h2 class="flex items-center gap-2 text-lg font-bold text-ink">
+        <h2 class="flex items-center gap-2 font-display text-2xl font-normal uppercase text-ink">
             <x-ui.icon name="users" class="h-5 w-5 text-ink-faint" />
             Who it's for
         </h2>
@@ -188,9 +188,9 @@
         </div>
     </x-ui.card>
 
-    <x-ui.card class="space-y-4">
-        <h2 class="flex items-center gap-2 text-lg font-bold text-ink">
-            <x-ui.icon name="pencil" class="h-5 w-5 text-ink-faint" />
+    <x-ui.card class="form-span space-y-4">
+        <h2 class="flex items-center gap-2 font-display text-2xl font-normal uppercase text-ink">
+            <x-ui.icon name="pencil" class="h-5 w-5 text-orange" />
             Notes
         </h2>
         <div class="space-y-2">
@@ -200,7 +200,7 @@
         </div>
     </x-ui.card>
 
-    <div class="flex flex-col gap-3">
+    <div class="form-actions form-span flex flex-col gap-3">
         @if ($editing)
             <div class="hidden sm:block">
                 <x-ui.button type="submit" block>Save</x-ui.button>

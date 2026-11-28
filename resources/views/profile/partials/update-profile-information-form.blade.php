@@ -1,6 +1,6 @@
 <section>
     <header>
-        <h2 class="text-lg font-bold text-ink">Your details</h2>
+        <h2 class="font-display text-2xl font-normal uppercase text-ink">Your details</h2>
         <p class="mt-1 text-base text-ink-muted">This is the name people see when you show up.</p>
         <p class="mt-3">
             <x-ui.badge tone="neutral" data-attendance="{{ $user->attendanceLabel() }}">{{ $user->attendanceLabel() }}</x-ui.badge>

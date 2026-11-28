@@ -13,5 +13,6 @@
     }
 @endphp
 
+@section('photo', 'basketball.webp')
 @section('title', 'Too many tries')
 @section('message', $wait)

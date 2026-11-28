@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => null, 'image' => null, 'url' => null, 'plain' => false])
+@props(['title' => null, 'description' => null, 'image' => null, 'url' => null, 'plain' => false, 'photo' => 'hero.webp'])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -14,14 +14,22 @@
     <body class="bg-canvas font-sans text-ink antialiased">
         <x-ui.shell>
             @if ($plain)
-                <main class="mx-auto w-full max-w-[1160px] px-4 py-8 sm:px-8">
+                <main class="app-main">
                     {{ $slot }}
                 </main>
             @else
-                <main class="mx-auto w-full max-w-md px-4 py-12">
-                    <x-ui.card>
-                        {{ $slot }}
-                    </x-ui.card>
+                <main class="auth-split">
+                    <div class="auth-photo" style="background-image: url('{{ asset('images/marketing/'.$photo) }}')">
+                        <div class="auth-photo-copy">
+                            <div class="eyebrow"><span class="live-dot"></span> EJAM</div>
+                            <h2>Bored?<br><span>Go play.</span></h2>
+                        </div>
+                    </div>
+                    <div class="auth-panel">
+                        <div class="auth-card">
+                            {{ $slot }}
+                        </div>
+                    </div>
                 </main>
             @endif
         </x-ui.shell>

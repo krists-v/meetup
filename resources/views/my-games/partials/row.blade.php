@@ -31,7 +31,7 @@
 
 <x-ui.card class="space-y-4">
     <div class="flex items-start gap-3">
-        <img src="{{ $event->photoUrl() }}" alt="" class="h-16 w-16 shrink-0 rounded-2xl object-cover" />
+        <img src="{{ $event->photoUrl() }}" alt="" class="roster-photo" />
         <div class="min-w-0 flex-1">
             <div class="flex items-start justify-between gap-2">
                 <h2 class="text-lg font-bold text-ink">{{ $event->title }}</h2>
@@ -52,7 +52,7 @@
         <x-ui.info-row variant="spots">{{ $event->playersLabel() }}</x-ui.info-row>
     </div>
 
-    <div class="grid gap-2">
+    <div class="roster-actions grid gap-2">
         @if ($tab === 'hosting')
             <x-ui.button :href="route('events.show', $event)" block>Open roster</x-ui.button>
             <x-ui.button variant="secondary" :href="route('events.edit', $event)" block>Edit</x-ui.button>

@@ -10,7 +10,7 @@
     <x-ui.footer />
 
     @auth
-        <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas sm:hidden" style="padding-bottom: env(safe-area-inset-bottom)" aria-label="Mobile">
+        <nav class="app-tabbar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas sm:hidden" style="padding-bottom: env(safe-area-inset-bottom)" aria-label="Mobile">
             <div class="relative grid grid-cols-5" x-data="motionIndicator" data-indicator="mobile-nav" data-indicator-mode="bar">
                 <span class="motion-slide pointer-events-none absolute top-0 h-0.5 rounded-full bg-orange" x-ref="indicator" hidden aria-hidden="true"></span>
                 <a href="{{ route('dashboard') }}" data-active="{{ request()->routeIs('dashboard') ? '1' : '0' }}" class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-bold {{ request()->routeIs('dashboard') ? 'text-orange' : 'text-ink-muted' }}">
