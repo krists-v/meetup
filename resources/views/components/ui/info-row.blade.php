@@ -37,6 +37,7 @@
             @endif
             <span @class([
                 'flex flex-wrap items-center gap-2 text-lg',
+                'tabular-nums' => in_array($variant, ['date', 'time', 'spots'], true),
                 'font-medium text-ink group-hover:underline' => $variant === 'place' && $linked,
                 'text-ink' => ! ($variant === 'place' && $linked),
             ])>{{ $slot }}</span>

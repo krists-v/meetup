@@ -9,12 +9,10 @@
 
     @if ($event)
         <article class="mt-6 overflow-hidden rounded-card border border-line bg-white shadow-card">
-            <div class="px-3 pt-3">
-                <div class="relative overflow-hidden rounded-2xl">
-                    <img src="{{ $event->photoUrl($joinToken) }}" alt="{{ $event->sportLabel() }}" class="h-48 w-full object-cover" />
-                    <x-ui.image-pill :label="$event->sportLabel()" />
-                    <x-ui.status-pill :event="$event" />
-                </div>
+            <div class="relative">
+                <img src="{{ $event->photoUrl($joinToken) }}" alt="{{ $event->sportLabel() }}" class="aspect-[3/2] w-full object-cover" />
+                <x-ui.image-pill :label="$event->sportLabel()" />
+                <x-ui.status-pill :event="$event" />
             </div>
             <div class="space-y-4 px-5 pb-5 pt-4">
                 <h2 class="text-xl font-bold tracking-tight text-ink">{{ $event->title }}</h2>
@@ -36,7 +34,7 @@
                     <div class="flex items-center justify-between gap-3">
                         <p class="text-base text-ink-muted">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</p>
                         @if ($event->priceLabel())
-                            <p class="text-base font-bold text-ink">{{ $event->priceLabel() }}</p>
+                            <p class="text-base font-bold tabular-nums text-ink">{{ $event->priceLabel() }}</p>
                         @endif
                     </div>
                 </div>

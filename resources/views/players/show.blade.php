@@ -3,7 +3,7 @@
 
     <div class="mt-6 space-y-4">
         <x-ui.card class="flex items-center gap-3">
-            <x-ui.avatar :name="$player->name" :user="$player" />
+            <x-ui.avatar :name="$player->name" :user="$player" size="photo" />
             <x-ui.badge tone="neutral" data-attendance="{{ $player->attendanceLabel() }}">{{ $player->attendanceLabel() }}</x-ui.badge>
         </x-ui.card>
 

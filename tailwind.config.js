@@ -31,6 +31,10 @@ export default {
                     muted: 'rgb(var(--ink-muted) / <alpha-value>)',
                     faint: 'rgb(var(--ink-faint) / <alpha-value>)',
                 },
+                accent: {
+                    DEFAULT: 'rgb(var(--accent) / <alpha-value>)',
+                    hover: 'rgb(var(--accent-hover) / <alpha-value>)',
+                },
                 canvas: 'rgb(var(--canvas) / <alpha-value>)',
                 line: 'rgb(var(--line) / <alpha-value>)',
                 mist: 'rgb(var(--mist) / <alpha-value>)',

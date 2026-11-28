@@ -23,7 +23,8 @@ class HomeTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Bored at home? Go play.')
+            ->assertSee('Bored at home?')
+            ->assertSee('Go play.')
             ->assertSee('Less scrolling, more playing.')
             ->assertSee('Happening this weekend')
             ->assertSee('Nothing on this weekend.')
