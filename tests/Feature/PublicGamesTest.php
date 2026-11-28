@@ -265,6 +265,46 @@ class PublicGamesTest extends TestCase
         $this->assertAuthenticatedAs($player);
     }
 
+    public function test_a_guest_can_sign_up_or_log_in_and_come_back_to_the_game(): void
+    {
+        $player = User::factory()->create();
+        $event = Event::factory()->create([
+            'title' => 'Open bowls',
+            'visibility' => 'public',
+            'event_date' => now()->addDay(),
+        ]);
+
+        $this->get(route('events.show', $event))
+            ->assertOk()
+            ->assertSee('Log in or sign up to join this game.')
+            ->assertSee(route('register'), false)
+            ->assertSee(route('login'), false);
+
+        $this->post('/login', [
+            'email' => $player->email,
+            'password' => 'password',
+        ])->assertRedirect(route('events.show', $event));
+
+        $this->get(route('events.show', $event))
+            ->assertOk()
+            ->assertDontSee('Log in or sign up to join this game.');
+
+        $this->post(route('logout'));
+
+        $invite = Event::factory()->private()->create([
+            'event_date' => now()->addDays(2),
+        ]);
+
+        $this->get(route('events.invite', $invite->invite_token))
+            ->assertOk()
+            ->assertSee('Log in or sign up to join this game.');
+
+        $this->post('/login', [
+            'email' => $player->email,
+            'password' => 'password',
+        ])->assertRedirect(route('events.invite', $invite->invite_token));
+    }
+
     public function test_im_in_sends_a_new_player_through_register_and_joins_the_game(): void
     {
         $event = Event::factory()->create([

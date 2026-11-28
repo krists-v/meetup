@@ -57,6 +57,13 @@
                 </div>
             @endunless
         </div>
+        <div class="mt-6 space-y-3">
+            <p class="text-base text-ink">Log in or sign up to join this game.</p>
+            <div class="grid grid-cols-2 gap-2">
+                <x-ui.button :href="route('register')" block>Sign up</x-ui.button>
+                <x-ui.button variant="secondary" :href="route('login')" block>Log in</x-ui.button>
+            </div>
+        </div>
         <form id="join-form" method="POST" action="{{ route('events.join', $event) }}" class="mt-6 space-y-3">
             @csrf
             @if ($joinToken)
