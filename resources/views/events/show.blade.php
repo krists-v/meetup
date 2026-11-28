@@ -44,15 +44,11 @@
                 <div class="relative overflow-hidden rounded-2xl">
                     <img src="{{ $event->photoUrl() }}" alt="{{ $event->sportLabel() }}" class="h-56 w-full object-cover" />
                     <x-ui.image-pill :label="$event->sportLabel()" />
+                    <x-ui.status-pill :event="$event" />
                 </div>
             </div>
             <div class="space-y-4 p-5 sm:p-6">
-                <div class="flex items-start justify-between gap-3">
-                    <h2 class="text-xl font-bold tracking-tight text-ink">{{ $event->title }}</h2>
-                    @if ($event->spotsLeftLabel())
-                        <x-ui.badge class="shrink-0" :tone="$event->isFull() || $event->isPoll() ? 'warn' : 'pitch'">{{ $event->spotsLeftLabel() }}</x-ui.badge>
-                    @endif
-                </div>
+                <h2 class="text-xl font-bold tracking-tight text-ink">{{ $event->title }}</h2>
                 <div class="space-y-3 text-lg">
                     @if ($event->isPoll())
                         <x-ui.info-row variant="time">{{ $event->whenLabel() }}</x-ui.info-row>
@@ -64,41 +60,22 @@
                         <span @class(['motion-tick' => $justJoined])>{{ $event->playersLabel() }}</span>
                     </x-ui.info-row>
                     <x-ui.info-row variant="level">{{ $event->levelLabel() }}</x-ui.info-row>
+                    <x-ui.info-row :variant="$event->isIndoor() ? 'indoor' : 'outdoor'">
+                        {{ $event->isIndoor() ? 'Indoors' : 'Outdoors' }}
+                    </x-ui.info-row>
                 </div>
                 <div class="border-t border-line pt-4">
                     <div class="flex items-center justify-between gap-3">
-                        <p class="text-base text-ink-muted">Hosted by {{ $event->creator->name }}</p>
+                        <p class="text-base text-ink-muted">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</p>
                         @if ($event->priceLabel())
                             <p class="text-base font-bold text-ink">{{ $event->priceLabel() }}</p>
                         @endif
                     </div>
                 </div>
-                <div class="space-y-3">
-                    <x-ui.info-row :variant="$event->isIndoor() ? 'indoor' : 'outdoor'">
-                        {{ $event->isIndoor() ? 'Indoors' : 'Outdoors' }}
-                    </x-ui.info-row>
-                    @if ($event->welcomesBeginners())
-                        <x-ui.badge preset="beginners" />
-                    @endif
-                    @if ($event->isPoll())
-                        <x-ui.info-row variant="spots">
-                            @if ($event->max_participants)
-                                Up to {{ $event->max_participants }} can play, once a time is set
-                            @else
-                                No limit, once a time is set
-                            @endif
-                        </x-ui.info-row>
-                    @endif
-                    <x-ui.badge tone="neutral">
-                        {{ $event->visibility === 'public' ? 'Public game' : 'Private game' }}
-                    </x-ui.badge>
-                    @if ($event->come_solo)
-                        <x-ui.badge tone="neutral">Come solo</x-ui.badge>
-                    @endif
-                    @if ($event->description)
-                        <p class="whitespace-pre-line text-base text-ink">{{ $event->description }}</p>
-                    @endif
-                </div>
+                <x-ui.game-tags :event="$event" />
+                @if ($event->description)
+                    <p class="whitespace-pre-line text-base text-ink">{{ $event->description }}</p>
+                @endif
             </div>
         </article>
 

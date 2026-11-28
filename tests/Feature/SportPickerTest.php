@@ -48,7 +48,7 @@ class SportPickerTest extends TestCase
                 ->assertOk()
                 ->assertSee($label)
                 ->assertSee($event->isIndoor() ? 'Indoors' : 'Outdoors')
-                ->assertSee('Beginners welcome')
+                ->assertDontSee('Beginners welcome')
                 ->assertSee('images/og/'.$value.'.png', false);
 
             $show->assertSee('images/sports/'.$value.'.svg', false);

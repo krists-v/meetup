@@ -13,31 +13,25 @@
                 <div class="relative overflow-hidden rounded-2xl">
                     <img src="{{ $event->photoUrl($joinToken) }}" alt="{{ $event->sportLabel() }}" class="h-48 w-full object-cover" />
                     <x-ui.image-pill :label="$event->sportLabel()" />
+                    <x-ui.status-pill :event="$event" />
                 </div>
             </div>
             <div class="space-y-4 px-5 pb-5 pt-4">
                 <h2 class="text-xl font-bold tracking-tight text-ink">{{ $event->title }}</h2>
-                @if ($event->come_solo)
-                    <x-ui.badge tone="neutral">Come solo</x-ui.badge>
-                @endif
                 <div class="space-y-3 text-lg">
-                    @unless ($event->isPoll())
-                        <x-ui.info-row variant="date">{{ $event->event_date->format('D j M, H:i') }}</x-ui.info-row>
-                    @endunless
-                    <x-ui.info-row variant="place" :href="$event->mapUrl()">{{ $event->location }}</x-ui.info-row>
-                    @if ($event->attendanceLabel() !== '')
-                        <x-ui.info-row variant="spots">
-                            <span>{{ $event->attendanceLabel() }}</span>
-                            @if ($event->isFull())
-                                <x-ui.badge preset="full" />
-                            @endif
-                        </x-ui.info-row>
+                    @if ($event->isPoll())
+                        <x-ui.info-row variant="time">{{ $event->whenLabel() }}</x-ui.info-row>
+                    @else
+                        <x-ui.info-row variant="date">{{ $event->whenLabel() }}</x-ui.info-row>
                     @endif
+                    <x-ui.info-row variant="place" :href="$event->mapUrl()">{{ $event->location }}</x-ui.info-row>
+                    <x-ui.info-row variant="spots">{{ $event->playersLabel() }}</x-ui.info-row>
                     <x-ui.info-row variant="level">{{ $event->levelLabel() }}</x-ui.info-row>
                 </div>
+                <x-ui.game-tags :event="$event" />
                 <div class="border-t border-line pt-4">
                     <div class="flex items-center justify-between gap-3">
-                        <p class="text-base text-ink-muted">Hosted by {{ $event->creator->name }}</p>
+                        <p class="text-base text-ink-muted">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</p>
                         @if ($event->priceLabel())
                             <p class="text-base font-bold text-ink">{{ $event->priceLabel() }}</p>
                         @endif

@@ -4,7 +4,8 @@
         <div class="mt-3 flex gap-3 overflow-x-auto pb-1">
             @foreach ($startingSoon as $event)
                 <a href="{{ route('events.show', $event) }}" class="w-56 shrink-0 rounded-card border border-line bg-white p-4 shadow-card">
-                    <p class="text-sm font-semibold text-ink">{{ $event->startsInLabel() }}</p>
+                    @php($soonLine = $event->needsMoreLabel())
+                    <p class="text-sm font-semibold text-ink">{{ $soonLine ? $soonLine.' · '.$event->startsInLabel() : $event->startsInLabel() }}</p>
                     <p class="mt-1 truncate text-base font-semibold text-ink">{{ $event->title }}</p>
                     <p class="mt-1 truncate text-sm text-ink-muted">{{ $event->sportLabel() }}</p>
                 </a>

@@ -54,7 +54,7 @@ class PublicGamesTest extends TestCase
             ->assertSee($public->whenLabel())
             ->assertSee('Mezaparks pitch')
             ->assertSee('1 / 8 players')
-            ->assertSee('7 spots left')
+            ->assertDontSee('7 spots left')
             ->assertSee('https://www.google.com/maps/search/?api=1&query=Mezaparks%20pitch')
             ->assertDontSee('Secret padel')
             ->assertDontSee('Last week');
