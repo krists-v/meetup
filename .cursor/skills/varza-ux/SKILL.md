@@ -38,11 +38,11 @@ Icon is Lucide, 20px, `text-ink-faint`, `aria-hidden`. Text is `text-lg text-ink
 
 Same anatomy on every game card. White, 1px grey border, big radius, generous type. Color only on the status chip. The highlight variant (`highlight` on `x-ui.game-card`) is the one exception: `#F0FAF3` fill, one thin green border, ink text, and the same near-black I'm in button. No second border.
 
-1. Rounded photo. A frosted grey pill on the bottom left names the area. No photo from the host means the bundled picture for that sport.
-2. Bold title on the left. Status chip on the right, soft green when there are spots left (`2 spots left`).
-3. Grey line icons and larger text: calendar `Saturday, 21 November · 12:00`, map pin for the place, users `2 / 4 players`, bar chart for the level.
-4. A thin divider. `Hosted by Alex` in muted grey on the left. Bold `€5 / person` on the right when there is a cost. `Free` when the cost is 0. Hide it when there is no cost.
-5. One full-width near-black button, white text: `I'm in`. The map link sits outside the title link.
+1. Rounded photo. Sport pill top-left. One status pill top-right, and only from real data: "Needs 1 more" or "Needs 2 more", else "Full", else the time when it starts today (`in 2 h`). Warm or neutral. Green is only "You're in".
+2. Bold title, and nothing beside it.
+3. Grey line icons and larger text: date and time, map pin for the place, users for the spots, bar chart for the level.
+4. One tag row, two tags then +N: "Come solo", then "Private" when the game is private. No "Public", no "Beginners welcome", no indoors tag.
+5. A thin divider. Host line in muted grey. The show-up score is on that line only when the host has 3 or more past games. Bold price on the right when there is a cost. Real faces of people going, then +N. One full-width near-black button: `I'm in`. The map link sits outside the title link.
 
 Do not invent a second card shape for public games, the dashboard, or "this weekend".
 

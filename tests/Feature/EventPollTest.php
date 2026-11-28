@@ -41,7 +41,7 @@ class EventPollTest extends TestCase
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Pick a time')
+            ->assertSee('2 times to pick')
             ->assertSee('Pick a kickoff');
     }
 

@@ -265,6 +265,25 @@ class Event extends Model
         return 'in '.max(1, (int) round($minutes / 60)).' h';
     }
 
+    public function needsMoreLabel(): ?string
+    {
+        if ($this->isPoll() || $this->max_participants === null || $this->event_date === null) {
+            return null;
+        }
+
+        if (! $this->event_date->isFuture() || $this->event_date->gt(now()->copy()->addHours(24))) {
+            return null;
+        }
+
+        $short = $this->max_participants - $this->goingCount();
+
+        return match ($short) {
+            1 => 'Needs 1 more',
+            2 => 'Needs 2 more',
+            default => null,
+        };
+    }
+
     public function hostShowUpLabel(): ?string
     {
         $host = $this->creator;

@@ -37,6 +37,7 @@ class OpenGames
         $now = now();
 
         return self::open(null)
+            ->withCount('goingParticipants')
             ->whereBetween('event_date', [$now, $now->copy()->endOfDay()])
             ->orderBy('event_date')
             ->get();

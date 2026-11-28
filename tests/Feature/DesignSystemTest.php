@@ -170,7 +170,7 @@ class DesignSystemTest extends TestCase
 
         $this->assertStringContainsString('Thursday padel', $html);
         $this->assertStringContainsString('Thursday, 10 December · 18:00', $html);
-        $this->assertStringContainsString('4 spots left', $html);
+        $this->assertStringNotContainsString('4 spots left', $html);
         $this->assertStringContainsString('0 / 4 players', $html);
         $this->assertStringContainsString('images/sports/padel.svg', $html);
         $this->assertStringContainsString("I'm in", $html);
@@ -219,7 +219,7 @@ class DesignSystemTest extends TestCase
         $event->loadCount('timeOptions');
 
         $this->blade('<x-ui.game-card :event="$event" />', ['event' => $event])
-            ->assertSee('Pick a time')
+            ->assertDontSee('Pick a time')
             ->assertSee('2 times to pick')
             ->assertDontSee('Thursday, 10 December');
     }
@@ -246,7 +246,8 @@ class DesignSystemTest extends TestCase
             ->assertSee('18:00')
             ->assertSee('Park pitch')
             ->assertSee('Hosted by '.$user->name)
-            ->assertSee('Public game')
+            ->assertDontSee('Public game')
+            ->assertSee('Indoors')
             ->assertSee($event->levelLabel())
             ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=Park%20pitch', false)
             ->assertSee('images/sports/padel.svg', false);

@@ -11,21 +11,14 @@
         <a href="{{ route('events.show', $event) }}" class="relative block overflow-hidden rounded-2xl">
             <img src="{{ $event->photoUrl() }}" alt="{{ $event->sportLabel() }}" class="h-48 w-full object-cover" />
             <x-ui.image-pill :label="$event->sportLabel()" />
+            <x-ui.status-pill :event="$event" />
         </a>
     </div>
 
     <div class="space-y-4 px-5 pb-5 pt-4">
-        <div class="flex items-start justify-between gap-3">
-            <a href="{{ route('events.show', $event) }}" class="min-w-0">
-                <h3 class="text-xl font-bold tracking-tight text-ink">{{ $event->title }}</h3>
-                @if ($event->come_solo)
-                    <x-ui.badge tone="neutral" class="mt-2">Come solo</x-ui.badge>
-                @endif
-            </a>
-            @if ($event->spotsLeftLabel())
-                <x-ui.badge class="shrink-0" :tone="$event->isFull() || $event->isPoll() ? 'warn' : 'pitch'">{{ $event->spotsLeftLabel() }}</x-ui.badge>
-            @endif
-        </div>
+        <a href="{{ route('events.show', $event) }}" class="min-w-0">
+            <h3 class="text-xl font-bold tracking-tight text-ink">{{ $event->title }}</h3>
+        </a>
 
         <div class="space-y-3 text-lg">
             @if ($event->isPoll())
@@ -37,6 +30,8 @@
             <x-ui.info-row variant="spots">{{ $event->playersLabel() }}</x-ui.info-row>
             <x-ui.info-row variant="level">{{ $event->levelLabel() }}</x-ui.info-row>
         </div>
+
+        <x-ui.game-tags :event="$event" />
 
         <div class="border-t border-line pt-4">
             <div class="flex items-center justify-between gap-3">
