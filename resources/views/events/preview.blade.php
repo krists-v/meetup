@@ -57,19 +57,22 @@
                 </div>
             @endunless
         </div>
-        <form id="join-form" method="POST" action="{{ route('events.join', $event) }}" class="mt-6 space-y-3">
-            @csrf
-            @if ($joinToken)
-                <input type="hidden" name="token" value="{{ $joinToken }}">
-            @endif
-            <div class="hidden sm:block">
-                <x-ui.button type="submit" block>I'm in</x-ui.button>
-            </div>
-            <x-ui.button type="submit" name="account" value="new" variant="secondary" block>Create an account</x-ui.button>
-        </form>
+        <div class="mt-6 space-y-3">
+            <p class="text-base text-ink">Log in or sign up to join this game.</p>
+            <form id="join-form" method="POST" action="{{ route('events.join', $event) }}" class="space-y-3">
+                @csrf
+                @if ($joinToken)
+                    <input type="hidden" name="token" value="{{ $joinToken }}">
+                @endif
+                <div class="hidden sm:block">
+                    <x-ui.button type="submit" name="account" value="new" block>Sign up</x-ui.button>
+                </div>
+                <x-ui.button type="submit" name="account" value="login" variant="secondary" block>Log in</x-ui.button>
+            </form>
+        </div>
         <div class="h-16 sm:hidden" aria-hidden="true"></div>
         <div class="sticky-action fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white p-3 sm:hidden">
-            <x-ui.button type="submit" form="join-form" block>I'm in</x-ui.button>
+            <x-ui.button type="submit" form="join-form" name="account" value="new" block>Sign up</x-ui.button>
         </div>
     @else
         <div class="mt-6">

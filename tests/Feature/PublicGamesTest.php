@@ -250,10 +250,10 @@ class PublicGamesTest extends TestCase
 
         $this->get(route('events.show', $event))
             ->assertOk()
-            ->assertSee("I'm in", false)
-            ->assertSee('Create an account');
+            ->assertSee('Log in or sign up to join this game.')
+            ->assertSee('value="login"', false);
 
-        $this->post(route('events.join', $event))
+        $this->post(route('events.join', $event), ['account' => 'login'])
             ->assertRedirect(route('login'));
 
         $this->post('/login', [
@@ -263,6 +263,68 @@ class PublicGamesTest extends TestCase
 
         $this->assertSame('going', $event->fresh()->getUserStatus($player));
         $this->assertAuthenticatedAs($player);
+    }
+
+    public function test_a_guest_can_sign_up_or_log_in_and_come_back_to_the_game(): void
+    {
+        $player = User::factory()->create();
+        $event = Event::factory()->create([
+            'title' => 'Open bowls',
+            'visibility' => 'public',
+            'event_date' => now()->addDay(),
+        ]);
+
+        $this->actingAs($player)
+            ->get(route('events.show', $event))
+            ->assertOk()
+            ->assertSee("I'm in")
+            ->assertDontSee('Log in or sign up to join this game.');
+
+        $this->post(route('logout'));
+
+        $page = $this->get(route('events.show', $event));
+        $page->assertOk()->assertSee('Log in or sign up to join this game.');
+        $html = $page->getContent();
+        $this->assertSame(2, substr_count($html, 'value="new"'));
+        $this->assertStringContainsString('value="login"', $html);
+        $this->assertStringContainsString('action="'.route('events.join', $event).'"', $html);
+
+        $this->post(route('events.join', $event), ['account' => 'new'])
+            ->assertRedirect(route('register'));
+
+        $this->post('/register', [
+            'name' => 'Bruno Ozols',
+            'email' => 'bruno-guest@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertRedirect(route('events.show', $event));
+
+        $user = User::where('email', 'bruno-guest@example.com')->first();
+        $this->assertNotNull($user);
+        $this->assertSame('going', $event->fresh()->getUserStatus($user));
+
+        $this->post(route('logout'));
+
+        $invite = Event::factory()->private()->create([
+            'event_date' => now()->addDays(2),
+        ]);
+
+        $this->get(route('events.invite', $invite->invite_token))
+            ->assertOk()
+            ->assertSee('Log in or sign up to join this game.')
+            ->assertSee('value="login"', false);
+
+        $this->post(route('events.join', $invite), [
+            'token' => $invite->invite_token,
+            'account' => 'login',
+        ])->assertRedirect(route('login'));
+
+        $this->post('/login', [
+            'email' => $player->email,
+            'password' => 'password',
+        ])->assertRedirect(route('events.show', $invite));
+
+        $this->assertSame('going', $invite->fresh()->getUserStatus($player));
     }
 
     public function test_im_in_sends_a_new_player_through_register_and_joins_the_game(): void
@@ -343,7 +405,7 @@ class PublicGamesTest extends TestCase
 
         $this->get(route('events.invite', $event->invite_token))
             ->assertOk()
-            ->assertSee("I'm in", false)
+            ->assertSee('Log in or sign up to join this game.')
             ->assertSee($event->invite_token, false);
 
         $this->post(route('events.join', $event), [
