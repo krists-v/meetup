@@ -30,33 +30,44 @@ class ProfileController extends Controller
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $user->fill($request->safe()->only(['name', 'email']));
-        $favorites = array_values($request->validated('favorite_sports', []));
-        $user->favorite_sports = $favorites;
+        $section = $request->input('section');
+        $profile = $section === null || $section === 'profile';
+        $account = $section === null || $section === 'account';
+        $sports = $section === null || $section === 'sports';
 
-        if ($request->exists('sport_levels')) {
-            $incoming = $request->validated('sport_levels') ?? [];
-            $levels = [];
+        $user->fill($request->safe()->only(array_values(array_filter([
+            $profile ? 'name' : null,
+            $account ? 'email' : null,
+        ]))));
 
-            foreach ($favorites as $sport) {
-                $level = $incoming[$sport] ?? null;
+        if ($sports) {
+            $favorites = array_values($request->validated('favorite_sports', []));
+            $user->favorite_sports = $favorites;
 
-                if (is_string($level) && array_key_exists($level, Event::LEVELS)) {
-                    $levels[$sport] = $level;
+            if ($request->exists('sport_levels')) {
+                $incoming = $request->validated('sport_levels') ?? [];
+                $levels = [];
+
+                foreach ($favorites as $sport) {
+                    $level = $incoming[$sport] ?? null;
+
+                    if (is_string($level) && array_key_exists($level, Event::LEVELS)) {
+                        $levels[$sport] = $level;
+                    }
                 }
-            }
 
-            $user->sport_levels = $levels === [] ? null : $levels;
+                $user->sport_levels = $levels === [] ? null : $levels;
+            }
         }
 
-        if ($request->hasFile('avatar')) {
+        if ($profile && $request->hasFile('avatar')) {
             $user->avatar_path = app(AvatarStore::class)->store($request->file('avatar'), $user);
-        } elseif ($request->boolean('remove_avatar')) {
+        } elseif ($profile && $request->boolean('remove_avatar')) {
             $user->deleteAvatarFile();
             $user->avatar_path = null;
         }
 
-        if ($request->exists('game_reminders')) {
+        if ($profile && $request->exists('game_reminders')) {
             $user->game_reminders = $request->boolean('game_reminders');
         }
 
@@ -66,7 +77,11 @@ class ProfileController extends Controller
 
         $user->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        $redirect = in_array($section, ['profile', 'sports', 'account'], true)
+            ? Redirect::route('profile.edit', ['tab' => $section])
+            : Redirect::route('profile.edit');
+
+        return $redirect->with('status', 'profile-updated');
     }
 
     /**

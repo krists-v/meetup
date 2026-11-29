@@ -13,7 +13,9 @@ class ProfileUpdateRequest extends FormRequest
 {
     protected function prepareForValidation(): void
     {
-        if (! $this->has('favorite_sports')) {
+        $section = $this->input('section');
+
+        if (($section === null || $section === 'sports') && ! $this->has('favorite_sports')) {
             $this->merge(['favorite_sports' => []]);
         }
 
@@ -52,8 +54,8 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:255'],
+        $name = ['name' => ['required', 'string', 'max:255']];
+        $email = [
             'email' => [
                 'required',
                 'string',
@@ -62,13 +64,25 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+        ];
+        $profile = [
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048'],
             'remove_avatar' => ['sometimes', 'boolean'],
+            'game_reminders' => ['sometimes', 'boolean'],
+        ];
+        $sports = [
             'favorite_sports' => ['array'],
             'favorite_sports.*' => ['in:'.implode(',', array_keys(Event::SPORTS))],
             'sport_levels' => ['sometimes', 'array'],
             'sport_levels.*' => ['nullable', Rule::in(array_keys(Event::LEVELS))],
-            'game_reminders' => ['sometimes', 'boolean'],
         ];
+        $section = ['section' => ['sometimes', 'in:profile,sports,account']];
+
+        return match ($this->input('section')) {
+            'profile' => $section + $name + $profile,
+            'sports' => $section + $sports,
+            'account' => $section + $email,
+            default => $section + $name + $email + $profile + $sports,
+        };
     }
 }

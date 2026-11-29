@@ -5,6 +5,45 @@ import Alpine from 'alpinejs';
 window.Alpine = Alpine;
 
 document.addEventListener('alpine:init', () => {
+    Alpine.data('settingsTabs', (initial) => ({
+        tab: initial,
+        names: ['profile', 'sports', 'account', 'safety'],
+        init() {
+            this.fromHash();
+            window.addEventListener('popstate', () => {
+                const query = new URL(window.location.href).searchParams.get('tab');
+
+                if (this.names.includes(query)) {
+                    this.tab = query;
+                }
+
+                this.fromHash();
+            });
+        },
+        fromHash() {
+            const hash = window.location.hash.replace('#', '');
+
+            if (this.names.includes(hash)) {
+                this.tab = hash;
+            }
+        },
+        open(name, event) {
+            if (! this.names.includes(name)) {
+                return;
+            }
+
+            this.tab = name;
+            const url = new URL(window.location.href);
+            url.searchParams.set('tab', name);
+            url.hash = name;
+            history.pushState({}, '', url);
+
+            if (event) {
+                event.preventDefault();
+            }
+        },
+    }));
+
     Alpine.data('filterSheet', () => ({
         open: false,
         scrollY: 0,
