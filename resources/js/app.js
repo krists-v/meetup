@@ -183,6 +183,7 @@ Alpine.data('placeSearch', (initial = {}) => ({
     onInput() {
         this.placeId = '';
         this.active = -1;
+        this.$dispatch('located', this.query);
         window.clearTimeout(this.timer);
 
         if (this.query.trim().length < 3) {
@@ -233,6 +234,7 @@ Alpine.data('placeSearch', (initial = {}) => ({
         this.open = false;
         this.results = [];
         this.active = -1;
+        this.$dispatch('located', this.query);
     },
     clear() {
         this.query = '';
@@ -241,6 +243,7 @@ Alpine.data('placeSearch', (initial = {}) => ({
         this.open = false;
         this.active = -1;
         this.session = window.crypto?.randomUUID?.() ?? this.session;
+        this.$dispatch('located', '');
     },
     onKeydown(event) {
         if (! this.open) {
@@ -258,6 +261,107 @@ Alpine.data('placeSearch', (initial = {}) => ({
             this.pick(this.results[this.active]);
         } else if (event.key === 'Escape') {
             this.open = false;
+        }
+    },
+}));
+
+Alpine.data('gameForm', (config) => ({
+    step: config.step || 1,
+    schedule: config.schedule || 'fixed',
+    times: config.times || ['', ''],
+    title: config.title || '',
+    sport: config.sport || 'football',
+    sports: config.sports || {},
+    levels: config.levels || {},
+    when: config.when || '',
+    location: config.location || '',
+    spots: config.spots === null || config.spots === undefined ? '' : String(config.spots),
+    level: config.level || 'all',
+    setting: config.setting || 'outdoor',
+    price: config.price === null || config.price === undefined ? '' : String(config.price),
+    notes: config.notes || '',
+    photoUrl: config.photoUrl || '',
+    polling: !! config.polling,
+    setWhen(kind) {
+        const now = new Date();
+        const pick = new Date(now);
+        const pad = (n) => String(n).padStart(2, '0');
+        const stamp = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+
+        if (kind === 'tonight') {
+            pick.setHours(19, 0, 0, 0);
+
+            if (pick <= now) {
+                pick.setDate(pick.getDate() + 1);
+            }
+        } else if (kind === 'tomorrow') {
+            pick.setDate(pick.getDate() + 1);
+            pick.setHours(18, 0, 0, 0);
+        } else {
+            const target = kind === 'sat' ? 6 : 0;
+            let delta = (target - pick.getDay() + 7) % 7;
+            pick.setDate(pick.getDate() + delta);
+            pick.setHours(11, 0, 0, 0);
+
+            if (pick <= now) {
+                pick.setDate(pick.getDate() + 7);
+            }
+        }
+
+        this.when = stamp(pick);
+        this.schedule = 'fixed';
+    },
+    nudge(dir) {
+        const current = this.spots === '' ? 0 : Number(this.spots);
+
+        if (dir < 0) {
+            this.spots = current <= 2 ? '' : String(current - 1);
+
+            return;
+        }
+
+        this.spots = String(current < 2 ? 2 : current + 1);
+    },
+    previewPhoto(event) {
+        const file = event.target.files && event.target.files[0];
+
+        if (! file) {
+            return;
+        }
+
+        this.photoUrl = URL.createObjectURL(file);
+    },
+    whenText() {
+        if (this.schedule === 'poll') {
+            return 'People are still picking a time';
+        }
+
+        if (! this.when) {
+            return 'Pick a time';
+        }
+
+        const date = new Date(this.when);
+
+        if (Number.isNaN(date.getTime())) {
+            return this.when;
+        }
+
+        return new Intl.DateTimeFormat(undefined, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+        }).format(date);
+    },
+    next() {
+        if (this.step < 4) {
+            this.step += 1;
+        }
+    },
+    back() {
+        if (this.step > 1) {
+            this.step -= 1;
         }
     },
 }));

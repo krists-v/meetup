@@ -109,8 +109,9 @@ class DashboardTest extends TestCase
             ->get(route('events.create'))
             ->assertOk()
             ->assertSee('Start the game')
-            ->assertSee('The game')
-            ->assertSee('Who it\'s for', false)
+            ->assertSee('step-bar', false)
+            ->assertSee('Activity')
+            ->assertSee('Preview')
             ->assertSee('All levels means beginners are welcome.')
             ->assertSee('value="'.$when.'"', false)
             ->assertSee('sticky-action', false);

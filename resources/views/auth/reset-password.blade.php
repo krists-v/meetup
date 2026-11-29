@@ -10,23 +10,11 @@
 
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
-        <div class="space-y-2">
-            <x-ui.label for="email" :value="__('Email')" />
-            <x-ui.input id="email" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-ui.error :messages="$errors->get('email')" />
-        </div>
+        <x-ui.field id="email" name="email" type="email" label="Email" icon="mail" placeholder="you@email.com" :value="old('email', $request->email)" required autofocus autocomplete="username" :messages="$errors->get('email')" />
 
-        <div class="space-y-2">
-            <x-ui.label for="password" :value="__('Password')" />
-            <x-ui.input id="password" type="password" name="password" required autocomplete="new-password" />
-            <x-ui.error :messages="$errors->get('password')" />
-        </div>
+        <x-ui.field id="password" name="password" type="password" label="Password" icon="lock" placeholder="A long one" hint="Make it long, and don't reuse it." required autocomplete="new-password" :messages="$errors->get('password')" />
 
-        <div class="space-y-2">
-            <x-ui.label for="password_confirmation" :value="__('Confirm password')" />
-            <x-ui.input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" />
-            <x-ui.error :messages="$errors->get('password_confirmation')" />
-        </div>
+        <x-ui.field id="password_confirmation" name="password_confirmation" type="password" label="Confirm password" placeholder="Same one again" required autocomplete="new-password" :messages="$errors->get('password_confirmation')" />
 
         <x-ui.button type="submit" block>Save</x-ui.button>
     </form>

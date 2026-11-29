@@ -5,7 +5,7 @@
     $selectedLevel = $selectedLevel ?: 'all';
 @endphp
 
-<fieldset class="space-y-2">
+<fieldset class="space-y-2" x-on:change="setting = $event.target.value">
     <legend class="text-base font-medium text-ink">Indoors or outdoors</legend>
     <div class="flex flex-wrap gap-2">
         @foreach (['indoor' => 'Indoors', 'outdoor' => 'Outdoors'] as $value => $label)
@@ -21,7 +21,7 @@
     <x-ui.error :messages="$errors->get('setting')" />
 </fieldset>
 
-<fieldset class="space-y-2">
+<fieldset class="space-y-2" x-on:change="level = $event.target.value">
     <legend class="text-base font-medium text-ink">Level</legend>
     <div class="flex flex-wrap gap-2">
         <div>

@@ -9,94 +9,171 @@
     $favorite = $favorites[0] ?? null;
     $fallbackSport = is_string($favorite) && array_key_exists($favorite, App\Models\Event::SPORTS) ? $favorite : 'football';
     $defaultWhen = now()->addDay()->setTime(18, 0)->format('Y-m-d\TH:i');
+    $when = old('event_date', $editing && ! $polling ? $event->event_date->format('Y-m-d\TH:i') : $defaultWhen);
+    $stepsFor = [
+        'title' => 1,
+        'sport' => 1,
+        'custom_sport' => 1,
+        'schedule_type' => 2,
+        'event_date' => 2,
+        'options' => 2,
+        'location' => 2,
+        'place_id' => 2,
+        'max_participants' => 3,
+        'level' => 3,
+        'price' => 3,
+        'setting' => 3,
+        'photo' => 3,
+        'description' => 3,
+        'visibility' => 3,
+        'come_solo' => 3,
+    ];
+    $startStep = 1;
+    foreach ($errors->keys() as $key) {
+        $base = explode('.', $key)[0];
+        if (isset($stepsFor[$base])) {
+            $startStep = $stepsFor[$base];
+            break;
+        }
+    }
+    $selectedSport = old('sport', $editing ? $event->sportSelection() : $fallbackSport);
+    $selectedLevel = old('level', $editing ? ($event->level ?? 'all') : 'all') ?: 'all';
+    $selectedSetting = old('setting', $editing ? ($event->setting ?: App\Models\Event::defaultSetting($selectedSport)) : App\Models\Event::defaultSetting($selectedSport));
+    $submit = $editing ? 'Save' : 'Start the game';
+    $config = [
+        'step' => $startStep,
+        'schedule' => old('schedule_type', $polling ? 'poll' : 'fixed'),
+        'times' => $oldOptions,
+        'title' => old('title', $editing ? $event->title : ''),
+        'sport' => $selectedSport,
+        'sports' => App\Models\Event::SPORTS,
+        'levels' => ['all' => 'All levels'] + App\Models\Event::LEVELS,
+        'when' => $when,
+        'location' => old('location', $editing ? $event->location : ''),
+        'spots' => old('max_participants', $editing ? $event->max_participants : ''),
+        'level' => $selectedLevel,
+        'setting' => $selectedSetting,
+        'price' => old('price', $editing ? $event->price : ''),
+        'notes' => old('description', $editing ? $event->description : ''),
+        'photoUrl' => $editing && filled($event->photo_path) ? $event->photoUrl() : '',
+        'polling' => $polling,
+    ];
 @endphp
 
-<form id="game-form" method="POST" action="{{ $editing ? route('events.update', $event) : route('events.store') }}" enctype="multipart/form-data" class="form-grid" @unless ($editing) x-data="{ schedule: @js(old('schedule_type', 'fixed')), times: @js($oldOptions) }" @endunless>
+<form
+    id="game-form"
+    method="POST"
+    action="{{ $editing ? route('events.update', $event) : route('events.store') }}"
+    enctype="multipart/form-data"
+    class="game-steps"
+    data-start-step="{{ $startStep }}"
+    x-data="gameForm(@js($config))"
+    x-on:located="location = $event.detail"
+>
     @csrf
     @if ($editing)
         @method('PUT')
     @endif
 
-    <x-ui.card class="space-y-4">
-        <h2 class="flex items-center gap-2 font-display text-2xl font-normal uppercase text-ink">
-            <x-ui.icon name="sparkles" class="h-5 w-5 text-ink-faint" />
-            The game
-        </h2>
-        <p class="text-base text-ink-muted">A short name people will recognise.</p>
-        <div class="space-y-2">
-            <x-ui.label for="title" value="Name" />
-            <x-ui.input id="title" name="title" type="text" :value="old('title', $editing ? $event->title : '')" required autofocus placeholder="Thursday padel" />
-            <x-ui.error :messages="$errors->get('title')" />
-        </div>
-        @include('events.partials.sport-picker')
-    </x-ui.card>
+    <ol class="step-bar" aria-label="Progress">
+        @foreach ([1 => 'Activity', 2 => 'When', 3 => 'Details', 4 => 'Preview'] as $number => $name)
+            <li :class="step === {{ $number }} ? 'is-current' : (step > {{ $number }} ? 'is-done' : '')">
+                <button type="button" x-on:click="step = {{ $number }}" :aria-current="step === {{ $number }} ? 'step' : false">{{ $number }} {{ $name }}</button>
+            </li>
+        @endforeach
+    </ol>
 
-    <x-ui.card class="space-y-4">
-        <h2 class="flex items-center gap-2 font-display text-2xl font-normal uppercase text-ink">
-            <x-ui.icon name="calendar" class="h-5 w-5 text-ink-faint" />
-            When
-        </h2>
+    <section class="step-panel" x-show="step === 1" @if ($startStep !== 1) x-cloak @endif>
+        <h2 class="font-display text-2xl font-normal uppercase text-ink">Activity</h2>
+        <p class="text-base text-ink-muted">A short name people will recognise.</p>
+        <x-ui.field
+            id="title"
+            name="title"
+            label="Name"
+            icon="sparkles"
+            placeholder="Thursday padel"
+            hint="The name people see on the game."
+            :max="255"
+            required
+            autofocus
+            x-model="title"
+            :value="old('title', $editing ? $event->title : '')"
+            :messages="$errors->get('title')"
+        />
+        @include('events.partials.sport-picker')
+    </section>
+
+    <section class="step-panel" x-show="step === 2" @if ($startStep !== 2) x-cloak @endif>
+        <h2 class="font-display text-2xl font-normal uppercase text-ink">When and where</h2>
         <p class="text-base text-ink-muted">An evening works for most people.</p>
         @if ($polling)
             <p class="rounded-control bg-warn-soft px-3 py-2 text-base text-warn">People are still picking a time. Set one from the game page. Everything else can still change.</p>
-        @elseif ($editing)
-            <div class="space-y-2">
-                <x-ui.label for="event_date" value="Date and time" />
-                <x-ui.input id="event_date" name="event_date" type="datetime-local" :value="old('event_date', $event->event_date->format('Y-m-d\TH:i'))" required />
-                <x-ui.error :messages="$errors->get('event_date')" />
-            </div>
         @else
-            <fieldset class="space-y-2">
-                <legend class="text-base font-medium text-ink">The time</legend>
-                <div class="flex flex-wrap gap-2">
-                    <div>
-                        <input id="schedule-fixed" type="radio" name="schedule_type" value="fixed" class="peer sr-only" x-model="schedule" @checked(old('schedule_type', 'fixed') === 'fixed') />
-                        <x-ui.chip for="schedule-fixed">Set a time</x-ui.chip>
+            @unless ($editing)
+                <fieldset class="space-y-2">
+                    <legend class="text-base font-medium text-ink">The time</legend>
+                    <div class="flex flex-wrap gap-2">
+                        <div>
+                            <input id="schedule-fixed" type="radio" name="schedule_type" value="fixed" class="peer sr-only" x-model="schedule" @checked(old('schedule_type', 'fixed') === 'fixed') />
+                            <x-ui.chip for="schedule-fixed">Set a time</x-ui.chip>
+                        </div>
+                        <div>
+                            <input id="schedule-poll" type="radio" name="schedule_type" value="poll" class="peer sr-only" x-model="schedule" @checked(old('schedule_type') === 'poll') />
+                            <x-ui.chip for="schedule-poll">Let people pick</x-ui.chip>
+                        </div>
                     </div>
-                    <div>
-                        <input id="schedule-poll" type="radio" name="schedule_type" value="poll" class="peer sr-only" x-model="schedule" @checked(old('schedule_type') === 'poll') />
-                        <x-ui.chip for="schedule-poll">Let people pick</x-ui.chip>
-                    </div>
+                </fieldset>
+            @endunless
+
+            <div x-show="schedule !== 'poll'" @if (old('schedule_type') === 'poll') x-cloak @endif class="space-y-3">
+                <div class="quick-row" role="group" aria-label="Quick picks">
+                    <button type="button" class="quick-chip" x-on:click="setWhen('tonight')">Tonight</button>
+                    <button type="button" class="quick-chip" x-on:click="setWhen('tomorrow')">Tomorrow</button>
+                    <button type="button" class="quick-chip" x-on:click="setWhen('sat')">Sat</button>
+                    <button type="button" class="quick-chip" x-on:click="setWhen('sun')">Sun</button>
                 </div>
-            </fieldset>
-
-            <div x-show="schedule === 'fixed'" x-cloak class="space-y-2">
-                <x-ui.label for="event_date" value="Date and time" />
-                <x-ui.input id="event_date" name="event_date" type="datetime-local" :value="old('event_date', $defaultWhen)" x-bind:required="schedule === 'fixed'" />
-                <x-ui.error :messages="$errors->get('event_date')" />
+                <x-ui.field
+                    id="event_date"
+                    name="event_date"
+                    type="datetime-local"
+                    label="Date and time"
+                    icon="calendar"
+                    hint="Tonight, or whenever people can make it."
+                    x-model="when"
+                    :value="$when"
+                    x-bind:required="schedule !== 'poll'"
+                    :messages="$errors->get('event_date')"
+                />
             </div>
 
-            <div x-show="schedule === 'poll'" x-cloak class="space-y-3">
-                <x-ui.label value="Times" />
-                <template x-for="(time, index) in times" :key="index">
-                    <x-ui.input type="datetime-local" x-model="times[index]" x-bind:name="'options[' + index + ']'" />
-                </template>
-                <x-ui.button type="button" variant="ghost" block x-on:click="times.push('')">Add another time</x-ui.button>
-                <p class="text-base text-ink-muted">Add at least two different times.</p>
-                <x-ui.error :messages="$errors->get('options')" />
-            </div>
+            @unless ($editing)
+                <div x-show="schedule === 'poll'" @unless (old('schedule_type') === 'poll') x-cloak @endunless class="space-y-3">
+                    <p class="text-base font-medium text-ink">Times</p>
+                    <template x-for="(time, index) in times" :key="index">
+                        <input class="field-input" type="datetime-local" x-model="times[index]" x-bind:name="'options[' + index + ']'" />
+                    </template>
+                    <x-ui.button type="button" variant="ghost" block x-on:click="times.push('')">Add another time</x-ui.button>
+                    <p class="text-base text-ink-muted">Add at least two different times.</p>
+                    <x-ui.error :messages="$errors->get('options')" />
+                </div>
+            @endunless
         @endif
-    </x-ui.card>
 
-    <x-ui.card class="space-y-4">
-        <h2 class="flex items-center gap-2 font-display text-2xl font-normal uppercase text-ink">
-            <x-ui.icon name="map-pin" class="h-5 w-5 text-ink-faint" />
-            Where
-        </h2>
         <div
             class="space-y-2"
             x-data="placeSearch(@js(['location' => old('location', $editing ? $event->location : ''), 'placeId' => old('place_id', $editing ? $event->place_id : '')]))"
             x-on:keydown="onKeydown($event)"
         >
-            <x-ui.label for="location" value="Place" />
             <input type="hidden" name="place_id" x-bind:value="placeId">
             <input type="hidden" name="place_session" x-bind:value="session">
-            <x-ui.input
+            <x-ui.field
                 id="location"
                 name="location"
-                type="text"
-                required
+                label="Place"
+                icon="map-pin"
                 placeholder="Court, lane, or park"
+                hint="A real place. People open it in maps."
+                required
                 autocomplete="off"
                 role="combobox"
                 aria-autocomplete="list"
@@ -104,69 +181,87 @@
                 x-model="query"
                 x-on:input="onInput()"
                 x-bind:aria-expanded="open ? 'true' : 'false'"
+                :value="old('location', $editing ? $event->location : '')"
+                :messages="$errors->get('location')"
             />
-            <ul
-                id="place-results"
-                x-show="open"
-                x-cloak
-                role="listbox"
-                class="overflow-hidden rounded-control border border-line bg-white shadow-lift"
-            >
+            <ul id="place-results" x-show="open" x-cloak role="listbox" class="overflow-hidden rounded-control border border-line bg-white shadow-lift">
                 <template x-for="(place, index) in results" :key="place.id">
                     <li>
-                        <button
-                            type="button"
-                            role="option"
-                            class="min-h-11 w-full px-3 py-2 text-start hover:bg-mist"
-                            x-bind:class="index === active ? 'bg-mist' : ''"
-                            x-bind:aria-selected="index === active ? 'true' : 'false'"
-                            x-on:click="pick(place)"
-                            x-on:mouseenter="active = index"
-                        >
+                        <button type="button" role="option" class="min-h-11 w-full px-3 py-2 text-start hover:bg-mist" x-bind:class="index === active ? 'bg-mist' : ''" x-bind:aria-selected="index === active ? 'true' : 'false'" x-on:click="pick(place)" x-on:mouseenter="active = index">
                             <span class="block text-base font-medium text-ink" x-text="place.name"></span>
                             <span class="block text-sm text-ink-muted" x-show="place.address" x-text="place.address"></span>
                         </button>
                     </li>
                 </template>
             </ul>
-            <p class="text-base text-ink-muted">A real place. People open it in maps.</p>
             <div x-show="query.trim() !== ''" x-cloak>
                 <x-ui.button type="button" variant="ghost" x-on:click="clear()">Clear</x-ui.button>
             </div>
-            <x-ui.error :messages="$errors->get('location')" />
         </div>
+    </section>
+
+    <section class="step-panel" x-show="step === 3" @if ($startStep !== 3) x-cloak @endif>
+        <h2 class="font-display text-2xl font-normal uppercase text-ink">Details</h2>
+        @include('events.partials.activity-options')
+
+        <div class="spots-stepper">
+            <button type="button" class="stepper-btn" x-on:click="nudge(-1)" aria-label="Fewer spots">−</button>
+            <x-ui.field
+                id="max_participants"
+                name="max_participants"
+                type="number"
+                label="Spots"
+                icon="users"
+                hint="Leave this empty if anyone can join. Maybe is always fine."
+                min="2"
+                x-model="spots"
+                :value="old('max_participants', $editing ? $event->max_participants : '')"
+                :messages="$errors->get('max_participants')"
+            />
+            <button type="button" class="stepper-btn" x-on:click="nudge(1)" aria-label="More spots">+</button>
+        </div>
+
+        <x-ui.field
+            id="price"
+            name="price"
+            type="number"
+            label="Total cost"
+            hint="The whole cost, in euros. We split it by the spots."
+            min="0"
+            step="0.01"
+            inputmode="decimal"
+            x-model="price"
+            :value="old('price', $editing ? $event->price : '')"
+            :messages="$errors->get('price')"
+        />
+
         <div class="space-y-2">
-            <x-ui.label for="photo" value="Photo (optional)" />
+            <p class="text-base font-medium text-ink" id="photo-label">Cover photo</p>
             @if ($editing && filled($event->photo_path))
-                <img src="{{ $event->photoUrl() }}" alt="" class="h-32 w-full rounded-2xl object-cover" />
                 <x-ui.checkbox name="remove_photo" value="1" :checked="(bool) old('remove_photo')">Remove photo</x-ui.checkbox>
             @endif
-            <x-ui.file id="photo" name="photo" accept="image/jpeg,image/png,image/webp,image/gif" />
+            <label class="drop-zone" for="photo">
+                <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" x-on:change="previewPhoto($event)" aria-labelledby="photo-label">
+                <img x-show="photoUrl" @if (! $config['photoUrl']) x-cloak @endif x-bind:src="photoUrl" alt="">
+                <span x-show="! photoUrl" @if ($config['photoUrl']) x-cloak @endif>Drop a photo, or tap to add one</span>
+            </label>
             <p class="text-base text-ink-muted">A picture of the place. Square works best.</p>
             <x-ui.error :messages="$errors->get('photo')" />
         </div>
-    </x-ui.card>
 
-    <x-ui.card class="space-y-4">
-        <h2 class="flex items-center gap-2 font-display text-2xl font-normal uppercase text-ink">
-            <x-ui.icon name="users" class="h-5 w-5 text-ink-faint" />
-            Who it's for
-        </h2>
-        @include('events.partials.activity-options')
-
-        <div class="space-y-2">
-            <x-ui.label for="max_participants" value="Spots (optional)" />
-            <x-ui.input id="max_participants" name="max_participants" type="number" min="2" :value="old('max_participants', $editing ? $event->max_participants : '')" />
-            <p class="text-base text-ink-muted">Leave this empty if anyone can join. Maybe is always fine.</p>
-            <x-ui.error :messages="$errors->get('max_participants')" />
-        </div>
-
-        <div class="space-y-2">
-            <x-ui.label for="price" value="Total cost (optional)" />
-            <x-ui.input id="price" name="price" type="number" min="0" step="0.01" inputmode="decimal" :value="old('price', $editing ? $event->price : '')" />
-            <p class="text-base text-ink-muted">The whole cost, in euros. We split it by the spots.</p>
-            <x-ui.error :messages="$errors->get('price')" />
-        </div>
+        <x-ui.field
+            id="description"
+            name="description"
+            type="textarea"
+            label="Notes"
+            placeholder="Bring a ball. Meet by the door."
+            hint="Anything people should know before they show up."
+            :max="1000"
+            rows="3"
+            x-model="notes"
+            :value="old('description', $editing ? $event->description : '')"
+            :messages="$errors->get('description')"
+        />
 
         <fieldset class="space-y-2">
             <legend class="text-base font-medium text-ink">Who can see it</legend>
@@ -182,34 +277,52 @@
             <x-ui.error :messages="$errors->get('visibility')" />
         </fieldset>
 
-        <div class="space-y-2">
-            <input type="hidden" name="come_solo" value="0">
-            <x-ui.checkbox name="come_solo" value="1" :checked="(string) old('come_solo', $editing ? (int) $event->come_solo : 1) === '1'">Solo players welcome</x-ui.checkbox>
-        </div>
-    </x-ui.card>
+        <input type="hidden" name="come_solo" value="0">
+        <x-ui.checkbox name="come_solo" value="1" :checked="(string) old('come_solo', $editing ? (int) $event->come_solo : 1) === '1'">Solo players welcome</x-ui.checkbox>
+    </section>
 
-    <x-ui.card class="form-span space-y-4">
-        <h2 class="flex items-center gap-2 font-display text-2xl font-normal uppercase text-ink">
-            <x-ui.icon name="pencil" class="h-5 w-5 text-orange" />
-            Notes
-        </h2>
-        <div class="space-y-2">
-            <x-ui.label for="description" value="Anything else (optional)" />
-            <x-ui.textarea id="description" name="description" rows="3" placeholder="Bring a ball. Meet by the door.">{{ old('description', $editing ? $event->description : '') }}</x-ui.textarea>
-            <x-ui.error :messages="$errors->get('description')" />
-        </div>
-    </x-ui.card>
+    <section class="step-panel" x-show="step === 4" @if ($startStep !== 4) x-cloak @endif>
+        <h2 class="font-display text-2xl font-normal uppercase text-ink">Preview</h2>
+        <p class="text-base text-ink-muted">This is the card people will see.</p>
+        <article class="game-card preview-card text-ink border-line bg-white">
+            <div class="game-photo">
+                <img x-show="photoUrl" @if (! $config['photoUrl']) x-cloak @endif x-bind:src="photoUrl" alt="">
+                <div class="preview-fallback" x-show="! photoUrl" @if ($config['photoUrl']) x-cloak @endif x-text="sports[sport] || 'Game'"></div>
+            </div>
+            <div class="game-info">
+                <div class="game-date" x-text="whenText()"></div>
+                <h3 x-text="title || 'Thursday padel'"></h3>
+                <p class="game-place">
+                    <x-ui.icon name="map-pin" class="h-4 w-4" />
+                    <span class="truncate" x-text="location || 'A place near you'"></span>
+                </p>
+                <p class="game-meta" x-text="levels[level] || 'All levels'"></p>
+                <p class="going" x-text="spots ? ('0 / ' + spots + ' players') : 'Open'"></p>
+                <p class="price-note" x-show="price !== ''" x-cloak x-text="price + ' €'"></p>
+            </div>
+        </article>
+    </section>
 
-    <div class="form-actions form-span flex flex-col gap-3">
-        @if ($editing)
-            <div class="hidden sm:block">
-                <x-ui.button type="submit" block>Save</x-ui.button>
-            </div>
-        @else
-            <div class="hidden sm:block">
-                <x-ui.button type="submit" block>Start the game</x-ui.button>
-            </div>
-        @endif
+    <div class="step-nav">
+        <div x-show="step > 1" x-cloak>
+            <x-ui.button type="button" variant="secondary" block x-on:click="back()">Back</x-ui.button>
+        </div>
+        <div class="hidden sm:block" x-show="step < 4">
+            <x-ui.button type="button" block x-on:click="next()">Next</x-ui.button>
+        </div>
+        <div class="hidden sm:block" x-show="step === 4" @if ($startStep !== 4) x-cloak @endif>
+            <x-ui.button type="submit" block>{{ $submit }}</x-ui.button>
+        </div>
         <x-ui.button variant="ghost" :href="$editing ? route('events.show', $event) : route('dashboard')" block>Cancel</x-ui.button>
+    </div>
+
+    <div class="h-16 sm:hidden" aria-hidden="true"></div>
+    <div class="sticky-action fixed inset-x-0 z-40 border-t border-line bg-white p-3 sm:hidden" style="bottom: calc(3.5rem + env(safe-area-inset-bottom))">
+        <div x-show="step < 4">
+            <x-ui.button type="button" block x-on:click="next()">Next</x-ui.button>
+        </div>
+        <div x-show="step === 4" @if ($startStep !== 4) x-cloak @endif>
+            <x-ui.button type="submit" block>{{ $submit }}</x-ui.button>
+        </div>
     </div>
 </form>

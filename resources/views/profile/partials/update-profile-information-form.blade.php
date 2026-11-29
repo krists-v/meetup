@@ -16,26 +16,23 @@
         @method('patch')
 
         <div class="space-y-2">
-            <x-ui.label for="avatar" value="Photo" />
+            <p class="text-base font-medium text-ink" id="avatar-label">Photo</p>
             @if ($user->avatarUrl())
                 <x-ui.avatar :name="$user->name" :user="$user" size="photo" />
                 <x-ui.checkbox name="remove_avatar" value="1" :checked="(bool) old('remove_avatar')">Remove photo</x-ui.checkbox>
             @endif
-            <x-ui.file id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp,image/gif" />
+            <label class="drop-zone" for="avatar">
+                <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-labelledby="avatar-label">
+                <span>Drop a photo, or tap to add one</span>
+            </label>
             <p class="text-base text-ink-muted">Optional. A square photo works best.</p>
             <x-ui.error :messages="$errors->get('avatar')" />
         </div>
 
-        <div class="space-y-2">
-            <x-ui.label for="name" :value="__('Name')" />
-            <x-ui.input id="name" name="name" type="text" :value="old('name', $user->name)" required autofocus autocomplete="name" />
-            <x-ui.error :messages="$errors->get('name')" />
-        </div>
+        <x-ui.field id="name" name="name" label="Name" icon="user" placeholder="Alex" hint="This is the name people see when you show up." :value="old('name', $user->name)" required autofocus autocomplete="name" :messages="$errors->get('name')" />
 
         <div class="space-y-2">
-            <x-ui.label for="email" :value="__('Email')" />
-            <x-ui.input id="email" name="email" type="email" :value="old('email', $user->email)" required autocomplete="username" />
-            <x-ui.error :messages="$errors->get('email')" />
+            <x-ui.field id="email" name="email" type="email" label="Email" icon="mail" placeholder="you@email.com" :value="old('email', $user->email)" required autocomplete="username" :messages="$errors->get('email')" />
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
                 <div>
@@ -84,13 +81,12 @@
                             <x-ui.chip :for="'favorite-'.$value">{{ $label }}</x-ui.chip>
                         </div>
                         <div class="min-w-40 flex-1 sm:flex-none">
-                            <x-ui.label :for="'sport-level-'.$value" value="{{ $label }} level" class="sr-only" />
-                            <x-ui.select :id="'sport-level-'.$value" :name="'sport_levels['.$value.']'" class="min-h-11 sm:w-44">
+                            <x-ui.field type="select" :id="'sport-level-'.$value" :name="'sport_levels['.$value.']'" :label="$label.' level'">
                                 <option value="" @selected(($savedLevels[$value] ?? '') === '' || ($savedLevels[$value] ?? null) === null)>No level</option>
                                 @foreach (App\Models\Event::LEVELS as $level => $levelLabel)
                                     <option value="{{ $level }}" @selected(($savedLevels[$value] ?? null) === $level)>{{ $levelLabel }}</option>
                                 @endforeach
-                            </x-ui.select>
+                            </x-ui.field>
                         </div>
                     </div>
                 @endforeach

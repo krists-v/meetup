@@ -8,11 +8,7 @@
     <form method="POST" action="{{ route('password.confirm') }}" class="mt-6 space-y-4">
         @csrf
 
-        <div class="space-y-2">
-            <x-ui.label for="password" :value="__('Password')" />
-            <x-ui.input id="password" type="password" name="password" required autocomplete="current-password" />
-            <x-ui.error :messages="$errors->get('password')" />
-        </div>
+        <x-ui.field id="password" name="password" type="password" label="Password" icon="lock" placeholder="Your password" hint="Enter your password to continue." required autocomplete="current-password" :messages="$errors->get('password')" />
 
         <x-ui.button type="submit" block>{{ __('Continue') }}</x-ui.button>
     </form>

@@ -10,17 +10,9 @@
     <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-4">
         @csrf
 
-        <div class="space-y-2">
-            <x-ui.label for="email" :value="__('Email')" />
-            <x-ui.input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-ui.error :messages="$errors->get('email')" />
-        </div>
+        <x-ui.field id="email" name="email" type="email" label="Email" icon="mail" placeholder="you@email.com" hint="The email you signed up with." :value="old('email')" required autofocus autocomplete="username" :messages="$errors->get('email')" />
 
-        <div class="space-y-2">
-            <x-ui.label for="password" :value="__('Password')" />
-            <x-ui.input id="password" type="password" name="password" required autocomplete="current-password" />
-            <x-ui.error :messages="$errors->get('password')" />
-        </div>
+        <x-ui.field id="password" name="password" type="password" label="Password" icon="lock" placeholder="Your password" hint="The one you chose." required autocomplete="current-password" :messages="$errors->get('password')" />
 
         <x-ui.checkbox id="remember_me" name="remember">{{ __('Remember me') }}</x-ui.checkbox>
 

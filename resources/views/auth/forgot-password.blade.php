@@ -10,11 +10,7 @@
     <form method="POST" action="{{ route('password.email') }}" class="mt-6 space-y-4">
         @csrf
 
-        <div class="space-y-2">
-            <x-ui.label for="email" :value="__('Email')" />
-            <x-ui.input id="email" type="email" name="email" :value="old('email')" required autofocus />
-            <x-ui.error :messages="$errors->get('email')" />
-        </div>
+        <x-ui.field id="email" name="email" type="email" label="Email" icon="mail" placeholder="you@email.com" hint="We'll send a link to choose a new one." :value="old('email')" required autofocus :messages="$errors->get('email')" />
 
         <x-ui.button type="submit" block>Send the link</x-ui.button>
     </form>

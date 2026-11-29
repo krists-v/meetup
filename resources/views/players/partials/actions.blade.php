@@ -11,18 +11,13 @@
         @endunless
         <form method="POST" action="{{ route('players.report', $player) }}" class="space-y-2">
             @csrf
-            <x-ui.label for="{{ $prefix }}-reason-{{ $player->id }}" value="Reason" />
-            <x-ui.select id="{{ $prefix }}-reason-{{ $player->id }}" name="reason" required>
+            <x-ui.field type="select" :id="$prefix.'-reason-'.$player->id" name="reason" label="Reason" required :messages="$errors->get('reason')">
                 <option value="" disabled @selected(old('reason') === null || old('reason') === '')>Pick one</option>
                 @foreach (\App\Models\Report::REASONS as $value => $label)
                     <option value="{{ $value }}" @selected(old('reason') === $value)>{{ $label }}</option>
                 @endforeach
-            </x-ui.select>
-            <x-ui.error :messages="$errors->get('reason')" />
-            <x-ui.label for="{{ $prefix }}-note-{{ $player->id }}" value="Note" />
-            <x-ui.textarea id="{{ $prefix }}-note-{{ $player->id }}" name="note" rows="2" maxlength="1000">{{ old('note') }}</x-ui.textarea>
-            <x-ui.error :messages="$errors->get('note')" />
-            <x-ui.error :messages="$errors->get('report')" />
+            </x-ui.field>
+            <x-ui.field type="textarea" :id="$prefix.'-note-'.$player->id" name="note" label="Note" placeholder="What happened" hint="A short note is enough." :max="1000" rows="2" :value="old('note')" :messages="array_merge($errors->get('note'), $errors->get('report'))" />
             <x-ui.button type="submit" :variant="$open ? 'primary' : 'secondary'" block>Report</x-ui.button>
         </form>
         @unless ($open)

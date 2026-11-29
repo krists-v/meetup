@@ -8,23 +8,11 @@
         @csrf
         @method('put')
 
-        <div class="space-y-2">
-            <x-ui.label for="update_password_current_password" :value="__('Current password')" />
-            <x-ui.input id="update_password_current_password" name="current_password" type="password" autocomplete="current-password" />
-            <x-ui.error :messages="$errors->updatePassword->get('current_password')" />
-        </div>
+        <x-ui.field id="update_password_current_password" name="current_password" type="password" label="Current password" icon="lock" placeholder="Your password" autocomplete="current-password" :messages="$errors->updatePassword->get('current_password')" />
 
-        <div class="space-y-2">
-            <x-ui.label for="update_password_password" :value="__('New password')" />
-            <x-ui.input id="update_password_password" name="password" type="password" autocomplete="new-password" />
-            <x-ui.error :messages="$errors->updatePassword->get('password')" />
-        </div>
+        <x-ui.field id="update_password_password" name="password" type="password" label="New password" placeholder="A long one" hint="Make it long, and don't reuse it." autocomplete="new-password" :messages="$errors->updatePassword->get('password')" />
 
-        <div class="space-y-2">
-            <x-ui.label for="update_password_password_confirmation" :value="__('Confirm password')" />
-            <x-ui.input id="update_password_password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" />
-            <x-ui.error :messages="$errors->updatePassword->get('password_confirmation')" />
-        </div>
+        <x-ui.field id="update_password_password_confirmation" name="password_confirmation" type="password" label="Confirm password" placeholder="Same one again" autocomplete="new-password" :messages="$errors->updatePassword->get('password_confirmation')" />
 
         <div class="space-y-3">
             <x-ui.button type="submit" variant="secondary" block>Save</x-ui.button>

@@ -273,10 +273,11 @@
     @unless ($event->isPoll())
         <div class="game-sticky sticky-action fixed inset-x-0 z-40 border-t border-line bg-white p-3" style="bottom: calc(3.5rem + env(safe-area-inset-bottom))">
             @if ($rsvpSettled)
-                <form method="POST" action="{{ route('events.comments.store', $event) }}" class="chat-compose">
+                <form method="POST" action="{{ route('events.comments.store', $event) }}" class="chat-compose" x-data="{ n: 0 }">
                     @csrf
                     <label class="sr-only" for="sticky-chat">Message</label>
-                    <input id="sticky-chat" name="body" type="text" maxlength="1000" placeholder="Message" class="chat-input">
+                    <input id="sticky-chat" name="body" type="text" maxlength="1000" placeholder="Message" class="chat-input" x-on:input="n = Array.from($event.target.value).length">
+                    <span class="chat-count" x-text="n + '/1000'">0/1000</span>
                     <button type="submit" class="chat-send" aria-label="Send">
                         <x-ui.icon name="send" class="h-5 w-5" />
                     </button>

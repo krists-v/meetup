@@ -20,11 +20,7 @@
             <h2 class="text-lg font-bold text-ink">Delete your account?</h2>
             <p class="text-base text-ink-muted">Enter your password to confirm. This cannot be undone.</p>
 
-            <div class="space-y-2">
-                <x-ui.label for="password" value="Password" class="sr-only" />
-                <x-ui.input id="password" name="password" type="password" placeholder="Password" />
-                <x-ui.error :messages="$errors->userDeletion->get('password')" />
-            </div>
+            <x-ui.field id="password" name="password" type="password" label="Password" icon="lock" placeholder="Your password" hint="Enter your password to confirm." :messages="$errors->userDeletion->get('password')" />
 
             <div class="grid gap-2">
                 <x-ui.button type="submit" variant="danger">Delete account</x-ui.button>

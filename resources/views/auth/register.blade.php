@@ -8,29 +8,13 @@
     <form method="POST" action="{{ route('register') }}" class="mt-6 space-y-4">
         @csrf
 
-        <div class="space-y-2">
-            <x-ui.label for="name" :value="__('Name')" />
-            <x-ui.input id="name" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-ui.error :messages="$errors->get('name')" />
-        </div>
+        <x-ui.field id="name" name="name" label="Name" icon="user" placeholder="Alex" hint="This is the name people see when you show up." :value="old('name')" required autofocus autocomplete="name" :messages="$errors->get('name')" />
 
-        <div class="space-y-2">
-            <x-ui.label for="email" :value="__('Email')" />
-            <x-ui.input id="email" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-ui.error :messages="$errors->get('email')" />
-        </div>
+        <x-ui.field id="email" name="email" type="email" label="Email" icon="mail" placeholder="you@email.com" hint="We'll use this to send the link." :value="old('email')" required autocomplete="username" :messages="$errors->get('email')" />
 
-        <div class="space-y-2">
-            <x-ui.label for="password" :value="__('Password')" />
-            <x-ui.input id="password" type="password" name="password" required autocomplete="new-password" />
-            <x-ui.error :messages="$errors->get('password')" />
-        </div>
+        <x-ui.field id="password" name="password" type="password" label="Password" icon="lock" placeholder="A long one" hint="Make it long, and don't reuse it." required autocomplete="new-password" :messages="$errors->get('password')" />
 
-        <div class="space-y-2">
-            <x-ui.label for="password_confirmation" :value="__('Confirm password')" />
-            <x-ui.input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" />
-            <x-ui.error :messages="$errors->get('password_confirmation')" />
-        </div>
+        <x-ui.field id="password_confirmation" name="password_confirmation" type="password" label="Confirm password" placeholder="Same one again" hint="Type it once more." required autocomplete="new-password" :messages="$errors->get('password_confirmation')" />
 
         <p class="text-base text-ink-muted">
             By creating an account you agree to the

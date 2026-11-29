@@ -20,9 +20,10 @@
                     @endforeach
                 </div>
                 <x-ui.error :messages="$errors->get('body')" />
-                <div @class(['chat-compose', 'chat-dock-mobile-off' => $dockOnSticky])>
+                <div @class(['chat-compose', 'chat-dock-mobile-off' => $dockOnSticky]) x-data="{ n: {{ mb_strlen((string) old('body', '')) }} }">
                     <label class="sr-only" for="comment-body">Message</label>
-                    <input id="comment-body" name="body" type="text" maxlength="1000" value="{{ old('body') }}" placeholder="Message" class="chat-input">
+                    <input id="comment-body" name="body" type="text" maxlength="1000" value="{{ old('body') }}" placeholder="Message" class="chat-input" x-on:input="n = Array.from($event.target.value).length">
+                    <span class="chat-count" x-text="n + '/1000'">{{ mb_strlen((string) old('body', '')) }}/1000</span>
                     <button type="submit" class="chat-send" aria-label="Send">
                         <x-ui.icon name="send" class="h-5 w-5" />
                     </button>
