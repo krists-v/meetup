@@ -261,12 +261,14 @@ class EventController extends Controller
 
         $this->authorize('view', $event);
 
+        $event->ensureMapCoordinates();
+
         $request->user()->unreadNotifications
             ->filter(fn ($notice) => (int) ($notice->data['event_id'] ?? 0) === $event->id)
             ->each->markAsRead();
         $request->user()->unsetRelation('unreadNotifications');
 
-        $event->load(['creator', 'participants', 'comments.user', 'comments.parent.user', 'comments.reactions', 'timeOptions.votes.user']);
+        $event->load(['creator', 'participants', 'comments.user', 'timeOptions.votes.user']);
         User::loadAttendance($event->participants);
 
         return view('events.show', [
@@ -533,6 +535,10 @@ class EventController extends Controller
     private function preview(Request $request, Event $event, bool $revealed, ?string $joinToken = null): View
     {
         redirect()->setIntendedUrl($request->fullUrl());
+
+        if ($revealed) {
+            $event->ensureMapCoordinates();
+        }
 
         return view('events.preview', [
             'preview' => LinkPreview::forEvent($event, $revealed),

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Notifications\PromotedFromWaitlist;
+use App\Services\NominatimGeocoder;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -59,6 +60,7 @@ class Event extends Model
         'come_solo' => 'boolean',
         'place_lat' => 'decimal:7',
         'place_lng' => 'decimal:7',
+        'place_geocoded_at' => 'datetime',
         'place_rating' => 'decimal:1',
         'place_rating_count' => 'integer',
         'place_hours' => 'array',
@@ -538,6 +540,38 @@ class Event extends Model
         }
 
         return 'https://www.google.com/maps/embed/v1/place?key='.rawurlencode($key).'&q='.rawurlencode($query);
+    }
+
+    public function ensureMapCoordinates(): void
+    {
+        if ($this->place_lat !== null && $this->place_lng !== null) {
+            return;
+        }
+
+        if ($this->place_geocoded_at !== null || ! config('services.nominatim.enabled')) {
+            return;
+        }
+
+        $query = trim((string) (filled($this->place_address) ? $this->place_address : $this->location));
+
+        if ($query === '') {
+            return;
+        }
+
+        $found = app(NominatimGeocoder::class)->search($query);
+
+        if ($found === null) {
+            return;
+        }
+
+        $this->place_geocoded_at = now();
+
+        if (isset($found['lat'], $found['lng'])) {
+            $this->place_lat = $found['lat'];
+            $this->place_lng = $found['lng'];
+        }
+
+        $this->save();
     }
 
     public function todayHours(): ?string

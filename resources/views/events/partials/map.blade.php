@@ -1,11 +1,16 @@
-@if ($src = $event->mapEmbedUrl())
-    <a href="{{ $event->mapUrl() }}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-2xl" aria-label="Map of {{ $event->place_name ?: $event->location }}">
-        <iframe
-            src="{{ $src }}"
-            title="Map of {{ $event->place_name ?: $event->location }}"
-            class="pointer-events-none h-[180px] w-full border-0 sm:h-[220px]"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-        ></iframe>
-    </a>
+@if ($event->place_lat !== null && $event->place_lng !== null)
+    <div class="osm-wrap">
+        <div
+            class="osm-map"
+            data-map
+            data-lat="{{ $event->place_lat }}"
+            data-lng="{{ $event->place_lng }}"
+            role="img"
+            aria-label="Map of {{ $event->place_name ?: $event->location }}"
+        ></div>
+        <div class="osm-foot">
+            <a href="{{ $event->mapUrl() }}" target="_blank" rel="noopener noreferrer">Directions</a>
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>
+        </div>
+    </div>
 @endif

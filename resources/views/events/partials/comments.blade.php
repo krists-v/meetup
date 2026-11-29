@@ -14,18 +14,18 @@
         @if ($canWrite)
             <form method="POST" action="{{ route('events.comments.store', $event) }}" class="chat-dock">
                 @csrf
-                <input type="hidden" name="parent_id" value="{{ old('parent_id') }}">
                 <div class="chat-chips">
                     @foreach ($replies as $reply)
                         <button type="submit" name="body" value="{{ $reply }}" class="chat-chip">{{ $reply }}</button>
                     @endforeach
                 </div>
                 <x-ui.error :messages="$errors->get('body')" />
-                <x-ui.error :messages="$errors->get('parent_id')" />
                 <div @class(['chat-compose', 'chat-dock-mobile-off' => $dockOnSticky])>
                     <label class="sr-only" for="comment-body">Message</label>
-                    <input id="comment-body" name="body" type="text" maxlength="1000" value="{{ old('body') }}" placeholder="Say something" class="chat-input">
-                    <button type="submit" class="chat-send">Send</button>
+                    <input id="comment-body" name="body" type="text" maxlength="1000" value="{{ old('body') }}" placeholder="Message" class="chat-input">
+                    <button type="submit" class="chat-send" aria-label="Send">
+                        <x-ui.icon name="send" class="h-5 w-5" />
+                    </button>
                 </div>
             </form>
         @else

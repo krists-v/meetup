@@ -1,6 +1,8 @@
 import './bootstrap';
 
 import Alpine from 'alpinejs';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 
 window.Alpine = Alpine;
 
@@ -301,4 +303,47 @@ if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js');
     });
+}
+
+function mountMaps() {
+    document.querySelectorAll('[data-map]').forEach((el) => {
+        if (el.dataset.ready === '1') {
+            return;
+        }
+
+        const lat = Number(el.dataset.lat);
+        const lng = Number(el.dataset.lng);
+
+        if (! Number.isFinite(lat) || ! Number.isFinite(lng)) {
+            return;
+        }
+
+        el.dataset.ready = '1';
+
+        const narrow = window.matchMedia('(max-width: 767px)').matches;
+        const map = L.map(el, {
+            scrollWheelZoom: false,
+            dragging: ! narrow,
+            zoomControl: ! narrow,
+        }).setView([lat, lng], 15);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        }).addTo(map);
+
+        L.marker([lat, lng], {
+            icon: L.divIcon({
+                className: 'osm-pin',
+                iconSize: [18, 18],
+                iconAnchor: [9, 9],
+            }),
+        }).addTo(map);
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountMaps);
+} else {
+    mountMaps();
 }

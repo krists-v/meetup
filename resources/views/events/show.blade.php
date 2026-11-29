@@ -65,34 +65,31 @@
                         <p class="detail-description whitespace-pre-line">{{ $event->description }}</p>
                     @endif
 
-                    <div class="mt-4 space-y-1 border-y border-line py-2">
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <div class="fact-grid">
+                        <div class="fact-span">
                             @if ($event->isPoll())
-                                <x-ui.info-row variant="time">{{ $event->whenLabel() }}</x-ui.info-row>
+                                <x-ui.info-row variant="time" chip>{{ $event->whenLabel() }}</x-ui.info-row>
                             @else
-                                <x-ui.info-row variant="date">{{ $event->whenLabel() }}</x-ui.info-row>
-                                <a class="game-cal" href="{{ route('events.calendar', $event) }}">Add to your calendar</a>
-                                <a class="game-cal" href="{{ \App\Support\GameCalendar::for($event)->googleUrl() }}" target="_blank" rel="noopener noreferrer">Google Calendar</a>
+                                <x-ui.info-row variant="date" chip>{{ $event->whenLabel() }}</x-ui.info-row>
+                                <div class="fact-links">
+                                    <a class="game-cal" href="{{ route('events.calendar', $event) }}">Add to your calendar</a>
+                                    <a class="game-cal" href="{{ \App\Support\GameCalendar::for($event)->googleUrl() }}" target="_blank" rel="noopener noreferrer">Google Calendar</a>
+                                </div>
                             @endif
                         </div>
-                        @unless (filled($event->place_id))
-                            <x-ui.info-row variant="place" :href="$event->mapUrl()">{{ $event->location }}</x-ui.info-row>
-                            <details class="map-fold">
-                                <summary>Map</summary>
-                                @include('events.partials.map')
-                            </details>
-                        @endunless
-                        <x-ui.info-row variant="spots">
+                        <x-ui.info-row variant="place" chip :href="$event->mapUrl()">{{ $event->place_name ?: $event->location }}</x-ui.info-row>
+                        <x-ui.info-row variant="spots" chip>
                             <span @class(['motion-tick' => $justJoined])>{{ $event->spotsLeftLabel() ?? $event->playersLabel() }}</span>
                         </x-ui.info-row>
-                        <x-ui.info-row variant="level">{{ $event->levelLabel() }}</x-ui.info-row>
-                        <x-ui.info-row :variant="$event->isIndoor() ? 'indoor' : 'outdoor'">
+                        <x-ui.info-row variant="level" chip>{{ $event->levelLabel() }}</x-ui.info-row>
+                        <x-ui.info-row :variant="$event->isIndoor() ? 'indoor' : 'outdoor'" chip>
                             {{ $event->isIndoor() ? 'Indoors' : 'Outdoors' }}
                         </x-ui.info-row>
                         @if ($event->priceLabel())
-                            <p class="py-2 text-lg font-extrabold text-ink">{{ $event->priceLabel() }}</p>
+                            <x-ui.info-row variant="price" chip>{{ $event->priceLabel() }}</x-ui.info-row>
                         @endif
                     </div>
+                    @include('events.partials.map')
 
                     <div class="host-line">
                         <x-ui.avatar :name="$event->creator->name" :user="$event->creator" />
@@ -275,8 +272,10 @@
                 <form method="POST" action="{{ route('events.comments.store', $event) }}" class="chat-compose">
                     @csrf
                     <label class="sr-only" for="sticky-chat">Message</label>
-                    <input id="sticky-chat" name="body" type="text" maxlength="1000" placeholder="Say something" class="chat-input">
-                    <button type="submit" class="chat-send">Send</button>
+                    <input id="sticky-chat" name="body" type="text" maxlength="1000" placeholder="Message" class="chat-input">
+                    <button type="submit" class="chat-send" aria-label="Send">
+                        <x-ui.icon name="send" class="h-5 w-5" />
+                    </button>
                 </form>
             @else
                 <form method="POST" action="{{ route('events.rsvp', $event) }}" class="sticky-rsvp">

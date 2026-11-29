@@ -2,6 +2,7 @@
     'variant',
     'label' => null,
     'href' => null,
+    'chip' => false,
 ])
 
 @php
@@ -13,6 +14,7 @@
         'level' => 'bar-chart',
         'outdoor' => 'sun',
         'indoor' => 'home',
+        'price' => 'banknote',
     ];
     $icon = $icons[$variant] ?? null;
     $linked = filled($href);
@@ -29,7 +31,13 @@
     <div {{ $attributes->merge(['class' => $root]) }}>
 @endif
         @if ($icon)
-            <x-ui.icon :name="$icon" @class(['h-5 w-5 shrink-0 text-orange', 'mt-0.5' => (bool) $label]) />
+            @if ($chip)
+                <span class="fact-chip">
+                    <x-ui.icon :name="$icon" class="h-6 w-6" />
+                </span>
+            @else
+                <x-ui.icon :name="$icon" @class(['h-5 w-5 shrink-0 text-orange', 'mt-0.5' => (bool) $label]) />
+            @endif
         @endif
         <span class="min-w-0">
             @if ($label)

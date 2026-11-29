@@ -39,4 +39,9 @@ return [
         'places_key' => env('GOOGLE_PLACES_API_KEY'),
     ],
 
+    'nominatim' => [
+        'enabled' => env('NOMINATIM_ENABLED', true),
+        'user_agent' => env('NOMINATIM_USER_AGENT', 'EJAM/1.0 (game map)'),
+    ],
+
 ];

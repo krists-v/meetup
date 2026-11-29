@@ -32,27 +32,26 @@
                     <x-ui.status-pill :event="$event" />
                 </div>
                 <div class="min-w-0 space-y-4">
-                    <div class="space-y-3 text-lg">
+                    <div class="fact-grid">
                         @if ($event->isPoll())
-                            <x-ui.info-row variant="time">{{ $event->whenLabel() }}</x-ui.info-row>
+                            <x-ui.info-row variant="time" chip>{{ $event->whenLabel() }}</x-ui.info-row>
                         @else
-                            <x-ui.info-row variant="date">{{ $event->whenLabel() }}</x-ui.info-row>
+                            <x-ui.info-row variant="date" chip>{{ $event->whenLabel() }}</x-ui.info-row>
                         @endif
-                        @unless (filled($event->place_id))
-                            <x-ui.info-row variant="place" :href="$event->mapUrl()">{{ $event->location }}</x-ui.info-row>
-                            @include('events.partials.map')
-                        @endunless
-                        <x-ui.info-row variant="spots">{{ $event->playersLabel() }}</x-ui.info-row>
-                        <x-ui.info-row variant="level">{{ $event->levelLabel() }}</x-ui.info-row>
+                        <x-ui.info-row variant="place" chip :href="$event->mapUrl()">{{ $event->place_name ?: $event->location }}</x-ui.info-row>
+                        <x-ui.info-row variant="spots" chip>{{ $event->playersLabel() }}</x-ui.info-row>
+                        <x-ui.info-row variant="level" chip>{{ $event->levelLabel() }}</x-ui.info-row>
+                        <x-ui.info-row :variant="$event->isIndoor() ? 'indoor' : 'outdoor'" chip>
+                            {{ $event->isIndoor() ? 'Indoors' : 'Outdoors' }}
+                        </x-ui.info-row>
+                        @if ($event->priceLabel())
+                            <x-ui.info-row variant="price" chip>{{ $event->priceLabel() }}</x-ui.info-row>
+                        @endif
                     </div>
+                    @include('events.partials.map')
                     <x-ui.game-tags :event="$event" />
                     <div class="border-t border-line pt-4">
-                        <div class="flex items-center justify-between gap-3">
-                            <p class="text-base text-ink-muted">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</p>
-                            @if ($event->priceLabel())
-                                <p class="text-base font-bold text-ink">{{ $event->priceLabel() }}</p>
-                            @endif
-                        </div>
+                        <p class="text-base text-ink-muted">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</p>
                     </div>
                 </div>
             </article>

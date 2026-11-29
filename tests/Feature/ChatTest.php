@@ -13,8 +13,10 @@ class ChatTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_replies_quote_the_message_and_stay_one_level_deep(): void
+    public function test_messages_stay_in_one_list_when_a_parent_is_posted(): void
     {
+        $this->travelTo(now()->setTime(16, 20));
+
         $host = User::factory()->create();
         $player = User::factory()->create();
         $event = Event::factory()->create([
@@ -25,6 +27,11 @@ class ChatTest extends TestCase
         $root = $event->comments()->create([
             'user_id' => $host->id,
             'body' => 'Bring a ball if you have one.',
+        ]);
+        $event->comments()->create([
+            'user_id' => $host->id,
+            'parent_id' => $root->id,
+            'body' => 'Already saved.',
         ]);
 
         $this->actingAs($player)
@@ -37,22 +44,40 @@ class ChatTest extends TestCase
 
         $reply = Comment::query()->where('body', 'I can bring one.')->first();
         $this->assertNotNull($reply);
-        $this->assertSame($root->id, $reply->parent_id);
+        $this->assertNull($reply->parent_id);
 
         $this->actingAs($player)
             ->get(route('events.show', $event))
             ->assertOk()
             ->assertSee('I can bring one.')
-            ->assertSee('Bring a ball if you have one.');
+            ->assertSee('Bring a ball if you have one.')
+            ->assertSee('Already saved.')
+            ->assertSee('16:20', false)
+            ->assertSee('Today')
+            ->assertSee('>Host<', false)
+            ->assertSee('placeholder="Message"', false)
+            ->assertSee('aria-label="Send"', false)
+            ->assertSee('On my way')
+            ->assertSee('chat-mine', false)
+            ->assertDontSee('name="parent_id"', false)
+            ->assertDontSee('chat-quote', false)
+            ->assertDontSee('chat-react', false)
+            ->assertDontSee('>Reply<', false);
+
+        $thread = $this->actingAs($player)->get(route('events.comments.index', $event));
+        $this->assertSame(1, substr_count($thread->getContent(), 'class="chat-name'));
 
         $this->actingAs($host)
             ->post(route('events.comments.store', $event), [
                 'body' => 'Too deep.',
                 'parent_id' => $reply->id,
             ])
-            ->assertSessionHasErrors('parent_id');
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
 
-        $this->assertDatabaseMissing('comments', ['body' => 'Too deep.']);
+        $deep = Comment::query()->where('body', 'Too deep.')->first();
+        $this->assertNotNull($deep);
+        $this->assertNull($deep->parent_id);
     }
 
     public function test_reactions_toggle_for_a_fixed_set(): void

@@ -1,98 +1,98 @@
 @php
     $viewer = auth()->user();
-    $canWrite = $viewer !== null && $viewer->can('create', [\App\Models\Comment::class, $event]);
     $visible = $event->comments->reject(function ($comment) use ($viewer) {
         return $comment->user !== null && $viewer !== null && $viewer->hasBlocked($comment->user);
     })->values();
 
-    $groups = [];
+    $tz = config('app.timezone');
+    $rows = [];
+    $previousUser = null;
+    $previousDay = null;
+    $nameColors = ['chat-name-1', 'chat-name-2', 'chat-name-3', 'chat-name-4', 'chat-name-5'];
 
     foreach ($visible as $comment) {
-        $last = array_key_last($groups);
+        $at = $comment->created_at->copy()->timezone($tz);
+        $day = $at->toDateString();
 
-        if ($last !== null && $groups[$last]['user_id'] === $comment->user_id) {
-            $groups[$last]['comments']->push($comment);
-        } else {
-            $groups[] = [
-                'user_id' => $comment->user_id,
-                'mine' => $viewer !== null && $comment->user_id === $viewer->id,
-                'comments' => collect([$comment]),
+        if ($day !== $previousDay) {
+            $rows[] = [
+                'kind' => 'day',
+                'label' => $at->isToday() ? 'Today' : ($at->isYesterday() ? 'Yesterday' : $at->isoFormat('D MMM')),
             ];
+            $previousUser = null;
         }
+
+        $rows[] = [
+            'kind' => 'message',
+            'comment' => $comment,
+            'mine' => $viewer !== null && $comment->user_id === $viewer->id,
+            'first' => $previousUser !== $comment->user_id,
+            'time' => $at->format('H:i'),
+            'nameClass' => $event->isCreator($comment->user) ? 'chat-name-host' : $nameColors[$comment->user_id % 5],
+        ];
+
+        $previousUser = $comment->user_id;
+        $previousDay = $day;
+    }
+
+    foreach ($rows as $index => $row) {
+        if ($row['kind'] !== 'message') {
+            continue;
+        }
+
+        $next = $rows[$index + 1] ?? null;
+        $rows[$index]['tail'] = ! ($next && $next['kind'] === 'message' && $next['first'] === false);
     }
 @endphp
 
 @if ($visible->isEmpty())
     <p class="chat-empty">Nothing in the chat yet. Say if you're bringing a ball.</p>
 @else
-    <ol class="chat-log">
-        @foreach ($groups as $group)
-            <li @class(['chat-group', 'chat-mine' => $group['mine']])>
-                @php $head = $group['comments']->first(); @endphp
-                <div class="chat-who">
-                    <x-ui.avatar :name="$head->user->name" :user="$head->user" size="meta" />
-                    <a href="{{ route('players.show', $head->user) }}" class="chat-name">{{ $head->user->name }}</a>
-                    @if ($event->isCreator($head->user))
-                        <span class="chat-host">Host</span>
-                    @endif
-                </div>
-                @foreach ($group['comments'] as $comment)
-                    <div class="chat-bubble">
-                        @if ($comment->parent)
-                            <p class="chat-quote">
-                                @if ($comment->parent->user && $viewer && $viewer->hasBlocked($comment->parent->user))
-                                    Hidden message
-                                @else
-                                    {{ \Illuminate\Support\Str::limit($comment->parent->body, 80) }}
+    <div class="chat-log">
+        @foreach ($rows as $row)
+            @if ($row['kind'] === 'day')
+                <p class="chat-day">{{ $row['label'] }}</p>
+            @else
+                @php $comment = $row['comment']; @endphp
+                <div @class(['chat-row', 'chat-mine' => $row['mine'], 'chat-first' => $row['first']])>
+                    @unless ($row['mine'])
+                        <div class="chat-avatar">
+                            @if ($row['first'])
+                                <x-ui.avatar :name="$comment->user->name" :user="$comment->user" size="meta" />
+                            @endif
+                        </div>
+                    @endunless
+                    <div @class(['chat-bubble', 'chat-tail' => $row['tail']])>
+                        @if ($row['first'] && ! $row['mine'])
+                            <p class="chat-who">
+                                <a href="{{ route('players.show', $comment->user) }}" @class(['chat-name', $row['nameClass']])>{{ $comment->user->name }}</a>
+                                @if ($event->isCreator($comment->user))
+                                    <span class="chat-host">Host</span>
                                 @endif
                             </p>
                         @endif
                         <p class="chat-body">{{ $comment->body }}</p>
-                        <p class="chat-time">{{ $comment->created_at->diffForHumans() }}</p>
-                        <div class="chat-reacts">
-                            @foreach (\App\Models\CommentReaction::EMOJIS as $key => $glyph)
-                                @php
-                                    $count = $comment->reactions->where('emoji', $key)->count();
-                                    $on = $viewer && $comment->reactions->contains(fn ($reaction) => $reaction->emoji === $key && $reaction->user_id === $viewer->id);
-                                @endphp
-                                @if ($canWrite)
-                                    <form method="POST" action="{{ route('events.comments.react', [$event, $comment]) }}">
-                                        @csrf
-                                        <button type="submit" name="emoji" value="{{ $key }}" @class(['chat-react', 'is-on' => $on])>{{ $glyph }}@if ($count > 0) {{ $count }}@endif</button>
-                                    </form>
-                                @elseif ($count > 0)
-                                    <span class="chat-react">{{ $glyph }} {{ $count }}</span>
-                                @endif
-                            @endforeach
-                        </div>
-                        @if ($canWrite && $comment->parent_id === null)
-                            <details class="chat-reply">
-                                <summary>Reply</summary>
-                                <form method="POST" action="{{ route('events.comments.store', $event) }}" class="chat-compose">
-                                    @csrf
-                                    <input type="hidden" name="parent_id" value="{{ $comment->id }}">
-                                    <label class="sr-only" for="reply-{{ $comment->id }}">Reply</label>
-                                    <input id="reply-{{ $comment->id }}" name="body" type="text" maxlength="1000" placeholder="Reply" class="chat-input">
-                                    <button type="submit" class="chat-send">Send</button>
-                                </form>
-                            </details>
-                        @endif
-                        @if ($viewer && ($viewer->id === $comment->user_id || $event->isCreator($viewer)))
+                        <time class="chat-time" datetime="{{ $comment->created_at->toIso8601String() }}">{{ $row['time'] }}</time>
+                        @if ($viewer)
                             <details class="chat-menu">
                                 <summary aria-label="Message actions"><x-ui.icon name="more-horizontal" class="h-4 w-4" /></summary>
-                                <form method="POST" action="{{ route('events.comments.destroy', [$event, $comment]) }}">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="chat-remove">Remove</button>
-                                </form>
-                                @if ($viewer->id !== $comment->user_id)
-                                    @include('players.partials.actions', ['player' => $comment->user, 'prefix' => 'chat-'.$comment->id])
-                                @endif
+                                <div class="chat-menu-panel">
+                                    @if ($viewer->id === $comment->user_id || $event->isCreator($viewer))
+                                        <form method="POST" action="{{ route('events.comments.destroy', [$event, $comment]) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="chat-remove">Remove</button>
+                                        </form>
+                                    @endif
+                                    @if ($viewer->id !== $comment->user_id)
+                                        @include('players.partials.actions', ['player' => $comment->user, 'prefix' => 'chat-'.$comment->id])
+                                    @endif
+                                </div>
                             </details>
                         @endif
                     </div>
-                @endforeach
-            </li>
+                </div>
+            @endif
         @endforeach
-    </ol>
+    </div>
 @endif

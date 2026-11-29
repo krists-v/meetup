@@ -19,8 +19,6 @@ class CommentController extends Controller
         $event->load([
             'creator',
             'comments.user',
-            'comments.parent.user',
-            'comments.reactions',
         ]);
 
         return view('events.partials.chat-thread', [
@@ -34,7 +32,6 @@ class CommentController extends Controller
 
         $validated = $request->validate([
             'body' => ['required', 'string', 'max:1000'],
-            'parent_id' => ['nullable', 'integer'],
         ]);
 
         $body = trim($validated['body']);
@@ -45,27 +42,8 @@ class CommentController extends Controller
                 ->withInput();
         }
 
-        $parentId = $validated['parent_id'] ?? null;
-
-        if ($parentId !== null) {
-            $parent = Comment::query()->find($parentId);
-
-            if ($parent === null || $parent->event_id !== $event->id) {
-                return back()
-                    ->withErrors(['parent_id' => 'That message is not in this chat.'])
-                    ->withInput();
-            }
-
-            if ($parent->parent_id !== null) {
-                return back()
-                    ->withErrors(['parent_id' => 'Reply to the first message.'])
-                    ->withInput();
-            }
-        }
-
         $event->comments()->create([
             'user_id' => $request->user()->id,
-            'parent_id' => $parentId,
             'body' => $body,
         ]);
 
