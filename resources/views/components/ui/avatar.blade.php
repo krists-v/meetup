@@ -12,6 +12,9 @@
         'photo' => 'h-16 w-16 text-lg',
         default => 'h-11 w-11 text-sm',
     };
+    $face = $size === 'chat'
+        ? "inline-flex {$box} shrink-0 items-center justify-center rounded-full font-semibold text-white"
+        : "inline-flex {$box} shrink-0 items-center justify-center rounded-full bg-ink font-semibold text-white";
 @endphp
 
 @if ($user?->avatarUrl())
@@ -21,7 +24,7 @@
         {{ $attributes->merge(['class' => "inline-flex {$box} shrink-0 rounded-full bg-mist object-cover"]) }}
     />
 @else
-<span {{ $attributes->merge(['class' => "inline-flex {$box} shrink-0 items-center justify-center rounded-full bg-mist font-semibold text-ink"]) }} title="{{ $name }}">
+<span {{ $attributes->merge(['class' => $face]) }} title="{{ $name }}">
     <span aria-hidden="true">{{ $initials !== '' ? $initials : '?' }}</span>
     <span class="sr-only">{{ $name }}</span>
 </span>

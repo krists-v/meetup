@@ -10,7 +10,7 @@ body *:not(html):not(style):not(br):not(tr):not(code) {
 body {
     -webkit-text-size-adjust: none;
     background-color: #F5F2EB;
-    color: #77786e;
+    color: #6d6e65;
     height: 100%;
     line-height: 1.4;
     margin: 0;
@@ -175,13 +175,13 @@ img {
 }
 
 .footer p {
-    color: #77786e;
+    color: #6d6e65;
     font-size: 12px;
     text-align: center;
 }
 
 .footer a {
-    color: #a1a1aa;
+    color: #6d6e65;
     text-decoration: underline;
 }
 
