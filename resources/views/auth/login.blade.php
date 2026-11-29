@@ -1,4 +1,4 @@
-<x-guest-layout title="Log in" description="Log in, then see what's on." photo="hero.webp">
+<x-guest-layout title="Log in" description="Log in, then see what's on.">
     <div class="space-y-1">
         <div class="eyebrow dark-eyebrow"><span class="live-dot"></span> WELCOME BACK</div>
         <h1 class="display-title text-ink">Welcome back</h1>

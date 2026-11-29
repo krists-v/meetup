@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => null, 'image' => null, 'url' => null, 'plain' => false, 'photo' => 'hero.webp'])
+@props(['title' => null, 'description' => null, 'image' => null, 'url' => null, 'plain' => false])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -18,14 +18,9 @@
                     {{ $slot }}
                 </main>
             @else
-                <main class="auth-split">
-                    <div class="auth-photo" style="background-image: url('{{ asset('images/marketing/'.$photo) }}')">
-                        <div class="auth-photo-copy">
-                            <div class="eyebrow"><span class="live-dot"></span> EJAM</div>
-                            <h2>Bored?<br><span>Go play.</span></h2>
-                        </div>
-                    </div>
-                    <div class="auth-panel">
+                <main class="auth-screen">
+                    <div class="auth-wrap">
+                        <x-ui.wordmark class="auth-mark" />
                         <div class="auth-card">
                             {{ $slot }}
                         </div>

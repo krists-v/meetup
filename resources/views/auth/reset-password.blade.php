@@ -1,4 +1,4 @@
-<x-guest-layout title="Choose a new password" description="Make it long, and don't reuse it." photo="football.webp">
+<x-guest-layout title="Choose a new password" description="Make it long, and don't reuse it.">
     <div class="space-y-1">
         <div class="eyebrow dark-eyebrow"><span class="live-dot"></span> PASSWORD</div>
         <h1 class="display-title text-ink">Choose a new password</h1>

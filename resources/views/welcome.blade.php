@@ -9,7 +9,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="bg-canvas font-sans text-ink antialiased">
-        {{-- Photos: Unsplash, saved in public/images/marketing. hero photo-1526232761682-d26e03ac148e, closing photo-1521412644187-c49fa049e84d, padel photo-1622279457486-62dcc4a431d6, football photo-1574629810360-7efbbe195018, basketball photo-1546519638-68e109498ffc, volleyball photo-1612872087720-bb876e2e67d1, climbing photo-1522163182402-834f871fd851, running photo-1552674605-db6ffd4facb5, reassurance photo-1529156069898-49953e39b3ac. --}}
+        {{-- Photos: Pexels, saved in public/images/marketing. Credits in resources/css/app.css. --}}
         <x-ui.shell>
             @include('games.partials.starting-soon', ['stripClass' => 'section-wrap pt-8'])
 
@@ -21,11 +21,17 @@
                 $goingTotal = $weekendGames->sum(fn ($event) => $event->goingCount());
                 $marketingPhotos = [
                     'padel' => 'padel.webp',
-                    'football' => 'football.webp',
+                    'tennis' => 'tennis.webp',
+                    'table-tennis' => 'table-tennis.webp',
                     'basketball' => 'basketball.webp',
+                    'football' => 'football.webp',
+                    'hockey' => 'hockey.webp',
                     'volleyball' => 'volleyball.webp',
+                    'bowling' => 'bowling.webp',
                     'climbing' => 'climbing.webp',
                     'running' => 'running.webp',
+                    'cycling' => 'cycling.webp',
+                    'hiking' => 'hiking.webp',
                 ];
             @endphp
 

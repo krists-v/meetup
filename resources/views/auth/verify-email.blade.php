@@ -1,4 +1,4 @@
-<x-guest-layout title="Confirm your email" description="Open the link we sent so we know this address is yours." photo="climbing.webp">
+<x-guest-layout title="Confirm your email" description="Open the link we sent so we know this address is yours.">
     <div class="space-y-1">
         <div class="eyebrow dark-eyebrow"><span class="live-dot"></span> ONE MORE STEP</div>
         <h1 class="display-title text-ink">Confirm your email</h1>

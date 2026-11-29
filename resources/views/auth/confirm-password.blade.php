@@ -1,4 +1,4 @@
-<x-guest-layout title="Confirm it is you" description="Enter your password to continue." photo="basketball.webp">
+<x-guest-layout title="Confirm it is you" description="Enter your password to continue.">
     <div class="space-y-1">
         <div class="eyebrow dark-eyebrow"><span class="live-dot"></span> CONFIRM</div>
         <h1 class="display-title text-ink">Confirm it is you</h1>
