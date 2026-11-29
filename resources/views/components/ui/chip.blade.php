@@ -19,7 +19,7 @@
     if ($for) {
         $tone = 'cursor-pointer bg-white text-ink ring-1 ring-line peer-checked:bg-ink peer-checked:text-white peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-ink peer-focus-visible:ring-offset-2';
     } elseif ($selected) {
-        $tone = 'bg-ink text-white';
+        $tone = 'bg-ink text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2';
     } else {
         $tone = 'bg-white text-ink ring-1 ring-line hover:bg-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2';
     }

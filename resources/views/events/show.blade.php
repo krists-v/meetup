@@ -177,31 +177,6 @@
                 </div>
 
                 @include('events.partials.share')
-
-                @if ($event->isCreator(auth()->user()))
-                    <details class="game-manage">
-                        <summary class="manage-summary">Manage game</summary>
-                        <div class="manage-body">
-                            <div class="action-stack">
-                                <x-ui.button variant="secondary" :href="route('events.edit', $event)" block>Edit game</x-ui.button>
-                                @unless ($event->isPoll())
-                                    <form method="POST" action="{{ route('events.repeat', $event) }}">
-                                        @csrf
-                                        <x-ui.button type="submit" variant="secondary" block>Same time next week</x-ui.button>
-                                    </form>
-                                @endunless
-                                <form method="POST" action="{{ route('events.destroy', $event) }}" onsubmit="return confirm('Cancel this game?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <x-ui.button type="submit" variant="danger" block>Cancel game</x-ui.button>
-                                </form>
-                            </div>
-                            @unless ($event->isPoll())
-                                @include('events.partials.roster')
-                            @endunless
-                        </div>
-                    </details>
-                @endif
             </div>
 
             <aside class="game-rail">
@@ -259,6 +234,35 @@
                             </form>
                         </x-ui.card>
                     </div>
+                @endif
+
+                @if ($event->isCreator(auth()->user()))
+                    <details class="game-manage">
+                        <summary class="manage-summary">
+                            <x-ui.icon name="settings" class="h-5 w-5 shrink-0 text-orange" />
+                            <span>Manage game</span>
+                            <x-ui.icon name="chevron-down" class="manage-chevron h-5 w-5 shrink-0 text-ink-faint" />
+                        </summary>
+                        <div class="manage-body">
+                            <div class="action-stack">
+                                <x-ui.button variant="secondary" :href="route('events.edit', $event)" block>Edit game</x-ui.button>
+                                @unless ($event->isPoll())
+                                    <form method="POST" action="{{ route('events.repeat', $event) }}">
+                                        @csrf
+                                        <x-ui.button type="submit" variant="secondary" block>Same time next week</x-ui.button>
+                                    </form>
+                                @endunless
+                                <form method="POST" action="{{ route('events.destroy', $event) }}" onsubmit="return confirm('Cancel this game?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <x-ui.button type="submit" variant="danger" block>Cancel game</x-ui.button>
+                                </form>
+                            </div>
+                            @unless ($event->isPoll())
+                                @include('events.partials.roster')
+                            @endunless
+                        </div>
+                    </details>
                 @endif
 
                 @include('events.partials.comments')

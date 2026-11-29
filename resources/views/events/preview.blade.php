@@ -58,14 +58,8 @@
 
             @include('events.partials.venue', ['spaced' => true])
 
+            @include('events.partials.share')
             <div class="action-stack">
-                <x-ui.button variant="secondary" :href="$event->whatsAppUrl()" target="_blank" rel="noopener noreferrer" block>Share on WhatsApp</x-ui.button>
-                <x-ui.button
-                    type="button"
-                    variant="secondary"
-                    block
-                    onclick="navigator.clipboard.writeText({{ \Illuminate\Support\Js::from($event->shareUrl()) }}); this.textContent = 'Copied';"
-                >Copy link</x-ui.button>
                 @unless ($event->isPoll())
                     <x-ui.button variant="secondary" :href="route('events.calendar', ['event' => $event, 'token' => $joinToken])" block>Add to your calendar</x-ui.button>
                     <x-ui.button variant="secondary" :href="\App\Support\GameCalendar::for($event)->googleUrl()" target="_blank" rel="noopener noreferrer" block>Google Calendar</x-ui.button>

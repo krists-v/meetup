@@ -6,20 +6,7 @@
     $showLabel = $resultCount === null
         ? 'Show games'
         : 'Show '.$resultCount.' '.\Illuminate\Support\Str::plural('game', $resultCount);
-    $whenLabels = ['today' => 'Today', 'weekend' => 'This weekend', 'week' => 'This week'];
     $pills = [];
-
-    if ($filters->sport) {
-        $pills[] = [App\Models\Event::SPORTS[$filters->sport], $url(['sport' => null]), 'sport'];
-    }
-
-    if ($filters->when !== 'all') {
-        $pills[] = [$whenLabels[$filters->when], $url(['when' => 'all']), 'when'];
-    }
-
-    if ($filters->where) {
-        $pills[] = [$filters->where, $url(['where' => null]), 'where'];
-    }
 
     if ($filters->category) {
         $pills[] = [App\Models\Event::CATEGORIES[$filters->category], $url(['category' => null]), 'category'];
@@ -75,12 +62,37 @@
         </button>
     </form>
 
-    <div class="chip-scroller">
-        <div class="relative flex flex-none gap-2" role="group" aria-label="Activity" x-data="motionIndicator" data-indicator="activity-{{ $route }}">
-            <span class="motion-slide pointer-events-none absolute rounded-full ring-2 ring-orange" x-ref="indicator" hidden aria-hidden="true"></span>
-            <x-ui.chip class="shrink-0" :href="$url(['sport' => null])" :selected="$filters->sport === null" data-active="{{ $filters->sport === null ? '1' : '0' }}">All</x-ui.chip>
+    <div
+        class="chip-scroller-wrap"
+        x-data="{ fade: false }"
+        x-init="
+            const scroller = $refs.scroller;
+            const place = () => {
+                const chip = scroller.querySelector('[data-scroll-into-view]');
+                if (! chip) return;
+                const delta = chip.getBoundingClientRect().left - scroller.getBoundingClientRect().left - 12;
+                scroller.scrollLeft += delta;
+            };
+            const sync = () => {
+                fade = scroller.scrollWidth > scroller.clientWidth + 1
+                    && scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 2;
+            };
+            place();
+            sync();
+            scroller.addEventListener('scroll', sync, { passive: true });
+            window.addEventListener('resize', () => { place(); sync(); });
+        "
+    >
+    <div class="chip-scroller" x-ref="scroller">
+        <div class="flex flex-none gap-2" role="group" aria-label="Activity">
+            <x-ui.chip class="shrink-0" :href="$url(['sport' => null])" :selected="$filters->sport === null">All</x-ui.chip>
             @foreach (App\Models\Event::SPORTS as $value => $label)
-                <x-ui.chip class="shrink-0" :href="$url(['sport' => $value])" :selected="$filters->sport === $value" data-active="{{ $filters->sport === $value ? '1' : '0' }}">
+                <x-ui.chip
+                    class="shrink-0"
+                    :href="$filters->sport === $value ? $url(['sport' => null]) : $url(['sport' => $value])"
+                    :selected="$filters->sport === $value"
+                    :data-scroll-into-view="$filters->sport === $value ? '1' : null"
+                >
                     <x-ui.icon :name="App\Models\Event::activityIcon($value)" class="h-4 w-4" />
                     {{ $label }}
                 </x-ui.chip>
@@ -93,6 +105,8 @@
                 <x-ui.chip class="shrink-0" :href="$url(['when' => $value])" :selected="$filters->when === $value">{{ $label }}</x-ui.chip>
             @endforeach
         </div>
+    </div>
+        <span class="chip-fade" x-show="fade" x-cloak aria-hidden="true"></span>
     </div>
 
     @if ($pills !== [])

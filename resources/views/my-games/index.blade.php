@@ -9,13 +9,16 @@
     />
 
     <div class="page-wrap page-stack">
-        <div class="flex flex-wrap gap-2">
-            <x-ui.chip :href="route('my-games.index', ['tab' => 'hosting', 'when' => $when])" :selected="$tab === 'hosting'">Hosting</x-ui.chip>
-            <x-ui.chip :href="route('my-games.index', ['tab' => 'playing', 'when' => $when])" :selected="$tab === 'playing'">Playing</x-ui.chip>
-        </div>
-        <div class="flex flex-wrap gap-2">
-            <x-ui.chip :href="route('my-games.index', ['tab' => $tab, 'when' => 'upcoming'])" :selected="$when === 'upcoming'">Upcoming</x-ui.chip>
-            <x-ui.chip :href="route('my-games.index', ['tab' => $tab, 'when' => 'past'])" :selected="$when === 'past'">Past</x-ui.chip>
+        <div class="toggle-row">
+            <div class="toggle-group" role="group" aria-label="Role">
+                <x-ui.chip :href="route('my-games.index', ['tab' => 'hosting', 'when' => $when])" :selected="$tab === 'hosting'">Hosting</x-ui.chip>
+                <x-ui.chip :href="route('my-games.index', ['tab' => 'playing', 'when' => $when])" :selected="$tab === 'playing'">Playing</x-ui.chip>
+            </div>
+            <span class="toggle-rule" aria-hidden="true"></span>
+            <div class="toggle-group" role="group" aria-label="When">
+                <x-ui.chip :href="route('my-games.index', ['tab' => $tab, 'when' => 'upcoming'])" :selected="$when === 'upcoming'">Upcoming</x-ui.chip>
+                <x-ui.chip :href="route('my-games.index', ['tab' => $tab, 'when' => 'past'])" :selected="$when === 'past'">Past</x-ui.chip>
+            </div>
         </div>
 
         <x-ui.error :messages="$errors->get('status')" />

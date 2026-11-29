@@ -37,9 +37,15 @@ class SocialTest extends TestCase
         $this->actingAs($creator)
             ->get(route('events.show', $event))
             ->assertOk()
+            ->assertSee('Share this game', false)
             ->assertSee('Share on WhatsApp', false)
             ->assertSee('Copy link', false)
             ->assertSee('https://wa.me/?text=', false)
+            ->assertSee('https://t.me/share/url?url=', false)
+            ->assertSee('https://twitter.com/intent/tweet?text=', false)
+            ->assertSee('https://www.facebook.com/sharer/sharer.php?u=', false)
+            ->assertDontSee('More ways to send', false)
+            ->assertDontSee('share-button', false)
             ->assertSee($event->invite_token, false)
             ->assertSee($event->shareUrl(), false);
 

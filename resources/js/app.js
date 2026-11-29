@@ -1,8 +1,6 @@
 import './bootstrap';
 
 import Alpine from 'alpinejs';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
 
 window.Alpine = Alpine;
 
@@ -266,7 +264,34 @@ Alpine.data('placeSearch', (initial = {}) => ({
 
 Alpine.data('gameChat', (url) => ({
     timer: null,
+    menuOpen: false,
+    menuHtml: '',
+    sheet: false,
+    menuTop: 0,
+    menuLeft: 0,
     init() {
+        this.$nextTick(() => this.scrollThread());
+        this.$refs.thread?.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-chat-menu]');
+
+            if (! button || ! this.$refs.thread.contains(button)) {
+                return;
+            }
+
+            const source = button.parentElement?.querySelector('template');
+
+            if (! source) {
+                return;
+            }
+
+            const rect = button.getBoundingClientRect();
+            this.menuHtml = source.innerHTML;
+            this.sheet = window.matchMedia('(max-width: 767px)').matches;
+            this.menuTop = Math.min(rect.bottom + 6, window.innerHeight - 16);
+            this.menuLeft = Math.max(8, Math.min(rect.left, window.innerWidth - 272));
+            this.menuOpen = true;
+        });
+
         const pull = () => {
             if (document.hidden || ! this.$refs.thread) {
                 return;
@@ -281,6 +306,8 @@ Alpine.data('gameChat', (url) => ({
             }).then((response) => (response.ok ? response.text() : '')).then((html) => {
                 if (html && this.$refs.thread) {
                     this.$refs.thread.innerHTML = html;
+                    this.closeMenu();
+                    this.scrollThread();
                 }
             }).catch(() => {});
         };
@@ -291,6 +318,17 @@ Alpine.data('gameChat', (url) => ({
                 pull();
             }
         });
+    },
+    scrollThread() {
+        const thread = this.$refs.thread;
+
+        if (thread) {
+            thread.scrollTop = thread.scrollHeight;
+        }
+    },
+    closeMenu() {
+        this.menuOpen = false;
+        this.menuHtml = '';
     },
     destroy() {
         window.clearInterval(this.timer);
@@ -305,45 +343,61 @@ if ('serviceWorker' in navigator) {
     });
 }
 
-function mountMaps() {
-    document.querySelectorAll('[data-map]').forEach((el) => {
-        if (el.dataset.ready === '1') {
+function mountShare() {
+    document.querySelectorAll('[data-native-share]').forEach((button) => {
+        if (typeof navigator.share !== 'function') {
             return;
         }
 
-        const lat = Number(el.dataset.lat);
-        const lng = Number(el.dataset.lng);
+        button.hidden = false;
+        button.addEventListener('click', () => {
+            navigator.share({
+                title: button.dataset.shareTitle || '',
+                text: button.dataset.shareText || '',
+                url: button.dataset.shareUrl || '',
+            }).catch(() => {});
+        });
+    });
 
-        if (! Number.isFinite(lat) || ! Number.isFinite(lng)) {
-            return;
-        }
+    document.querySelectorAll('[data-copy-link]').forEach((button) => {
+        button.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(button.dataset.copyLink || '');
+            } catch (error) {
+                return;
+            }
 
-        el.dataset.ready = '1';
+            const label = button.querySelector('[data-copy-label]');
+            const icon = button.querySelector('svg');
+            button.classList.add('is-copied');
+            button.setAttribute('aria-label', 'Copied!');
 
-        const narrow = window.matchMedia('(max-width: 767px)').matches;
-        const map = L.map(el, {
-            scrollWheelZoom: false,
-            dragging: ! narrow,
-            zoomControl: ! narrow,
-        }).setView([lat, lng], 15);
+            if (label) {
+                label.hidden = false;
+            }
 
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        }).addTo(map);
+            if (icon) {
+                icon.hidden = true;
+            }
 
-        L.marker([lat, lng], {
-            icon: L.divIcon({
-                className: 'osm-pin',
-                iconSize: [18, 18],
-                iconAnchor: [9, 9],
-            }),
-        }).addTo(map);
+            window.setTimeout(() => {
+                button.classList.remove('is-copied');
+                button.setAttribute('aria-label', 'Copy link');
+
+                if (label) {
+                    label.hidden = true;
+                }
+
+                if (icon) {
+                    icon.hidden = false;
+                }
+            }, 1600);
+        });
     });
 }
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountMaps);
+    document.addEventListener('DOMContentLoaded', mountShare);
 } else {
-    mountMaps();
+    mountShare();
 }

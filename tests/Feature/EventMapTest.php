@@ -29,7 +29,7 @@ class EventMapTest extends TestCase
         ]);
 
         $this->assertSame(
-            'https://www.google.com/maps/embed/v1/place?key=test-key&q=place_id%3AChIJarena',
+            'https://www.google.com/maps/embed/v1/place?key=test-key&q=place_id%3AChIJarena&zoom=15',
             $event->mapEmbedUrl(),
         );
     }
@@ -43,7 +43,7 @@ class EventMapTest extends TestCase
         ]);
 
         $this->assertSame(
-            'https://www.google.com/maps/embed/v1/place?key=test-key&q='.rawurlencode($event->place_lat.','.$event->place_lng),
+            'https://www.google.com/maps/embed/v1/place?key=test-key&q='.rawurlencode($event->place_lat.','.$event->place_lng).'&zoom=15',
             $event->mapEmbedUrl(),
         );
     }
@@ -55,18 +55,19 @@ class EventMapTest extends TestCase
         ]);
 
         $this->assertSame(
-            'https://www.google.com/maps/embed/v1/place?key=test-key&q=Park%20pitch',
+            'https://www.google.com/maps/embed/v1/place?key=test-key&q=Park%20pitch&zoom=15',
             $event->mapEmbedUrl(),
         );
     }
 
-    public function test_embed_url_is_empty_without_a_key_or_a_location(): void
+    public function test_embed_url_falls_back_without_a_key(): void
     {
         config(['services.google.places_key' => null]);
 
-        $this->assertNull((new Event(['location' => 'Park pitch']))->mapEmbedUrl());
-
-        config(['services.google.places_key' => 'test-key']);
+        $this->assertSame(
+            'https://maps.google.com/maps?q=Park%20pitch&z=15&output=embed',
+            (new Event(['location' => 'Park pitch']))->mapEmbedUrl(),
+        );
 
         $this->assertNull((new Event(['location' => '']))->mapEmbedUrl());
         $this->assertNull((new Event)->mapEmbedUrl());
@@ -83,20 +84,23 @@ class EventMapTest extends TestCase
         ]);
 
         $page = $this->get(route('events.show', $event))->assertOk();
-        $page->assertSee('aria-label="Map of Park pitch"', false);
-        $page->assertSee('OpenStreetMap', false);
+        $page->assertSee('title="Map of Park pitch"', false);
+        $page->assertSee('loading="lazy"', false);
+        $page->assertSee('maps/embed/v1/place', false);
+        $page->assertSee('zoom=15', false);
         $page->assertSee('Directions');
+        $page->assertSee('https://www.google.com/maps/dir/?api=1&amp;destination=', false);
         $page->assertSee('https://www.google.com/maps/search/?api=1&amp;query=Park%20pitch', false);
-        $this->assertSame(1, substr_count($page->getContent(), 'data-map'));
-        $page->assertDontSee('<iframe', false);
-        $page->assertDontSee('maps/embed', false);
+        $page->assertDontSee('OpenStreetMap', false);
+        $page->assertDontSee('data-map', false);
         $page->assertDontSee('<summary>Map</summary>', false);
+        $this->assertSame(1, substr_count($page->getContent(), '<iframe'));
 
         $this->actingAs($event->creator)
             ->get(route('events.show', $event))
             ->assertOk()
-            ->assertSee('data-map', false)
-            ->assertDontSee('<iframe', false);
+            ->assertSee('<iframe', false)
+            ->assertDontSee('data-map', false);
 
         $event->update([
             'place_lat' => null,
@@ -105,8 +109,10 @@ class EventMapTest extends TestCase
 
         $this->get(route('events.show', $event))
             ->assertOk()
-            ->assertDontSee('data-map', false)
-            ->assertDontSee('<iframe', false);
+            ->assertSee('title="Map of Park pitch"', false)
+            ->assertSee('q=Park%20pitch', false)
+            ->assertSee('<iframe', false)
+            ->assertDontSee('data-map', false);
     }
 
     public function test_a_saved_place_shows_the_open_map(): void
@@ -123,12 +129,12 @@ class EventMapTest extends TestCase
         ]);
 
         $page = $this->get(route('events.show', $event))->assertOk();
-        $page->assertSee('aria-label="Map of Arena Riga"', false);
+        $page->assertSee('title="Map of Arena Riga"', false);
         $page->assertSee('Powered by Google');
-        $page->assertSee('https://www.openstreetmap.org/copyright', false);
-        $this->assertSame(1, substr_count($page->getContent(), 'data-map'));
-        $page->assertDontSee('maps/embed', false);
-        $page->assertDontSee('<iframe', false);
+        $page->assertSee('place_id%3AChIJarena', false);
+        $page->assertDontSee('OpenStreetMap', false);
+        $page->assertDontSee('data-map', false);
+        $this->assertSame(1, substr_count($page->getContent(), '<iframe'));
     }
 
     public function test_a_venue_without_coordinates_is_geocoded_once(): void
@@ -149,7 +155,7 @@ class EventMapTest extends TestCase
 
         $this->get(route('events.show', $event))
             ->assertOk()
-            ->assertSee('data-map', false);
+            ->assertSee('<iframe', false);
 
         $event->refresh();
         $this->assertEqualsWithDelta(56.9496, (float) $event->place_lat, 0.0000001);
@@ -186,6 +192,7 @@ class EventMapTest extends TestCase
 
         $this->get(route('events.show', $event))
             ->assertOk()
+            ->assertSee('<iframe', false)
             ->assertDontSee('data-map', false);
 
         $event->refresh();
@@ -214,6 +221,7 @@ class EventMapTest extends TestCase
 
         $this->get(route('events.show', $event))
             ->assertOk()
+            ->assertSee('<iframe', false)
             ->assertDontSee('data-map', false);
 
         $event->refresh();
@@ -237,7 +245,7 @@ class EventMapTest extends TestCase
 
         $this->get(route('events.show', $event))
             ->assertOk()
-            ->assertSee('data-map', false);
+            ->assertSee('<iframe', false);
 
         Http::assertNothingSent();
     }

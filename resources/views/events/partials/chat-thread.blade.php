@@ -70,24 +70,26 @@
                         @endif
                         <p class="chat-body">{{ $comment->body }}</p>
                         <time class="chat-time" datetime="{{ $comment->created_at->toIso8601String() }}">{{ $row['time'] }}</time>
-                        @if ($viewer)
-                            <details class="chat-menu">
-                                <summary aria-label="Message actions"><x-ui.icon name="more-horizontal" class="h-4 w-4" /></summary>
-                                <div class="chat-menu-panel">
-                                    @if ($viewer->id === $comment->user_id || $event->isCreator($viewer))
-                                        <form method="POST" action="{{ route('events.comments.destroy', [$event, $comment]) }}">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="chat-remove">Remove</button>
-                                        </form>
-                                    @endif
-                                    @if ($viewer->id !== $comment->user_id)
-                                        @include('players.partials.actions', ['player' => $comment->user, 'prefix' => 'chat-'.$comment->id])
-                                    @endif
-                                </div>
-                            </details>
-                        @endif
                     </div>
+                    @if ($viewer)
+                        <button type="button" class="chat-menu-trigger" data-chat-menu aria-label="Message actions">
+                            <x-ui.icon name="more-horizontal" class="h-4 w-4" />
+                        </button>
+                        <template>
+                            <div class="chat-menu-panel">
+                                @if ($viewer->id === $comment->user_id || $event->isCreator($viewer))
+                                    <form method="POST" action="{{ route('events.comments.destroy', [$event, $comment]) }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="chat-remove">Remove</button>
+                                    </form>
+                                @endif
+                                @if ($viewer->id !== $comment->user_id)
+                                    @include('players.partials.actions', ['player' => $comment->user, 'prefix' => 'chat-'.$comment->id])
+                                @endif
+                            </div>
+                        </template>
+                    @endif
                 </div>
             @endif
         @endforeach

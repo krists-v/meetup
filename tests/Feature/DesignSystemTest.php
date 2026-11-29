@@ -331,9 +331,17 @@ class DesignSystemTest extends TestCase
             ->assertSee('grid grid-cols-2', false);
 
         $html = $show->getContent();
-        foreach (['Edit game', 'Cancel game', 'Copy link', 'Confirm'] as $label) {
+        foreach (['Edit game', 'Cancel game', 'Confirm'] as $label) {
             $this->assertStringContainsString('w-full', $this->openingTagBefore($html, $label), $label);
         }
+
+        $manage = strpos($html, 'class="game-manage"');
+        $chat = strpos($html, 'id="chat-title"');
+        $this->assertNotFalse($manage);
+        $this->assertNotFalse($chat);
+        $this->assertLessThan($chat, $manage);
+        $this->assertStringContainsString('manage-chevron', $html);
+        $this->assertDoesNotMatchRegularExpression('/<details class="game-manage"[^>]*\sopen[\s>]/', $html);
         $this->assertDoesNotMatchRegularExpression('/Edit game[\s\S]{0,500}sm:flex-row/', $html);
 
         $edit = $this->get(route('events.edit', $event))->assertOk()->getContent();

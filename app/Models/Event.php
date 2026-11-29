@@ -241,6 +241,28 @@ class Event extends Model
         return 'https://wa.me/?text='.rawurlencode($this->shareText());
     }
 
+    public function messengerUrl(): string
+    {
+        $url = $this->shareUrl();
+
+        return 'https://www.facebook.com/dialog/send?link='.rawurlencode($url).'&redirect_uri='.rawurlencode($url);
+    }
+
+    public function telegramUrl(): string
+    {
+        return 'https://t.me/share/url?url='.rawurlencode($this->shareUrl()).'&text='.rawurlencode($this->shareText());
+    }
+
+    public function xUrl(): string
+    {
+        return 'https://twitter.com/intent/tweet?text='.rawurlencode($this->shareText());
+    }
+
+    public function facebookUrl(): string
+    {
+        return 'https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($this->shareUrl());
+    }
+
     public function isCreator(User $user): bool
     {
         return $this->user_id === $user->id;
@@ -523,23 +545,43 @@ class Event extends Model
 
     public function mapEmbedUrl(): ?string
     {
+        $query = $this->mapQuery();
+
+        if ($query === null) {
+            return null;
+        }
+
         $key = trim((string) config('services.google.places_key'));
 
-        if ($key === '') {
-            return null;
+        if ($key !== '') {
+            return 'https://www.google.com/maps/embed/v1/place?key='.rawurlencode($key)
+                .'&q='.rawurlencode($query)
+                .'&zoom=15';
         }
 
+        return 'https://maps.google.com/maps?q='.rawurlencode($query).'&z=15&output=embed';
+    }
+
+    public function mapDirectionsUrl(): string
+    {
+        return 'https://www.google.com/maps/dir/?api=1&destination='.rawurlencode($this->mapQuery() ?? (string) $this->location);
+    }
+
+    private function mapQuery(): ?string
+    {
         if (filled($this->place_id)) {
-            $query = 'place_id:'.$this->place_id;
-        } elseif ($this->place_lat !== null && $this->place_lng !== null) {
-            $query = $this->place_lat.','.$this->place_lng;
-        } elseif (filled($this->location)) {
-            $query = (string) $this->location;
-        } else {
-            return null;
+            return 'place_id:'.$this->place_id;
         }
 
-        return 'https://www.google.com/maps/embed/v1/place?key='.rawurlencode($key).'&q='.rawurlencode($query);
+        if ($this->place_lat !== null && $this->place_lng !== null) {
+            return $this->place_lat.','.$this->place_lng;
+        }
+
+        if (filled($this->location)) {
+            return (string) $this->location;
+        }
+
+        return null;
     }
 
     public function ensureMapCoordinates(): void

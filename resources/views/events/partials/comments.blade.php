@@ -32,4 +32,16 @@
             <p class="chat-lock">Join the game to say something.</p>
         @endif
     </div>
+    <template x-teleport="body">
+        <div x-show="menuOpen" x-cloak @keydown.escape.window="closeMenu()">
+            <div class="chat-popover-backdrop" @click="closeMenu()"></div>
+            <div
+                class="chat-popover"
+                :class="{ 'is-sheet': sheet }"
+                :style="sheet ? '' : `top:${menuTop}px;left:${menuLeft}px`"
+                x-html="menuHtml"
+                @click.stop
+            ></div>
+        </div>
+    </template>
 </section>

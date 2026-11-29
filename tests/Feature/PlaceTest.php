@@ -138,7 +138,8 @@ class PlaceTest extends TestCase
             ->assertOk()
             ->assertSee('Park pitch')
             ->assertDontSee('Powered by Google')
-            ->assertDontSee('Directions');
+            ->assertDontSee('venue-fold', false)
+            ->assertSee('https://www.google.com/maps/dir/?api=1&amp;destination=Park%20pitch', false);
     }
 
     /**

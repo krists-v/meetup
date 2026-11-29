@@ -9,10 +9,6 @@
     />
 
     <div class="page-wrap page-stack">
-        <div class="action-row">
-            <x-ui.button :href="route('events.create')">Start a game <x-ui.icon name="arrow-right" class="h-4 w-4" /></x-ui.button>
-        </div>
-
         @if ($nextGame)
             <x-ui.section title="Your next game">
                 <x-ui.game-card :event="$nextGame" highlight />

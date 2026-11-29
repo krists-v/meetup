@@ -56,6 +56,8 @@ class MyGamesTest extends TestCase
             ->assertOk()
             ->assertSee('Hosted tomorrow')
             ->assertSee('Hosting')
+            ->assertSee('toggle-row', false)
+            ->assertSee('toggle-rule', false)
             ->assertSee('Open roster')
             ->assertSee('Edit')
             ->assertSee('Cancel game')

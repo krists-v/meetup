@@ -232,7 +232,12 @@ class PublicGamesTest extends TestCase
         ]))
             ->assertOk()
             ->assertSee('data-filter-count="3"', false)
-            ->assertSee('Clear all');
+            ->assertSee('Clear all')
+            ->assertSee('Remove Indoors', false)
+            ->assertSee('Remove Beginner', false)
+            ->assertDontSee('Remove Padel', false)
+            ->assertDontSee('ring-orange', false)
+            ->assertSee('data-scroll-into-view="1"', false);
 
         $this->assertMatchesRegularExpression('/Show \d+ games?/', $response->getContent());
     }
