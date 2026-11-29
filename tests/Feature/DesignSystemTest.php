@@ -327,11 +327,11 @@ class DesignSystemTest extends TestCase
             ->assertSee('Edit game')
             ->assertSee('Cancel game')
             ->assertSee('Copy link')
-            ->assertSee('Add a note')
+            ->assertSee('Send')
             ->assertSee('grid grid-cols-2', false);
 
         $html = $show->getContent();
-        foreach (['Edit game', 'Cancel game', 'Copy link', 'Confirm', 'Add a note'] as $label) {
+        foreach (['Edit game', 'Cancel game', 'Copy link', 'Confirm'] as $label) {
             $this->assertStringContainsString('w-full', $this->openingTagBefore($html, $label), $label);
         }
         $this->assertDoesNotMatchRegularExpression('/Edit game[\s\S]{0,500}sm:flex-row/', $html);

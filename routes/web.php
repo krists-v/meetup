@@ -84,9 +84,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/events/{event}/options/{option}/lock', [EventController::class, 'lock'])
         ->middleware('throttle:writes')
         ->name('events.options.lock');
+    Route::get('/events/{event}/chat', [CommentController::class, 'index'])
+        ->name('events.comments.index');
     Route::post('/events/{event}/comments', [CommentController::class, 'store'])
         ->middleware('throttle:comments')
         ->name('events.comments.store');
+    Route::post('/events/{event}/comments/{comment}/reactions', [CommentController::class, 'react'])
+        ->middleware('throttle:writes')
+        ->name('events.comments.react');
     Route::delete('/events/{event}/comments/{comment}', [CommentController::class, 'destroy'])
         ->middleware('throttle:writes')
         ->name('events.comments.destroy');

@@ -31,9 +31,9 @@
         <div class="feature-kicker">
             <span class="feature-stamp">Next up</span>
             <p class="feature-when">
-                {{ $event->whenLabel() }}
+                <span class="feature-date">{{ $event->whenLabel() }}</span>
                 @if ($relative)
-                    <span class="feature-soon">{{ $relative }}</span>
+                    <span class="feature-soon">· {{ $relative }}</span>
                 @endif
             </p>
         </div>

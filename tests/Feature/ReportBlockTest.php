@@ -209,7 +209,7 @@ class ReportBlockTest extends TestCase
             ->get(route('events.show', $event))
             ->assertOk()
             ->assertDontSee('Secret note from the blocked player.')
-            ->assertSee('No notes yet. Say if you\'re bringing a ball.', false);
+            ->assertSee('Nothing in the chat yet. Say if you\'re bringing a ball.', false);
 
         $this->actingAs($host)
             ->get(route('events.show', $event))

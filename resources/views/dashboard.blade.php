@@ -15,9 +15,7 @@
 
         @if ($nextGame)
             <x-ui.section title="Your next game">
-                <div class="feature-card">
-                    <x-ui.game-card :event="$nextGame" highlight />
-                </div>
+                <x-ui.game-card :event="$nextGame" highlight />
             </x-ui.section>
         @elseif (! $hasGames)
             <x-ui.empty-state

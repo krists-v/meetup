@@ -262,6 +262,39 @@ Alpine.data('placeSearch', (initial = {}) => ({
     },
 }));
 
+Alpine.data('gameChat', (url) => ({
+    timer: null,
+    init() {
+        const pull = () => {
+            if (document.hidden || ! this.$refs.thread) {
+                return;
+            }
+
+            fetch(url, {
+                headers: {
+                    Accept: 'text/html',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+            }).then((response) => (response.ok ? response.text() : '')).then((html) => {
+                if (html && this.$refs.thread) {
+                    this.$refs.thread.innerHTML = html;
+                }
+            }).catch(() => {});
+        };
+
+        this.timer = window.setInterval(pull, 12000);
+        document.addEventListener('visibilitychange', () => {
+            if (! document.hidden) {
+                pull();
+            }
+        });
+    },
+    destroy() {
+        window.clearInterval(this.timer);
+    },
+}));
+
 Alpine.start();
 
 if ('serviceWorker' in navigator) {

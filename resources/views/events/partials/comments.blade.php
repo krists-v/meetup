@@ -1,43 +1,35 @@
-<x-ui.section title="Notes">
-    <x-ui.card class="space-y-4">
-        @php
-            $notes = $event->comments->reject(function ($comment) {
-                return $comment->user !== null && auth()->user()->hasBlocked($comment->user);
-            });
-        @endphp
-        @if ($notes->isEmpty())
-            <p class="text-base text-ink-muted">No notes yet. Say if you're bringing a ball.</p>
-        @else
-            <ul class="space-y-4">
-                @foreach ($notes as $comment)
-                    <li class="space-y-2">
-                        <div class="flex items-center justify-between gap-3">
-                            <span class="flex min-w-0 items-center gap-2">
-                                <x-ui.avatar :name="$comment->user->name" :user="$comment->user" size="meta" />
-                                <a href="{{ route('players.show', $comment->user) }}" class="truncate text-base font-medium text-ink">{{ $comment->user->name }}</a>
-                            </span>
-                            <span class="shrink-0 text-base text-ink-muted">{{ $comment->created_at->timezone(config('app.timezone'))->format('D j M, H:i') }}</span>
-                        </div>
-                        <p class="whitespace-pre-line text-base text-ink">{{ $comment->body }}</p>
-                        @include('players.partials.actions', ['player' => $comment->user, 'prefix' => 'note-'.$comment->id])
-                        @if (auth()->id() === $comment->user_id || $event->isCreator(auth()->user()))
-                            <form method="POST" action="{{ route('events.comments.destroy', [$event, $comment]) }}">
-                                @csrf
-                                @method('DELETE')
-                                <x-ui.button type="submit" variant="ghost" block>Remove</x-ui.button>
-                            </form>
-                        @endif
-                    </li>
-                @endforeach
-            </ul>
-        @endif
+@php
+    $canWrite = auth()->user()?->can('create', [\App\Models\Comment::class, $event]) ?? false;
+    $dockOnSticky = ($rsvpSettled ?? false) && ! $event->isPoll();
+    $replies = ['On my way', 'Running 5 min late', "Who's bringing a ball?"];
+@endphp
 
-        <form method="POST" action="{{ route('events.comments.store', $event) }}" class="space-y-2">
-            @csrf
-            <x-ui.label for="comment-body" value="Note" />
-            <x-ui.textarea id="comment-body" name="body" rows="3" maxlength="1000" required placeholder="Who is bringing a ball?">{{ old('body') }}</x-ui.textarea>
-            <x-ui.error :messages="$errors->get('body')" />
-            <x-ui.button type="submit" variant="secondary" block>Add a note</x-ui.button>
-        </form>
-    </x-ui.card>
-</x-ui.section>
+<section class="game-chat" aria-labelledby="chat-title" x-data="gameChat(@js(route('events.comments.index', $event)))">
+    <h2 id="chat-title" class="font-display text-3xl font-normal uppercase leading-none tracking-tight text-ink">Chat</h2>
+    <div class="chat-card">
+        <div class="chat-thread" x-ref="thread">
+            @include('events.partials.chat-thread')
+        </div>
+
+        @if ($canWrite)
+            <form method="POST" action="{{ route('events.comments.store', $event) }}" class="chat-dock">
+                @csrf
+                <input type="hidden" name="parent_id" value="{{ old('parent_id') }}">
+                <div class="chat-chips">
+                    @foreach ($replies as $reply)
+                        <button type="submit" name="body" value="{{ $reply }}" class="chat-chip">{{ $reply }}</button>
+                    @endforeach
+                </div>
+                <x-ui.error :messages="$errors->get('body')" />
+                <x-ui.error :messages="$errors->get('parent_id')" />
+                <div @class(['chat-compose', 'chat-dock-mobile-off' => $dockOnSticky])>
+                    <label class="sr-only" for="comment-body">Message</label>
+                    <input id="comment-body" name="body" type="text" maxlength="1000" value="{{ old('body') }}" placeholder="Say something" class="chat-input">
+                    <button type="submit" class="chat-send">Send</button>
+                </div>
+            </form>
+        @else
+            <p class="chat-lock">Join the game to say something.</p>
+        @endif
+    </div>
+</section>

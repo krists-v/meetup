@@ -305,6 +305,35 @@ class Event extends Model
         return 'in '.max(1, (int) round($minutes / 60)).' h';
     }
 
+    public function countdownLabel(): ?string
+    {
+        if ($this->isPoll() || $this->event_date === null || ! $this->event_date->isFuture()) {
+            return null;
+        }
+
+        $when = $this->event_date->timezone((string) config('app.timezone'));
+
+        if ($when->isTomorrow()) {
+            return 'Tomorrow at '.$when->format('H:i');
+        }
+
+        $minutes = max(1, (int) ceil(($this->event_date->getTimestamp() - now()->getTimestamp()) / 60));
+
+        if ($minutes < 60) {
+            return 'Starts in '.$minutes.' '.($minutes === 1 ? 'minute' : 'minutes');
+        }
+
+        if ($when->isToday() || $minutes < 60 * 24) {
+            $hours = max(1, (int) round($minutes / 60));
+
+            return 'Starts in '.$hours.' '.($hours === 1 ? 'hour' : 'hours');
+        }
+
+        $days = max(2, (int) round($minutes / 1440));
+
+        return 'Starts in '.$days.' days';
+    }
+
     public function needsMoreLabel(): ?string
     {
         if ($this->isPoll() || $this->max_participants === null || $this->event_date === null) {

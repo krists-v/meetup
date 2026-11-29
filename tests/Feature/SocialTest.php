@@ -289,23 +289,29 @@ class SocialTest extends TestCase
         $this->assertModelMissing($creatorComment);
     }
 
-    public function test_anyone_logged_in_can_comment_on_a_public_game(): void
+    public function test_a_public_game_chat_is_for_people_who_are_in(): void
     {
         $event = Event::factory()->create(['visibility' => 'public']);
-        $user = User::factory()->create();
+        $viewer = User::factory()->create();
+        $player = User::factory()->create();
+        $event->participants()->attach($player->id, ['status' => 'going']);
 
-        $this->actingAs($user)
+        $this->actingAs($viewer)
+            ->post(route('events.comments.store', $event), ['body' => 'I can make it'])
+            ->assertForbidden();
+
+        $this->actingAs($player)
             ->post(route('events.comments.store', $event), ['body' => 'I can make it'])
             ->assertRedirect();
 
-        $this->actingAs($user)
+        $this->actingAs($player)
             ->get(route('events.show', $event))
             ->assertOk()
             ->assertSee('I can make it')
-            ->assertSee('Add a note');
+            ->assertSee('Send');
 
         $comment = $event->comments()->first();
-        $this->actingAs($user)
+        $this->actingAs($player)
             ->delete(route('events.comments.destroy', [$event, $comment]))
             ->assertRedirect();
 

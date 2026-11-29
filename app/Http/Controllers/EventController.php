@@ -266,7 +266,7 @@ class EventController extends Controller
             ->each->markAsRead();
         $request->user()->unsetRelation('unreadNotifications');
 
-        $event->load(['creator', 'participants', 'comments.user', 'timeOptions.votes.user']);
+        $event->load(['creator', 'participants', 'comments.user', 'comments.parent.user', 'comments.reactions', 'timeOptions.votes.user']);
         User::loadAttendance($event->participants);
 
         return view('events.show', [

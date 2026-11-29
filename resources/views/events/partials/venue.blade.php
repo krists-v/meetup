@@ -1,5 +1,10 @@
 @if (filled($event->place_id))
-    <x-ui.card @class(['space-y-4', 'mt-6' => $spaced ?? false])>
+    <details @class(['venue-fold', 'mt-6' => $spaced ?? false])>
+        <summary class="venue-summary">
+            <x-ui.icon name="map-pin" class="h-5 w-5 shrink-0 text-orange" />
+            <span class="min-w-0 truncate">{{ $event->place_name }}@if (filled($event->place_address)), {{ $event->place_address }}@endif</span>
+        </summary>
+        <div class="venue-body">
         <x-ui.info-row variant="place" :href="$event->mapUrl()">
             {{ $event->place_name }}@if (filled($event->place_address))<span class="text-ink-muted">, {{ $event->place_address }}</span>@endif
         </x-ui.info-row>
@@ -29,5 +34,6 @@
             @endif
         </div>
         <p class="text-sm text-ink-faint">Powered by Google</p>
-    </x-ui.card>
+        </div>
+    </details>
 @endif
