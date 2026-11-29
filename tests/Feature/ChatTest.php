@@ -17,7 +17,7 @@ class ChatTest extends TestCase
     {
         $this->travelTo(now()->setTime(16, 20));
 
-        $host = User::factory()->create();
+        $host = User::factory()->create(['avatar_path' => 'host-face.jpg']);
         $player = User::factory()->create();
         $event = Event::factory()->create([
             'user_id' => $host->id,
@@ -65,7 +65,12 @@ class ChatTest extends TestCase
             ->assertDontSee('>Reply<', false);
 
         $thread = $this->actingAs($player)->get(route('events.comments.index', $event));
-        $this->assertSame(1, substr_count($thread->getContent(), 'class="chat-name'));
+        $html = $thread->getContent();
+        $this->assertSame(1, substr_count($html, 'class="chat-name'));
+        $this->assertSame(3, substr_count($html, 'chat-avatar'));
+        $this->assertSame(2, substr_count($html, 'tone-host'));
+        $this->assertSame(2, substr_count($html, route('avatars.show', $host)));
+        $this->assertMatchesRegularExpression('/chat-mine[^"]*"[^>]*>\s*<div class="chat-avatar/', $html);
 
         $this->actingAs($host)
             ->post(route('events.comments.store', $event), [

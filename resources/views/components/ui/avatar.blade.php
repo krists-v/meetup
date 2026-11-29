@@ -7,6 +7,7 @@
         ->map(fn (string $part) => mb_strtoupper(mb_substr($part, 0, 1)))
         ->implode('');
     $box = match ($size) {
+        'chat' => 'h-7 w-7 text-xs',
         'meta' => 'h-8 w-8 text-xs',
         'photo' => 'h-16 w-16 text-lg',
         default => 'h-11 w-11 text-sm',

@@ -1543,7 +1543,14 @@ body.filters-open {
 .chat-row.chat-first { margin-top: 8px; }
 .chat-log > :first-child { margin-top: 0; }
 .chat-mine { flex-direction: row-reverse; }
-.chat-avatar { width: 32px; flex: none; }
+.chat-avatar { width: 28px; flex: none; align-self: flex-end; }
+.chat-avatar img, .chat-avatar > span { width: 28px; height: 28px; }
+.chat-avatar > span { color: white; font-size: 11px; }
+.chat-avatar.tone-host > span, .chat-avatar.tone-1 > span { background: #e95735; }
+.chat-avatar.tone-2 > span { background: #2f6f4e; }
+.chat-avatar.tone-3 > span { background: #1d4e89; }
+.chat-avatar.tone-4 > span { background: #8a4b08; }
+.chat-avatar.tone-5 > span { background: #6b3fa0; }
 .chat-who { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; min-width: 0; padding-right: 22px; }
 .chat-name { font-size: 13px; font-weight: 800; text-decoration: none; }
 .chat-name-host, .chat-name-1 { color: #e95735; }

@@ -29,6 +29,7 @@
             'first' => $previousUser !== $comment->user_id,
             'time' => $at->format('H:i'),
             'nameClass' => $event->isCreator($comment->user) ? 'chat-name-host' : $nameColors[$comment->user_id % 5],
+            'tone' => $event->isCreator($comment->user) ? 'tone-host' : 'tone-'.(($comment->user_id % 5) + 1),
         ];
 
         $previousUser = $comment->user_id;
@@ -55,13 +56,9 @@
             @else
                 @php $comment = $row['comment']; @endphp
                 <div @class(['chat-row', 'chat-mine' => $row['mine'], 'chat-first' => $row['first']])>
-                    @unless ($row['mine'])
-                        <div class="chat-avatar">
-                            @if ($row['first'])
-                                <x-ui.avatar :name="$comment->user->name" :user="$comment->user" size="meta" />
-                            @endif
-                        </div>
-                    @endunless
+                    <div @class(['chat-avatar', $row['tone']])>
+                        <x-ui.avatar :name="$comment->user->name" :user="$comment->user" size="chat" />
+                    </div>
                     <div @class(['chat-bubble', 'chat-tail' => $row['tail']])>
                         @if ($row['first'] && ! $row['mine'])
                             <p class="chat-who">
