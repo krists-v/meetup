@@ -114,7 +114,8 @@ class DashboardTest extends TestCase
             ->assertSee('Preview')
             ->assertSee('All levels means beginners are welcome.')
             ->assertSee('value="'.$when.'"', false)
-            ->assertSee('sticky-action', false);
+            ->assertSee('step-card', false)
+            ->assertSee('More options');
 
         $this->assertMatchesRegularExpression('/id="sport-padel"[^>]*checked/', $response->getContent());
     }

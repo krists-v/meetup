@@ -5,9 +5,9 @@
     $selectedLevel = $selectedLevel ?: 'all';
 @endphp
 
-<fieldset class="space-y-2" x-on:change="setting = $event.target.value">
-    <legend class="text-base font-medium text-ink">Indoors or outdoors</legend>
-    <div class="flex flex-wrap gap-2">
+<div class="form-line">
+    <span class="form-kicker" id="setting-label">Indoors or outdoors</span>
+<fieldset class="chip-set" aria-labelledby="setting-label" x-on:change="setting = $event.target.value">
         @foreach (['indoor' => 'Indoors', 'outdoor' => 'Outdoors'] as $value => $label)
             <div>
                 <input id="setting-{{ $value }}" type="radio" name="setting" value="{{ $value }}" class="peer sr-only" @checked($selectedSetting === $value) />
@@ -17,13 +17,14 @@
                 </x-ui.chip>
             </div>
         @endforeach
-    </div>
+    </fieldset>
     <x-ui.error :messages="$errors->get('setting')" />
-</fieldset>
+</div>
 
-<fieldset class="space-y-2" x-on:change="level = $event.target.value">
-    <legend class="text-base font-medium text-ink">Level</legend>
-    <div class="flex flex-wrap gap-2">
+<div class="form-line top">
+    <span class="form-kicker" id="level-label">Level</span>
+<fieldset aria-labelledby="level-label" x-on:change="level = $event.target.value">
+    <div class="chip-set">
         <div>
             <input id="level-all" type="radio" name="level" value="all" class="peer sr-only" @checked($selectedLevel === 'all') />
             <x-ui.chip for="level-all">All levels</x-ui.chip>
@@ -35,6 +36,7 @@
             </div>
         @endforeach
     </div>
-    <p class="text-base text-ink-muted">All levels means beginners are welcome.</p>
+    <p class="form-note">All levels means beginners are welcome.</p>
     <x-ui.error :messages="$errors->get('level')" />
 </fieldset>
+</div>

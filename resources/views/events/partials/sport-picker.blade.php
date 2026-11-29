@@ -20,42 +20,45 @@
     }
 @endphp
 
-<fieldset class="sport-picker space-y-2" x-on:change="sport = $event.target.value">
-    <legend class="text-base font-medium text-ink">Activity</legend>
-    <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Activity">
-        @foreach ($sports as $value => $label)
-            <div class="{{ $value === 'other' ? 'contents' : '' }}">
-                <input
-                    id="sport-{{ $value }}"
-                    type="radio"
-                    name="sport"
-                    value="{{ $value }}"
-                    data-setting="{{ App\Models\Event::ACTIVITIES[$value]['setting'] ?? '' }}"
-                    class="peer sr-only"
-                    @checked($selectedSport === $value)
-                    required
-                />
-                <x-ui.chip :for="'sport-'.$value">
-                    <x-ui.icon :name="App\Models\Event::activityIcon($value)" class="h-4 w-4" />
-                    {{ $label }}
-                </x-ui.chip>
-            </div>
-        @endforeach
+<div class="form-line top">
+    <span class="form-kicker" id="activity-label">Activity</span>
+    <div class="sport-picker">
+        <fieldset class="chip-set" aria-labelledby="activity-label" x-on:change="sport = $event.target.value">
+            @foreach ($sports as $value => $label)
+                <div class="{{ $value === 'other' ? 'contents' : '' }}">
+                    <input
+                        id="sport-{{ $value }}"
+                        type="radio"
+                        name="sport"
+                        value="{{ $value }}"
+                        data-setting="{{ App\Models\Event::ACTIVITIES[$value]['setting'] ?? '' }}"
+                        class="peer sr-only"
+                        @checked($selectedSport === $value)
+                        required
+                    />
+                    <x-ui.chip :for="'sport-'.$value">
+                        <x-ui.icon :name="App\Models\Event::activityIcon($value)" class="h-4 w-4" />
+                        {{ $label }}
+                    </x-ui.chip>
+                </div>
+            @endforeach
+        </fieldset>
+        <div class="sport-custom">
+            <label class="form-kicker" for="custom_sport">Custom name</label>
+            <x-ui.field
+                bare
+                id="custom_sport"
+                name="custom_sport"
+                label="Custom name"
+                placeholder="Floorball, or a kickabout"
+                :max="50"
+                :value="$customSport"
+                :messages="$errors->get('custom_sport')"
+            />
+        </div>
+        <x-ui.error :messages="$errors->get('sport')" />
     </div>
-    <div class="sport-custom space-y-2">
-        <x-ui.field
-            id="custom_sport"
-            name="custom_sport"
-            label="Custom activity"
-            placeholder="Floorball, or a kickabout"
-            hint="Only if you picked Other."
-            :max="50"
-            :value="$customSport"
-            :messages="$errors->get('custom_sport')"
-        />
-    </div>
-    <x-ui.error :messages="$errors->get('sport')" />
-</fieldset>
+</div>
 
 <script>
     document.querySelectorAll('.sport-picker input[name="sport"]').forEach((input) => {

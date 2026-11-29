@@ -9,6 +9,7 @@
     'max' => null,
     'value' => null,
     'placeholder' => null,
+    'bare' => false,
 ])
 
 @php
@@ -54,11 +55,14 @@
         'is-password' => $type === 'password',
         'is-area' => $type === 'textarea',
         'is-invalid' => $invalid,
+        'is-bare' => $bare,
         'is-filled' => $type === 'select' || ($text !== '' && $type !== 'password'),
     ])
+    @if ($required) data-need @endif
     x-data="{ filled: @js($text !== ''), count: @js(mb_strlen($text)), show: false, blurred: false }"
     x-on:input="filled = $event.target.value !== ''; count = Array.from($event.target.value).length"
-    x-on:focusout="blurred = true"
+    x-on:focusout="if ($event.target.classList.contains('field-input') && (! $event.relatedTarget || ! $el.contains($event.relatedTarget))) blurred = true"
+    x-on:field-attempt="blurred = true"
 >
     @if ($icon)
         <span class="field-icon" aria-hidden="true"><x-ui.icon :name="$icon" class="h-5 w-5" /></span>
@@ -74,7 +78,9 @@
         <input type="{{ $type }}" value="{{ $text }}" {{ $attributes->merge($control) }}>
     @endif
 
-    <label class="field-label" for="{{ $id }}">{{ $label }}</label>
+    @unless ($bare)
+        <label class="field-label" for="{{ $id }}">{{ $label }}</label>
+    @endunless
 
     @if ($type === 'password')
         <button type="button" class="field-toggle" x-on:click="show = ! show" x-bind:aria-label="show ? 'Hide password' : 'Show password'">
@@ -90,7 +96,9 @@
                     <p id="{{ $hintId }}" class="field-hint">{{ $hint }}</p>
                 @endif
                 @if ($required)
-                    <p class="field-hint is-warn" x-cloak x-show="blurred && ! filled">Add this, then carry on.</p>
+                    <template x-if="blurred && ! filled">
+                        <p class="field-hint is-warn">Add this, then carry on.</p>
+                    </template>
                 @endif
             </div>
             @if ($max)

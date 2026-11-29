@@ -345,10 +345,10 @@ class DesignSystemTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/Edit game[\s\S]{0,500}sm:flex-row/', $html);
 
         $edit = $this->get(route('events.edit', $event))->assertOk()->getContent();
-        $this->assertStringContainsString('w-full', $this->openingTagBefore($edit, 'Cancel'));
+        $this->assertStringContainsString('step-cancel', $this->openingTagBefore($edit, 'Cancel'));
 
         $create = $this->get(route('events.create'))->assertOk()->getContent();
-        $this->assertStringContainsString('w-full', $this->openingTagBefore($create, 'Cancel'));
+        $this->assertStringContainsString('step-cancel', $this->openingTagBefore($create, 'Cancel'));
     }
 
     private function openingTagBefore(string $html, string $label): string

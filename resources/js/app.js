@@ -355,9 +355,28 @@ Alpine.data('gameForm', (config) => ({
         }).format(date);
     },
     next() {
+        if (! this.stepReady()) {
+            this.$root.querySelectorAll(`[data-step="${this.step}"] [data-need]`).forEach((field) => {
+                field.dispatchEvent(new CustomEvent('field-attempt'));
+            });
+
+            return;
+        }
+
         if (this.step < 4) {
             this.step += 1;
         }
+    },
+    stepReady() {
+        if (this.step === 1) {
+            return this.title.trim() !== '';
+        }
+
+        if (this.step === 2 && ! this.polling) {
+            return this.location.trim() !== '';
+        }
+
+        return true;
     },
     back() {
         if (this.step > 1) {
