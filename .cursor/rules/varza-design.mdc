@@ -52,7 +52,7 @@ Secondary is white, ink text, 1px border. Ghost is transparent. Danger is white 
 
 ## Chips, cards, pills
 
-Chips (`x-ui.chip`) are white, a border, ink text, at least 44px tall, pill shaped. Selected is ink with white text.
+Chips (`x-ui.chip`, class `choice-pill`) are white, a border, ink text, pill shaped, flex centered. Desktop is 36px tall, 13px type, padding 0 14px. Mobile is 32px tall, 11px type, the same side padding, so a short label stays a capsule. Selected is ink with white text. Settings tabs and the game step bar use the same pill.
 
 Game cards are white, 12px radius, 1px border. Photo on top. Sport name is a white chip, top-left. One status pill, top-right: white, with a green dot, or an orange dot when the game is full. The label comes from real data ("Needs 1 more", "Full", or the time when it starts today). Place stays under the title, with an orange pin, and the map link is not inside the title link.
 

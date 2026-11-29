@@ -38,16 +38,12 @@
             class="settings"
             x-data="settingsTabs(@js($tab))"
         >
-            <p class="settings-links">
-                <a href="{{ route('my-games.index') }}">My games</a>
-            </p>
-
             <nav class="tab-row" aria-label="Settings">
                 @foreach ($tabs as $key => $label)
                     <a
                         href="{{ route('profile.edit', ['tab' => $key]) }}#{{ $key }}"
                         data-settings-tab="{{ $key }}"
-                        class="tab-pill {{ $tab === $key ? 'is-current' : '' }}"
+                        class="choice-pill {{ $tab === $key ? 'is-current' : '' }}"
                         :class="{ 'is-current': tab === '{{ $key }}' }"
                         :aria-current="tab === '{{ $key }}' ? 'page' : false"
                         x-on:click="open('{{ $key }}', $event)"

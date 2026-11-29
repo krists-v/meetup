@@ -79,10 +79,16 @@
         @method('PUT')
     @endif
 
-    <ol class="step-bar" aria-label="Progress">
+    <ol class="tab-row step-bar" aria-label="Progress">
         @foreach ([1 => 'Activity', 2 => 'When', 3 => 'Details', 4 => 'Preview'] as $number => $name)
-            <li :class="step === {{ $number }} ? 'is-current' : (step > {{ $number }} ? 'is-done' : '')">
-                <button type="button" x-on:click="step = {{ $number }}" :aria-current="step === {{ $number }} ? 'step' : false">{{ $number }} {{ $name }}</button>
+            <li>
+                <button
+                    type="button"
+                    class="choice-pill"
+                    x-on:click="step = {{ $number }}"
+                    :class="step === {{ $number }} ? 'is-current' : (step > {{ $number }} ? 'is-done' : '')"
+                    :aria-current="step === {{ $number }} ? 'step' : false"
+                >{{ $number }} {{ $name }}</button>
             </li>
         @endforeach
     </ol>
@@ -124,18 +130,18 @@
                 <span class="form-kicker" id="when-label">When</span>
                 <div class="when-line">
                     <div class="segment" role="group" aria-label="Quick picks">
-                        <button type="button" x-on:click="setWhen('tonight')">Tonight</button>
-                        <button type="button" x-on:click="setWhen('tomorrow')">Tomorrow</button>
-                        <button type="button" x-on:click="setWhen('sat')">Sat</button>
-                        <button type="button" x-on:click="setWhen('sun')">Sun</button>
+                        <button type="button" class="choice-pill" x-on:click="setWhen('tonight')">Tonight</button>
+                        <button type="button" class="choice-pill" x-on:click="setWhen('tomorrow')">Tomorrow</button>
+                        <button type="button" class="choice-pill" x-on:click="setWhen('sat')">Sat</button>
+                        <button type="button" class="choice-pill" x-on:click="setWhen('sun')">Sun</button>
                     </div>
                     @unless ($editing)
                         <span class="when-rule" aria-hidden="true"></span>
                         <div class="segment" role="radiogroup" aria-label="How the time is set">
                             <input id="schedule-fixed" type="radio" name="schedule_type" value="fixed" class="sr-only" x-model="schedule" @checked(old('schedule_type', 'fixed') === 'fixed') />
-                            <label for="schedule-fixed">Set a time</label>
+                            <label class="choice-pill" for="schedule-fixed">Set a time</label>
                             <input id="schedule-poll" type="radio" name="schedule_type" value="poll" class="sr-only" x-model="schedule" @checked(old('schedule_type') === 'poll') />
-                            <label for="schedule-poll">Let people pick</label>
+                            <label class="choice-pill" for="schedule-poll">Let people pick</label>
                         </div>
                     @endunless
                 </div>

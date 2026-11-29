@@ -1694,44 +1694,25 @@ body.filters-open {
     position: sticky;
     top: 82px;
     z-index: 30;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
     margin: 0;
     padding: 8px 0;
     background: rgb(var(--canvas));
     list-style: none;
 }
-.step-bar button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    min-height: 44px;
-    border: 0;
-    border-bottom: 2px solid rgb(var(--line));
-    background: transparent;
-    color: rgb(var(--ink-muted));
-    font-size: 13px;
-    font-weight: 800;
-    line-height: 1;
-}
-.step-bar .is-current button { color: rgb(var(--ink)); border-bottom-color: rgb(var(--orange)); }
-.step-bar .is-done button { color: rgb(var(--ink)); border-bottom-color: rgb(var(--ink)); }
+.step-bar li { display: flex; flex: none; }
 .step-panel { display: grid; gap: 12px; }
 .step-nav { display: grid; gap: 8px; }
-.quick-row { display: flex; gap: 8px; overflow-x: auto; }
-.quick-chip, .stepper-btn {
+.spots-stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; align-items: start; }
+.stepper-btn {
     min-height: 44px;
+    height: 56px;
     border: 1px solid rgb(var(--line));
-    border-radius: 999px;
+    border-radius: 12px;
     background: white;
     color: rgb(var(--ink));
     font-weight: 800;
+    font-size: 20px;
 }
-.quick-chip { flex: none; padding: 0 14px; }
-.spots-stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; align-items: start; }
-.stepper-btn { height: 56px; border-radius: 12px; font-size: 20px; }
 .drop-zone {
     position: relative;
     display: grid;
@@ -1757,16 +1738,17 @@ body.filters-open {
 .form-kicker { font-size: 13px; font-weight: 700; color: rgb(var(--ink-muted)); }
 .form-note { margin: 6px 0 0; color: rgb(var(--ink-muted)); font-size: 13px; }
 .chip-set { display: flex; flex-wrap: wrap; gap: 6px; }
-.game-steps .chip-set label { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; line-height: 1; font-size: 13px; }
 .field.is-bare .field-input { min-height: 44px; padding: 10px 12px; }
 .field.is-bare .field-input::placeholder { color: rgb(var(--ink-faint)); }
 .field.is-bare.is-area .field-input { min-height: 88px; }
 .when-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .when-rule { width: 1px; height: 24px; background: rgb(var(--line)); flex: none; }
-.segment { display: inline-flex; border: 1px solid rgb(var(--line)); border-radius: 999px; overflow: hidden; background: white; }
-.segment button, .segment label { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; line-height: 1; border: 0; border-left: 1px solid rgb(var(--line)); background: transparent; color: rgb(var(--ink)); font-size: 13px; font-weight: 700; cursor: pointer; }
-.segment button:first-child, .segment label:first-of-type { border-left: 0; }
-.segment input:checked + label { background: rgb(var(--ink)); color: white; }
+.segment { display: inline-flex; border: 1px solid rgb(145 139 129); border-radius: 999px; overflow: hidden; background: white; }
+.segment .choice-pill { border: 0; border-radius: 0; border-left: 1px solid rgb(145 139 129); background: transparent; }
+.segment .choice-pill:first-child,
+.segment label.choice-pill:first-of-type { border-left: 0; }
+.segment input:checked + .choice-pill,
+.segment input:checked + .choice-pill:hover { background: rgb(var(--ink)); color: white; border-color: rgb(var(--ink)); }
 .mini-stepper { display: inline-grid; grid-template-columns: 40px minmax(0, 1fr) 40px; width: 160px; height: 40px; border: 1px solid rgb(var(--line)); border-radius: 12px; overflow: hidden; background: white; }
 .mini-stepper button, .mini-stepper input { border: 0; background: transparent; text-align: center; font-weight: 800; font-size: 16px; color: rgb(var(--ink)); }
 .mini-stepper input { width: 100%; min-height: 0; padding: 0; }
@@ -1785,10 +1767,50 @@ body.filters-open {
 .step-buttons > * { flex: 1; min-width: 0; }
 .step-cancel { color: rgb(var(--ink-muted)); font-size: 14px; font-weight: 700; text-decoration: underline; }
 .settings { display: grid; gap: 16px; max-width: 640px; margin-inline: auto; }
-.settings-links a { color: rgb(var(--ink)); font-weight: 700; text-decoration: underline; }
 .tab-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
-.tab-pill { display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; line-height: 1; border: 1px solid rgb(var(--line)); border-radius: 999px; background: white; color: rgb(var(--ink)); font-size: 13px; font-weight: 700; }
-.tab-pill.is-current { background: rgb(var(--ink)); color: white; border-color: rgb(var(--ink)); }
+.choice-pill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 14px;
+    border: 1px solid rgb(145 139 129);
+    border-radius: 999px;
+    background: white;
+    color: rgb(var(--ink));
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.choice-pill:hover { background: rgb(var(--mist)); }
+.choice-pill:focus-visible,
+.peer:focus-visible + .choice-pill {
+    outline: 2px solid rgb(var(--ink));
+    outline-offset: 2px;
+}
+.choice-pill.is-selected,
+.choice-pill.is-current,
+.peer:checked + .choice-pill,
+.choice-pill.is-selected:hover,
+.choice-pill.is-current:hover,
+.peer:checked + .choice-pill:hover {
+    background: rgb(var(--ink));
+    color: white;
+    border-color: rgb(var(--ink));
+}
+.choice-pill.is-done,
+.choice-pill.is-done:hover {
+    background: rgb(var(--mist));
+    color: rgb(var(--ink));
+    border-color: rgb(145 139 129);
+}
+@media (min-width: 640px) {
+    .choice-pill { min-height: 36px; font-size: 13px; }
+}
 @media (min-width: 640px) {
     .form-line { grid-template-columns: 132px minmax(0, 1fr); gap: 12px 16px; }
     .form-line.top { align-items: start; }
@@ -1799,7 +1821,7 @@ body.filters-open {
 .filter-search,
 .filter-pill,
 .segment,
-.tab-pill,
+.choice-pill,
 .chat-input,
 .chat-chip,
 input.border-line,

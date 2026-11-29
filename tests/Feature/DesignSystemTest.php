@@ -125,17 +125,12 @@ class DesignSystemTest extends TestCase
         foreach (Event::SPORTS as $sport => $label) {
             $this->blade('<x-ui.chip :sport="$sport" />', ['sport' => $sport])
                 ->assertSee($label)
-                ->assertSee('bg-white', false)
-                ->assertSee('ring-line', false)
-                ->assertSee('min-h-11', false)
-                ->assertSee('text-ink', false);
+                ->assertSee('choice-pill', false);
         }
 
         $this->blade('<x-ui.chip sport="curling" />')
             ->assertSee('Other')
-            ->assertSee('bg-white', false)
-            ->assertSee('ring-line', false)
-            ->assertSee('min-h-11', false);
+            ->assertSee('choice-pill', false);
     }
 
     public function test_empty_state_offers_a_next_step(): void
