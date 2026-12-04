@@ -21,6 +21,8 @@ class PublicGamesTest extends TestCase
 
     public function test_public_games_page_lists_only_upcoming_public_games(): void
     {
+        Carbon::setTestNow(Carbon::parse('2026-12-02 12:00:00'));
+
         $host = User::factory()->create();
         $public = Event::factory()->create([
             'user_id' => $host->id,

@@ -5,6 +5,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventPhotoController;
 use App\Http\Controllers\MyGamesController;
+use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\ProfileController;
@@ -107,10 +108,16 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:writes')
         ->name('players.unblock');
 
+    Route::post('/notifications/{notification}/read', [NoticeController::class, 'read'])
+        ->name('notifications.read');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+Route::post('/notices/dismiss', [NoticeController::class, 'dismiss'])
+    ->name('notices.dismiss');
 
 Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
 

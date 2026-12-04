@@ -156,6 +156,7 @@
                         name="event_date"
                         type="datetime-local"
                         label="Time"
+                        placeholder="Pick a date and time"
                         x-model="when"
                         :value="$when"
                         x-bind:required="schedule !== 'poll'"
@@ -169,7 +170,7 @@
                     <span class="form-kicker">Times</span>
                     <div class="stack">
                         <template x-for="(time, index) in times" :key="index">
-                            <input class="field-input" type="datetime-local" x-model="times[index]" x-bind:name="'options[' + index + ']'" />
+                            <input class="field-input" type="datetime-local" placeholder="Pick a date and time" aria-label="Pick a date and time" x-model="times[index]" x-bind:name="'options[' + index + ']'" />
                         </template>
                         <button type="button" class="text-add" x-on:click="times.push('')">Add another time</button>
                         <p class="form-note">Add at least two different times.</p>

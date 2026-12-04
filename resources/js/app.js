@@ -424,6 +424,59 @@ Alpine.data('gameForm', (config) => ({
     },
 }));
 
+Alpine.data('noticeStack', (more) => ({
+    more,
+    init() {
+        this.$root.querySelectorAll('[data-auto-dismiss]').forEach((item) => {
+            window.setTimeout(() => {
+                if (item.isConnected) {
+                    this.dismiss({ preventDefault() {}, target: item }, null);
+                }
+            }, 5000);
+        });
+    },
+    dismiss(event, url) {
+        event.preventDefault();
+
+        const item = event.target.closest('.toast-item');
+
+        if (! item || item.classList.contains('is-leaving')) {
+            return;
+        }
+
+        item.classList.add('is-leaving');
+
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        window.setTimeout(() => {
+            item.remove();
+
+            const next = this.$root.querySelector('.toast-item.is-extra');
+
+            if (next) {
+                next.classList.remove('is-extra');
+                this.more = Math.max(0, this.more - 1);
+            }
+        }, reduce ? 0 : 230);
+
+        if (! url) {
+            return;
+        }
+
+        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': token ?? '',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            credentials: 'same-origin',
+        });
+    },
+}));
+
 Alpine.data('gameChat', (url) => ({
     timer: null,
     menuOpen: false,
