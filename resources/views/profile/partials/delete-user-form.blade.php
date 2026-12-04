@@ -1,5 +1,6 @@
 <section class="space-y-4">
     <header>
+        <p class="text-sm font-bold text-danger">Danger zone</p>
         <h2 class="font-display text-2xl font-normal uppercase text-ink">Delete account</h2>
         <p class="mt-1 text-base text-ink-muted">This removes your account for good. Games you created go with it.</p>
     </header>

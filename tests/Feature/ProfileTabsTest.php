@@ -19,16 +19,18 @@ class ProfileTabsTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->get(route('profile.edit', ['tab' => 'safety']))
+            ->get(route('profile.edit'))
             ->assertOk()
-            ->assertSee('data-settings-tab="safety"', false)
             ->assertSee('Privacy & safety')
             ->assertSee('No one is blocked.')
-            ->assertSee('Delete account');
+            ->assertSee('Delete account')
+            ->assertSee('id="profile"', false)
+            ->assertSee('id="sports"', false)
+            ->assertSee('id="account"', false)
+            ->assertSee('id="safety"', false);
 
-        $safety = $this->get(route('profile.edit', ['tab' => 'safety']))->getContent();
-        $this->assertMatchesRegularExpression('/data-settings-tab="safety"[^>]*is-current/', $safety);
-        $this->assertMatchesRegularExpression('/id="profile"[^>]*x-cloak/', $safety);
+        $safety = $this->get(route('profile.edit'))->getContent();
+        $this->assertDoesNotMatchRegularExpression('/id="profile"[^>]*x-cloak/', $safety);
         $this->assertDoesNotMatchRegularExpression('/id="safety"[^>]*x-cloak/', $safety);
 
         $this->actingAs($user)
@@ -68,7 +70,7 @@ class ProfileTabsTest extends TestCase
         $page->assertOk()->assertSee('Email');
         $html = $page->getContent();
         $this->assertDoesNotMatchRegularExpression('/id="account"[^>]*x-cloak/', $html);
-        $this->assertMatchesRegularExpression('/id="profile"[^>]*x-cloak/', $html);
+        $this->assertDoesNotMatchRegularExpression('/id="profile"[^>]*x-cloak/', $html);
 
         $errored = $this->actingAs($user)
             ->from(route('profile.edit', ['tab' => 'profile']))
@@ -81,7 +83,7 @@ class ProfileTabsTest extends TestCase
             ->getContent();
 
         $this->assertDoesNotMatchRegularExpression('/id="sports"[^>]*x-cloak/', $errored);
-        $this->assertMatchesRegularExpression('/id="profile"[^>]*x-cloak/', $errored);
+        $this->assertDoesNotMatchRegularExpression('/id="profile"[^>]*x-cloak/', $errored);
         $this->assertSame('Alex Court', $user->fresh()->name);
     }
 }

@@ -1,66 +1,82 @@
 @php
-    $tabs = [
-        'profile' => 'Profile',
-        'sports' => 'Sports',
-        'account' => 'Account',
-        'safety' => 'Privacy & safety',
-    ];
-    $tab = (string) request()->query('tab', 'profile');
-
-    if (! array_key_exists($tab, $tabs)) {
-        $tab = 'profile';
-    }
-
-    $keys = $errors->getBag('default')->keys();
-
-    if (array_intersect($keys, ['name', 'avatar', 'remove_avatar', 'game_reminders']) !== []) {
-        $tab = 'profile';
-    } elseif (collect($keys)->contains(fn ($key) => str_starts_with($key, 'favorite_sports') || str_starts_with($key, 'sport_levels'))) {
-        $tab = 'sports';
-    } elseif (in_array('email', $keys, true) || $errors->updatePassword->isNotEmpty() || session('status') === 'password-updated') {
-        $tab = 'account';
-    } elseif ($errors->userDeletion->isNotEmpty()) {
-        $tab = 'safety';
-    }
+    $sports = collect($user->favorite_sports ?? [])
+        ->filter(fn ($sport) => is_string($sport) && array_key_exists($sport, App\Models\Event::SPORTS))
+        ->map(fn ($sport) => App\Models\Event::SPORTS[$sport])
+        ->values();
+    $since = $user->created_at?->format('M Y');
 @endphp
 
 <x-app-layout title="You" description="This is the name people see when you show up.">
-    <x-ui.page-band
-        eyebrow="YOUR ACCOUNT"
-        title="You"
-        subtitle="This is the name people see when you show up."
-        photo="reassurance.webp"
-        short
-    />
+    <div
+        class="page-wrap profile-page"
+        x-data="{ preview: '' }"
+        x-on:change="if ($event.target.id === 'avatar' && $event.target.files[0]) preview = URL.createObjectURL($event.target.files[0])"
+    >
+        <header class="profile-card">
+            <div class="profile-cover" aria-hidden="true"></div>
+            <div class="profile-identity">
+                <div class="profile-avatar">
+                    <img x-show="preview !== ''" x-cloak :src="preview" alt="" class="profile-avatar-face">
+                    <div x-show="preview === ''">
+                        <x-ui.avatar :name="$user->name" :user="$user" size="profile" />
+                    </div>
+                    <label class="profile-camera">
+                        <input id="avatar" name="avatar" type="file" form="profile-form" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only">
+                        <x-ui.icon name="camera" class="h-5 w-5" />
+                        <span class="sr-only">Change photo</span>
+                    </label>
+                </div>
+                <div class="profile-id">
+                    <h1 class="text-3xl font-bold text-ink">{{ $user->name }}</h1>
+                    <p class="text-base text-ink-muted">{{ $user->email }}</p>
+                    @if (filled($user->bio))
+                        <p class="profile-bio">{{ $user->bio }}</p>
+                    @endif
+                    <div class="profile-facts">
+                        <x-ui.badge tone="neutral" data-attendance="{{ $user->attendanceLabel() }}">{{ $user->attendanceLabel() }}</x-ui.badge>
+                        @foreach ($sports as $label)
+                            <span class="profile-chip">{{ $label }}</span>
+                        @endforeach
+                        @if (filled($user->city))
+                            <span class="profile-chip"><x-ui.icon name="map-pin" class="h-4 w-4" /> {{ $user->city }}</span>
+                        @endif
+                        @if ($since)
+                            <span class="profile-chip">Since {{ $since }}</span>
+                        @endif
+                        <span class="profile-chip">Hosted {{ $hostedCount }}</span>
+                        <span class="profile-chip">Played {{ $playedCount }}</span>
+                    </div>
+                    @if ($user->avatarUrl())
+                        <x-ui.checkbox form="profile-form" name="remove_avatar" value="1" :checked="(bool) old('remove_avatar')">Remove photo</x-ui.checkbox>
+                    @endif
+                    <x-ui.error :messages="$errors->get('avatar')" />
+                </div>
+            </div>
+        </header>
 
-    <div class="page-wrap">
-        <div
-            class="settings"
-            x-data="settingsTabs(@js($tab))"
-        >
-            <nav class="tab-row" aria-label="Settings">
-                @foreach ($tabs as $key => $label)
-                    <a
-                        href="{{ route('profile.edit', ['tab' => $key]) }}#{{ $key }}"
-                        data-settings-tab="{{ $key }}"
-                        class="choice-pill {{ $tab === $key ? 'is-current' : '' }}"
-                        :class="{ 'is-current': tab === '{{ $key }}' }"
-                        :aria-current="tab === '{{ $key }}' ? 'page' : false"
-                        x-on:click="open('{{ $key }}', $event)"
-                    >{{ $label }}</a>
-                @endforeach
-            </nav>
+        <div class="profile-columns">
+            <div class="profile-main">
+                <section id="profile" class="step-card">
+                    @include('profile.partials.update-profile-information-form')
+                </section>
 
-            <div id="profile" class="step-card" x-show="tab === 'profile'" @if ($tab !== 'profile') x-cloak @endif>
-                @include('profile.partials.update-profile-information-form')
+                <section id="sports" class="step-card">
+                    @include('profile.partials.sports-form')
+                </section>
             </div>
 
-            <div id="sports" class="step-card" x-show="tab === 'sports'" @if ($tab !== 'sports') x-cloak @endif>
-                @include('profile.partials.sports-form')
-            </div>
+            <div class="profile-side">
+                <section class="step-card" aria-labelledby="reminders-heading">
+                    <header class="step-head">
+                        <h2 id="reminders-heading" class="font-display text-2xl font-normal uppercase text-ink">Reminders</h2>
+                        <p>About three hours before. You'll get the time, the place, and who's in.</p>
+                    </header>
+                    <input type="hidden" name="game_reminders" value="0" form="profile-form">
+                    <x-ui.checkbox id="game_reminders" form="profile-form" name="game_reminders" value="1" :checked="filter_var(old('game_reminders', $user->game_reminders), FILTER_VALIDATE_BOOLEAN)">Remind me before a game</x-ui.checkbox>
+                    <x-ui.error :messages="$errors->get('game_reminders')" />
+                </section>
 
-            <div id="account" class="step-card" x-show="tab === 'account'" @if ($tab !== 'account') x-cloak @endif>
-                <section class="space-y-6">
+                <section id="account" class="step-card">
                     <header class="step-head">
                         <h2 class="font-display text-2xl font-normal uppercase text-ink">Account</h2>
                         <p>Email and password.</p>
@@ -75,7 +91,10 @@
                         @method('patch')
                         <input type="hidden" name="section" value="account">
 
-                        <x-ui.field id="email" name="email" type="email" label="Email" icon="mail" placeholder="you@email.com" :value="old('email', $user->email)" required autocomplete="username" :messages="$errors->get('email')" />
+                        <div class="form-line">
+                            <label class="form-kicker" for="email">Email</label>
+                            <x-ui.field bare id="email" name="email" type="email" label="Email" placeholder="you@email.com" :value="old('email', $user->email)" required autocomplete="username" :messages="$errors->get('email')" />
+                        </div>
 
                         @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
                             <div>
@@ -111,33 +130,33 @@
                     </form>
                 </section>
             </div>
-
-            <div id="safety" class="step-card" x-show="tab === 'safety'" @if ($tab !== 'safety') x-cloak @endif>
-                <section class="space-y-4">
-                    <header class="step-head">
-                        <h2 class="font-display text-2xl font-normal uppercase text-ink">Blocked</h2>
-                        <p>People you block stay off your games, and their notes stay hidden.</p>
-                    </header>
-                    @if ($blocked->isEmpty())
-                        <p class="text-base text-ink-muted">No one is blocked.</p>
-                    @else
-                        <ul class="space-y-2">
-                            @foreach ($blocked as $person)
-                                <li class="space-y-2">
-                                    <a href="{{ route('players.show', $person) }}" class="flex min-h-11 min-w-0 items-center text-base font-medium text-ink"><span class="min-w-0 truncate">{{ $person->name }}</span></a>
-                                    <form method="POST" action="{{ route('players.unblock', $person) }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <x-ui.button type="submit" variant="secondary">Unblock</x-ui.button>
-                                    </form>
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-                </section>
-
-                @include('profile.partials.delete-user-form')
-            </div>
         </div>
+
+        <section id="safety" class="step-card">
+            <header class="step-head">
+                <h2 class="font-display text-2xl font-normal uppercase text-ink">Privacy &amp; safety</h2>
+                <p>People you block stay off your games, and their notes stay hidden.</p>
+            </header>
+            @if ($blocked->isEmpty())
+                <p class="text-base text-ink-muted">No one is blocked.</p>
+            @else
+                <ul class="space-y-2">
+                    @foreach ($blocked as $person)
+                        <li class="space-y-2">
+                            <a href="{{ route('players.show', $person) }}" class="flex min-h-11 min-w-0 items-center text-base font-medium text-ink"><span class="min-w-0 truncate">{{ $person->name }}</span></a>
+                            <form method="POST" action="{{ route('players.unblock', $person) }}">
+                                @csrf
+                                @method('DELETE')
+                                <x-ui.button type="submit" variant="secondary">Unblock</x-ui.button>
+                            </form>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+
+        <section class="step-card profile-danger">
+            @include('profile.partials.delete-user-form')
+        </section>
     </div>
 </x-app-layout>

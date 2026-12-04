@@ -66,8 +66,10 @@ class ProfileUpdateRequest extends FormRequest
             ],
         ];
         $profile = [
-            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
             'remove_avatar' => ['sometimes', 'boolean'],
+            'bio' => ['nullable', 'string', 'max:280'],
+            'city' => ['nullable', 'string', 'max:80'],
             'game_reminders' => ['sometimes', 'boolean'],
         ];
         $sports = [

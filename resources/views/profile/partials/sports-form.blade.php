@@ -36,8 +36,9 @@
                             />
                             <x-ui.chip :for="'favorite-'.$value">{{ $label }}</x-ui.chip>
                         </div>
-                        <div class="min-w-40 flex-1 sm:flex-none">
-                            <x-ui.field type="select" :id="'sport-level-'.$value" :name="'sport_levels['.$value.']'" :label="$label.' level'">
+                        <div class="form-line w-full max-w-xs">
+                            <label class="form-kicker" for="sport-level-{{ $value }}">Level</label>
+                            <x-ui.field bare type="select" :id="'sport-level-'.$value" :name="'sport_levels['.$value.']'" :label="$label.' level'">
                                 <option value="" @selected(($savedLevels[$value] ?? '') === '' || ($savedLevels[$value] ?? null) === null)>No level</option>
                                 @foreach (App\Models\Event::LEVELS as $level => $levelLabel)
                                     <option value="{{ $level }}" @selected(($savedLevels[$value] ?? null) === $level)>{{ $levelLabel }}</option>

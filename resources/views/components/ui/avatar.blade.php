@@ -10,6 +10,7 @@
         'chat' => 'h-7 w-7 text-xs',
         'meta' => 'h-8 w-8 text-xs',
         'photo' => 'h-16 w-16 text-lg',
+        'profile' => 'profile-avatar-face',
         default => 'h-11 w-11 text-sm',
     };
     $face = $size === 'chat'

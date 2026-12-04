@@ -1894,6 +1894,29 @@ body.filters-open {
 .step-buttons > * { flex: 1; min-width: 0; }
 .step-cancel { color: rgb(var(--ink-muted)); font-size: 14px; font-weight: 700; text-decoration: underline; }
 .settings { display: grid; gap: 16px; max-width: 640px; margin-inline: auto; }
+.profile-page { display: grid; gap: 16px; }
+.profile-card { overflow: hidden; border: 1px solid rgb(var(--line)); border-radius: 28px; background: white; box-shadow: var(--shadow-card); }
+.profile-cover { height: 96px; background: linear-gradient(100deg, rgb(var(--ink)) 0%, rgb(42 48 42) 68%, rgb(var(--orange) / 0.55) 100%); }
+.profile-identity { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-top: -44px; padding: 0 20px 20px; }
+.profile-avatar { position: relative; flex: none; width: 88px; height: 88px; }
+.profile-avatar-face { width: 88px; height: 88px; border-radius: 999px; object-fit: cover; box-shadow: 0 0 0 4px white; font-size: 1.75rem; }
+.profile-camera { position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgb(var(--line)); border-radius: 999px; background: white; color: rgb(var(--ink)); box-shadow: var(--shadow-card); cursor: pointer; }
+.profile-camera:focus-within { outline: 2px solid rgb(var(--ink)); outline-offset: 2px; }
+.profile-id { display: grid; gap: 6px; min-width: 0; flex: 1; }
+.profile-id h1 { margin: 0; }
+.profile-id p { margin: 0; }
+.profile-bio { color: rgb(var(--ink)); font-size: 16px; line-height: 1.45; }
+.profile-facts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.profile-chip { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 32px; padding: 0 14px; border: 1px solid rgb(145 139 129); border-radius: 999px; background: white; color: rgb(var(--ink)); font-size: 13px; font-weight: 700; line-height: 1; }
+.profile-columns { display: grid; gap: 16px; align-items: start; }
+.profile-main, .profile-side { display: grid; gap: 16px; min-width: 0; }
+.profile-danger { border-color: rgb(var(--danger) / 0.45); background: rgb(var(--danger-soft)); }
+@media (min-width: 768px) {
+    .profile-cover { height: 128px; }
+    .profile-identity { margin-top: -56px; padding: 0 28px 24px; }
+    .profile-avatar, .profile-avatar-face { width: 128px; height: 128px; font-size: 2.25rem; }
+    .profile-columns { grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr); }
+}
 .tab-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
 .choice-pill {
     display: inline-flex;

@@ -18,9 +18,13 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
+        $user = $request->user();
+
         return view('profile.edit', [
-            'user' => $request->user(),
-            'blocked' => $request->user()->blockedUsers()->orderBy('name')->get(),
+            'user' => $user,
+            'blocked' => $user->blockedUsers()->orderBy('name')->get(),
+            'hostedCount' => $user->createdEvents()->count(),
+            'playedCount' => $user->attendance()['total'],
         ]);
     }
 
@@ -39,6 +43,16 @@ class ProfileController extends Controller
             $profile ? 'name' : null,
             $account ? 'email' : null,
         ]))));
+
+        if ($profile && $request->exists('bio')) {
+            $bio = $request->validated('bio');
+            $user->bio = is_string($bio) && trim($bio) !== '' ? trim($bio) : null;
+        }
+
+        if ($profile && $request->exists('city')) {
+            $city = $request->validated('city');
+            $user->city = is_string($city) && trim($city) !== '' ? trim($city) : null;
+        }
 
         if ($sports) {
             $favorites = array_values($request->validated('favorite_sports', []));

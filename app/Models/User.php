@@ -28,6 +28,8 @@ class User extends Authenticatable
         'email',
         'password',
         'avatar_path',
+        'bio',
+        'city',
         'favorite_sports',
         'sport_levels',
         'game_reminders',

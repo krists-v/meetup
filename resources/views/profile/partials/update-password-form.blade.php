@@ -8,11 +8,20 @@
         @csrf
         @method('put')
 
-        <x-ui.field id="update_password_current_password" name="current_password" type="password" label="Current password" icon="lock" placeholder="Your password" autocomplete="current-password" :messages="$errors->updatePassword->get('current_password')" />
+        <div class="form-line">
+            <label class="form-kicker" for="update_password_current_password">Current password</label>
+            <x-ui.field bare id="update_password_current_password" name="current_password" type="password" label="Current password" placeholder="Your password" autocomplete="current-password" :messages="$errors->updatePassword->get('current_password')" />
+        </div>
 
-        <x-ui.field id="update_password_password" name="password" type="password" label="New password" placeholder="A long one" autocomplete="new-password" :messages="$errors->updatePassword->get('password')" />
+        <div class="form-line">
+            <label class="form-kicker" for="update_password_password">New password</label>
+            <x-ui.field bare id="update_password_password" name="password" type="password" label="New password" placeholder="A long one" autocomplete="new-password" :messages="$errors->updatePassword->get('password')" />
+        </div>
 
-        <x-ui.field id="update_password_password_confirmation" name="password_confirmation" type="password" label="Confirm password" placeholder="Same one again" autocomplete="new-password" :messages="$errors->updatePassword->get('password_confirmation')" />
+        <div class="form-line">
+            <label class="form-kicker" for="update_password_password_confirmation">Confirm password</label>
+            <x-ui.field bare id="update_password_password_confirmation" name="password_confirmation" type="password" label="Confirm password" placeholder="Same one again" autocomplete="new-password" :messages="$errors->updatePassword->get('password_confirmation')" />
+        </div>
 
         <div class="space-y-3">
             <x-ui.button type="submit">Save</x-ui.button>

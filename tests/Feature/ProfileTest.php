@@ -96,4 +96,29 @@ class ProfileTest extends TestCase
 
         $this->assertNotNull($user->fresh());
     }
+
+    public function test_profile_saves_a_short_bio_and_city(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->patch('/profile', [
+                'section' => 'profile',
+                'name' => $user->name,
+                'bio' => 'Happy on a court.',
+                'city' => 'Riga',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('profile.edit', ['tab' => 'profile']));
+
+        $user->refresh();
+        $this->assertSame('Happy on a court.', $user->bio);
+        $this->assertSame('Riga', $user->city);
+
+        $this->actingAs($user)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('Happy on a court.')
+            ->assertSee('Riga');
+    }
 }
