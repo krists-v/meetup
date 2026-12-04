@@ -166,7 +166,7 @@ document.addEventListener('alpine:init', () => {
 document.addEventListener('submit', (event) => {
     const form = event.target;
 
-    if (! (form instanceof HTMLFormElement) || form.method.toLowerCase() !== 'post' || event.defaultPrevented) {
+    if (! (form instanceof HTMLFormElement) || form.classList.contains('toast-close') || form.method.toLowerCase() !== 'post' || event.defaultPrevented) {
         return;
     }
 
@@ -210,6 +210,24 @@ document.addEventListener('submit', (event) => {
         }
     }, 0);
 });
+
+const appHeader = document.querySelector('[data-app-header]');
+
+if (appHeader) {
+    const markHeader = () => {
+        const y = window.scrollY;
+
+        if (y > 8) {
+            appHeader.classList.add('is-scrolled');
+        } else if (y <= 0) {
+            appHeader.classList.remove('is-scrolled');
+        }
+    };
+
+    markHeader();
+    window.addEventListener('scroll', markHeader, { passive: true });
+    window.requestAnimationFrame(() => appHeader.classList.add('is-ready'));
+}
 
 Alpine.data('placeSearch', (initial = {}) => ({
     query: initial.location ?? '',
@@ -430,16 +448,48 @@ Alpine.data('noticeStack', (more) => ({
         this.$root.querySelectorAll('[data-auto-dismiss]').forEach((item) => {
             window.setTimeout(() => {
                 if (item.isConnected) {
-                    this.dismiss({ preventDefault() {}, target: item }, null);
+                    this.leave(item);
                 }
             }, 5000);
         });
     },
-    dismiss(event, url) {
-        event.preventDefault();
-
+    dismiss(event) {
         const item = event.target.closest('.toast-item');
 
+        if (! item || item.classList.contains('is-leaving') || item.classList.contains('is-closing')) {
+            return;
+        }
+
+        if (item.hasAttribute('data-auto-dismiss')) {
+            this.leave(item);
+
+            return;
+        }
+
+        item.classList.add('is-closing');
+        item.querySelector('[data-toast-icon]')?.setAttribute('hidden', '');
+        item.querySelector('[data-toast-spin]')?.removeAttribute('hidden');
+
+        const button = item.querySelector('button');
+
+        if (button) {
+            button.disabled = true;
+        }
+
+        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        const url = event.target.closest('form')?.getAttribute('action');
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': token ?? '',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            credentials: 'same-origin',
+        }).finally(() => this.leave(item));
+    },
+    leave(item) {
         if (! item || item.classList.contains('is-leaving')) {
             return;
         }
@@ -458,22 +508,6 @@ Alpine.data('noticeStack', (more) => ({
                 this.more = Math.max(0, this.more - 1);
             }
         }, reduce ? 0 : 230);
-
-        if (! url) {
-            return;
-        }
-
-        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-
-        fetch(url, {
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': token ?? '',
-                'Accept': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest',
-            },
-            credentials: 'same-origin',
-        });
     },
 }));
 

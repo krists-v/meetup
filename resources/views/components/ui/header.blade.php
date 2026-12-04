@@ -1,4 +1,5 @@
 <header data-app-header class="site-header" x-data="{ open: false }">
+    <div class="site-header-bar">
     <a href="{{ url('/') }}" class="wordmark" aria-label="EJAM home">EJAM<span class="wordmark-dot">.</span></a>
 
     @auth
@@ -44,4 +45,5 @@
             <span x-show="open" x-cloak><x-ui.icon name="x" class="h-6 w-6" /></span>
         </button>
     @endauth
+    </div>
 </header>

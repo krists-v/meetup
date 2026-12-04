@@ -473,18 +473,46 @@ body.filters-open {
 }
 
 .site-header {
+    --header-h: 82px;
     position: sticky;
     top: 0;
     z-index: 40;
-    height: 82px;
-    max-width: 1440px;
-    padding: 0 6.1%;
-    margin: auto;
+    width: 100%;
+    background: rgb(var(--canvas));
+}
+
+.site-header.is-ready {
+    transition: background-color 250ms ease, box-shadow 250ms ease;
+}
+
+.site-header.is-scrolled {
+    background: rgb(var(--canvas));
+    box-shadow: 0 1px 0 rgb(var(--line)), 0 8px 24px rgb(25 29 25 / 0.06);
+}
+
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+    .site-header.is-scrolled {
+        background: rgb(var(--canvas) / 0.82);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+    }
+}
+
+.site-header-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: rgb(var(--canvas));
+    height: var(--header-h);
+    max-width: 1440px;
+    margin: auto;
+    padding: 0 6.1%;
 }
+
+.site-header.is-ready .site-header-bar {
+    transition: height 250ms ease;
+}
+
+.site-header.is-scrolled { --header-h: 70px; }
 
 .wordmark {
     font-family: Anton, Impact, sans-serif;
@@ -746,20 +774,22 @@ body.filters-open {
 }
 
 @media (max-width: 900px) {
-    .site-header { padding: 0 4%; }
+    .site-header-bar { padding: 0 4%; }
     .how-inner, .reassurance, .faq-section { gap: 40px; }
     .game-photo { height: 180px; }
 }
 
 @media (max-width: 680px) {
-    .site-header { height: 68px; padding: 0 21px; }
+    .site-header { --header-h: 68px; }
+    .site-header.is-scrolled { --header-h: 58px; }
+    .site-header-bar { padding: 0 21px; }
     .wordmark { font-size: 30px; }
     .main-nav {
         display: none;
         position: absolute;
         left: 0;
         right: 0;
-        top: 68px;
+        top: 100%;
         margin: 0;
         background: rgb(var(--canvas));
         padding: 20px 22px 25px;
@@ -900,6 +930,15 @@ body.filters-open {
 }
 .toast-close button:hover { background: rgb(255 255 255 / 0.7); }
 .toast-close button:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 2px; }
+.toast-close button:disabled { opacity: 1; }
+.toast-mark { grid-area: 1 / 1; display: grid; place-items: center; width: 1rem; height: 1rem; }
+.toast-spin {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 999px;
+}
 .toast-more { margin: 0; color: rgb(var(--ink)); font-size: 13px; font-weight: 700; text-align: end; }
 .toast-item.is-leaving {
     grid-template-rows: 0fr;

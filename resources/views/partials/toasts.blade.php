@@ -68,10 +68,11 @@
                                 <a class="toast-link" href="{{ $item['href'] }}">See the game</a>
                             @endif
                         </p>
-                        <form class="toast-close" method="POST" action="{{ $item['action'] }}" x-on:submit='dismiss($event, @js($item['id'] ? $item['action'] : null))'>
+                        <form class="toast-close" method="POST" action="{{ $item['action'] }}" x-on:submit.prevent="dismiss($event)">
                             @csrf
                             <button type="submit" aria-label="Dismiss">
-                                <x-ui.icon name="x" class="h-4 w-4" />
+                                <span class="toast-mark" data-toast-icon><x-ui.icon name="x" class="h-4 w-4" /></span>
+                                <span class="toast-mark toast-spin motion-spin" data-toast-spin hidden></span>
                             </button>
                         </form>
                     </div>
