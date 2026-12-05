@@ -784,6 +784,7 @@ Alpine.data('venuesBoard', (venues, base) => ({
     sports: [],
     gamesOnly: false,
     filtersOpen: true,
+    narrow: window.matchMedia('(max-width: 800px)').matches,
     sheet: null,
     selected: null,
     hovered: null,
@@ -801,11 +802,40 @@ Alpine.data('venuesBoard', (venues, base) => ({
     markerKey: null,
     center: { lat: 56.9496, lng: 24.1052 },
     init() {
+        const query = window.matchMedia('(max-width: 800px)');
+        const sync = () => {
+            this.narrow = query.matches;
+        };
+        query.addEventListener('change', sync);
+        this.$root.classList.add('is-ready');
         document.addEventListener('ejam-venues-map', () => this.boot());
 
         if (window.ejamVenuesMapLoaded) {
             this.boot();
         }
+    },
+    panelOpen() {
+        return this.narrow ? this.sheet === 'filters' : this.filtersOpen;
+    },
+    showFiltersButton() {
+        return this.narrow ? this.sheet !== 'filters' : ! this.filtersOpen;
+    },
+    openFilters() {
+        if (this.narrow) {
+            this.sheet = 'filters';
+
+            return;
+        }
+
+        this.filtersOpen = true;
+    },
+    activeFilters() {
+        return this.sports.length + (this.gamesOnly ? 1 : 0);
+    },
+    showLabel() {
+        const count = this.shown().length;
+
+        return count === 1 ? 'Show 1 place' : `Show ${count} places`;
     },
     shown() {
         return this.venues.filter((venue) => {
@@ -855,6 +885,10 @@ Alpine.data('venuesBoard', (venues, base) => ({
     },
     toggleGames() {
         this.gamesOnly = ! this.gamesOnly;
+        this.refit();
+    },
+    clearSports() {
+        this.sports = [];
         this.refit();
     },
     reset() {

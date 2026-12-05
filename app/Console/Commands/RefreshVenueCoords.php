@@ -34,7 +34,13 @@ class RefreshVenueCoords extends Command
                 $coords = $places->coordinates($venue->google_place_id);
 
                 if ($coords === null) {
-                    Log::warning('Venue coordinate refresh failed.', ['place_id' => $venue->google_place_id]);
+                    $failure = $places->lastFailure();
+                    Log::warning('Venue coordinate refresh failed.', [
+                        'place_id' => $venue->google_place_id,
+                        'status' => $failure['status'],
+                        'google_status' => $failure['google_status'],
+                        'message' => $failure['message'],
+                    ]);
 
                     return;
                 }

@@ -63,6 +63,9 @@ class VenuesTest extends TestCase
             ->assertSee('Centre Court')
             ->assertSee('Places to play in Riga.')
             ->assertSee('Has upcoming games')
+            ->assertSee('All sports')
+            ->assertSee('role="switch"', false)
+            ->assertSee('venues-sport-icon', false)
             ->assertSee('backdrop-blur-xl', false)
             ->assertSee('tennis.webp')
             ->assertDontSee('page-band', false)
@@ -77,7 +80,6 @@ class VenuesTest extends TestCase
             }
 
             $page->assertSee($label);
-            $page->assertSee('images/sports/'.$sport.'.svg');
         }
     }
 

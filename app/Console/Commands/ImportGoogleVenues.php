@@ -56,7 +56,13 @@ class ImportGoogleVenues extends Command
             $rows = $places->searchText($query);
 
             if ($rows === null) {
-                Log::warning('Google venue search failed.', ['query' => $query]);
+                $failure = $places->lastFailure();
+                Log::warning('Google venue search failed.', [
+                    'query' => $query,
+                    'status' => $failure['status'],
+                    'google_status' => $failure['google_status'],
+                    'message' => $failure['message'],
+                ]);
                 $this->warn('Google search failed for '.$query.'.');
 
                 continue;

@@ -2,6 +2,7 @@
     @auth
         <section
             class="venues-app"
+            :class="{ 'filters-shut': ! filtersOpen }"
             x-data="venuesBoard({{ \Illuminate\Support\Js::from($pins) }}, @js(url('/venues')))"
             aria-labelledby="venues-map-heading"
         >
@@ -11,34 +12,79 @@
                 <p class="venues-missing">The map isn't set up yet.</p>
             @endif
 
-            <button type="button" class="venues-filters-btn venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150" @click="sheet = 'filters'">Filters</button>
+            <button
+                type="button"
+                class="venues-filters-btn venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150"
+                x-show="showFiltersButton()"
+                x-cloak
+                x-transition.opacity.duration.250ms
+                @click="openFilters()"
+            >
+                <x-ui.icon name="sliders" class="h-5 w-5" />
+                Filters
+                <span class="venues-badge" x-show="activeFilters() > 0" x-text="activeFilters()"></span>
+            </button>
 
-            <aside class="venues-side venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150" :class="{ 'is-shut': ! filtersOpen, 'is-sheet': sheet === 'filters' }" aria-label="Filters">
+            <aside
+                class="venues-side venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150"
+                x-show="panelOpen()"
+                x-transition:enter="venues-panel-move"
+                x-transition:enter-start="venues-panel-from"
+                x-transition:enter-end="venues-panel-to"
+                x-transition:leave="venues-panel-move"
+                x-transition:leave-start="venues-panel-to"
+                x-transition:leave-end="venues-panel-from"
+                :class="{ 'is-sheet': sheet === 'filters' }"
+                aria-label="Filters"
+            >
                 <div class="venues-side-bar">
-                    <button type="button" class="venues-text" @click="filtersOpen = ! filtersOpen" x-text="filtersOpen ? 'Hide filters' : 'Filters'"></button>
-                    <button type="button" class="venues-text venues-sheet-close" @click="sheet = null">Close</button>
+                    <h3 class="venues-side-title">Filters</h3>
+                    <button type="button" class="venues-icon-btn venues-collapse" @click="filtersOpen = false" aria-label="Hide filters">
+                        <x-ui.icon name="arrow-left" class="h-5 w-5" />
+                    </button>
+                    <button type="button" class="venues-icon-btn venues-sheet-close" @click="sheet = null" aria-label="Close filters">
+                        <x-ui.icon name="x" class="h-5 w-5" />
+                    </button>
                 </div>
-                <div class="venues-side-body" x-show="filtersOpen || sheet === 'filters'">
+                <div class="venues-side-body">
                     <p class="venues-kicker">Sport</p>
                     <div class="venues-sports" role="group" aria-label="Sport">
+                        <button
+                            type="button"
+                            class="venues-sport"
+                            @click="clearSports()"
+                            :aria-pressed="(sports.length === 0).toString()"
+                            :class="sports.length === 0 ? 'is-selected' : ''"
+                        >
+                            <x-ui.icon name="sliders" class="venues-sport-icon" />
+                            <span class="venues-sport-label">All sports</span>
+                            <x-ui.icon name="check" class="venues-sport-check" x-bind:class="sports.length === 0 ? 'is-on' : ''" />
+                        </button>
                         @foreach ($sports as $sport)
                             <button
                                 type="button"
                                 class="venues-sport"
+                                style="--sport-ink: rgb(var(--activity-{{ $sport['id'] }}))"
                                 @click="toggleSport('{{ $sport['id'] }}')"
                                 :aria-pressed="sports.includes('{{ $sport['id'] }}').toString()"
                                 :class="sports.includes('{{ $sport['id'] }}') ? 'is-selected' : ''"
                             >
-                                <img src="{{ $sport['icon'] }}" alt="">
-                                {{ $sport['label'] }}
+                                <x-sport-icon :sport="$sport['id']" class="venues-sport-icon" />
+                                <span class="venues-sport-label">{{ $sport['label'] }}</span>
+                                <x-ui.icon name="check" class="venues-sport-check" x-bind:class="sports.includes('{{ $sport['id'] }}') ? 'is-on' : ''" />
                             </button>
                         @endforeach
                     </div>
-                    <button type="button" class="venues-toggle" :aria-pressed="gamesOnly.toString()" :class="gamesOnly ? 'is-selected' : ''" @click="toggleGames()">Has upcoming games</button>
-                    <div class="venues-side-foot">
-                        <button type="button" class="venues-text" @click="reset()">Reset</button>
-                        <p class="venues-count" x-text="countLabel()"></p>
-                    </div>
+                    <p class="venues-kicker">Games</p>
+                    <button type="button" class="venues-switch" role="switch" :aria-checked="gamesOnly.toString()" :class="gamesOnly ? 'is-on' : ''" @click="toggleGames()">
+                        <span>Has upcoming games</span>
+                        <span class="venues-switch-ui" aria-hidden="true"><span class="venues-switch-thumb"></span></span>
+                    </button>
+                </div>
+                <div class="venues-side-foot">
+                    <button type="button" class="venues-text" @click="reset()">Reset</button>
+                    <p class="venues-count" x-text="countLabel()"></p>
+                    <button type="button" class="venues-show" @click="sheet = null" x-text="showLabel()">Show places</button>
                 </div>
             </aside>
 

@@ -3,13 +3,24 @@
 namespace App\Services;
 
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class GooglePlaces
 {
     private const AUTOCOMPLETE_URL = 'https://places.googleapis.com/v1/places:autocomplete';
+
+    /**
+     * @var array{status: int|null, google_status: string|null, message: string|null}
+     */
+    private array $lastFailure = [
+        'status' => null,
+        'google_status' => null,
+        'message' => null,
+    ];
 
     private const FIELD_MASK = 'id,displayName,formattedAddress,location,googleMapsUri,websiteUri,nationalPhoneNumber,regularOpeningHours,rating,userRatingCount';
 
@@ -116,6 +127,8 @@ class GooglePlaces
      */
     public function searchText(string $query): ?array
     {
+        $this->clearFailure();
+
         if (! $this->enabled()) {
             return null;
         }
@@ -138,11 +151,15 @@ class GooglePlaces
                         ],
                     ],
                 ]);
-        } catch (ConnectionException) {
+        } catch (ConnectionException $exception) {
+            $this->rememberFailure($exception);
+
             return null;
         }
 
         if (! $response->successful()) {
+            $this->rememberFailure($response);
+
             return null;
         }
 
@@ -186,6 +203,8 @@ class GooglePlaces
      */
     public function liveCard(string $placeId): ?array
     {
+        $this->clearFailure();
+
         if (! $this->enabled() || ! $this->validPlaceId($placeId)) {
             return null;
         }
@@ -198,11 +217,17 @@ class GooglePlaces
                 ])
                 ->acceptJson()
                 ->get('https://places.googleapis.com/v1/places/'.rawurlencode($placeId));
-        } catch (ConnectionException) {
+        } catch (ConnectionException $exception) {
+            $this->rememberFailure($exception);
+            $this->logFailure('Google venue details failed.', ['place_id' => $placeId]);
+
             return null;
         }
 
         if (! $response->successful()) {
+            $this->rememberFailure($response);
+            $this->logFailure('Google venue details failed.', ['place_id' => $placeId]);
+
             return null;
         }
 
@@ -234,6 +259,8 @@ class GooglePlaces
      */
     public function coordinates(string $placeId): ?array
     {
+        $this->clearFailure();
+
         if (! $this->enabled() || ! $this->validPlaceId($placeId)) {
             return null;
         }
@@ -246,11 +273,15 @@ class GooglePlaces
                 ])
                 ->acceptJson()
                 ->get('https://places.googleapis.com/v1/places/'.rawurlencode($placeId));
-        } catch (ConnectionException) {
+        } catch (ConnectionException $exception) {
+            $this->rememberFailure($exception);
+
             return null;
         }
 
         if (! $response->successful()) {
+            $this->rememberFailure($response);
+
             return null;
         }
 
@@ -414,11 +445,17 @@ class GooglePlaces
                 ])
                 ->acceptJson()
                 ->get($url);
-        } catch (ConnectionException) {
+        } catch (ConnectionException $exception) {
+            $this->rememberFailure($exception);
+            $this->logFailure('Google place details failed.', ['place_id' => $placeId]);
+
             return null;
         }
 
         if (! $response->successful()) {
+            $this->rememberFailure($response);
+            $this->logFailure('Google place details failed.', ['place_id' => $placeId]);
+
             return null;
         }
 
@@ -466,6 +503,69 @@ class GooglePlaces
         }
 
         return Str::limit(trim($value), 2048, '');
+    }
+
+    /**
+     * @return array{status: int|null, google_status: string|null, message: string|null}
+     */
+    public function lastFailure(): array
+    {
+        return $this->lastFailure;
+    }
+
+    private function clearFailure(): void
+    {
+        $this->lastFailure = [
+            'status' => null,
+            'google_status' => null,
+            'message' => null,
+        ];
+    }
+
+    private function rememberFailure(Response|ConnectionException $result): void
+    {
+        $status = null;
+        $googleStatus = null;
+        $message = null;
+
+        if ($result instanceof Response) {
+            $status = $result->status();
+            $errorStatus = $result->json('error.status');
+            $errorMessage = $result->json('error.message');
+            $googleStatus = is_string($errorStatus) ? $errorStatus : null;
+            $message = is_string($errorMessage) ? $errorMessage : null;
+        } else {
+            $message = $result->getMessage();
+        }
+
+        $this->lastFailure = [
+            'status' => $status,
+            'google_status' => $googleStatus,
+            'message' => $this->redact($message),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function logFailure(string $message, array $context): void
+    {
+        Log::warning($message, [...$context, ...$this->lastFailure]);
+    }
+
+    private function redact(?string $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $key = $this->key();
+
+        if ($key !== '') {
+            $value = str_replace($key, '[redacted]', $value);
+        }
+
+        return Str::limit($value, 500, '');
     }
 
     private function enabled(): bool
