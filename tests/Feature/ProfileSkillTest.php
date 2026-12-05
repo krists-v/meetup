@@ -37,13 +37,16 @@ class ProfileSkillTest extends TestCase
         $this->assertSame(['padel', 'football'], $user->favorite_sports);
         $this->assertSame(['padel' => 'advanced'], $user->sport_levels);
 
-        $this->actingAs($user)
+        $page = $this->actingAs($user)
             ->get(route('profile.edit'))
             ->assertOk()
-            ->assertSee('id="sport-level-padel"', false)
-            ->assertSee('data-sport-level="padel:advanced"', false)
-            ->assertSee('Padel · Advanced')
-            ->assertSee('Add your level if you want. People see it when you show up.');
+            ->assertSee('id="sport-level-padel-advanced"', false)
+            ->assertSee('name="sport_levels[padel]"', false)
+            ->assertSee('Tap a sport. Add a level if you want. People see it when you show up.')
+            ->assertDontSee('No level');
+
+        $this->assertMatchesRegularExpression('/id="sport-level-padel-advanced"[^>]*checked/', $page->getContent());
+        $this->assertDoesNotMatchRegularExpression('/id="sport-level-football-[^"]+"[^>]*checked/', $page->getContent());
 
         $padel = Event::factory()->create([
             'title' => 'Evening padel',

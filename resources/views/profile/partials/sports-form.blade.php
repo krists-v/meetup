@@ -1,7 +1,7 @@
 <section class="space-y-6">
     <header class="step-head">
         <h2 class="font-display text-2xl font-normal uppercase text-ink">Sports</h2>
-        <p>Add your level if you want. People see it when you show up.</p>
+        <p>Tap a sport. Add a level if you want. People see it when you show up.</p>
     </header>
 
     <form method="post" action="{{ route('profile.update') }}" class="space-y-4">
@@ -13,19 +13,10 @@
             <legend class="text-base font-medium text-ink">Sports you play</legend>
             @php($selectedSports = old('favorite_sports', $user->favorite_sports ?? []))
             @php($savedLevels = old('sport_levels', $user->sport_levels ?? []))
-            @if (collect($user->sport_levels ?? [])->filter(fn ($level, $sport) => $user->sportLevel($sport))->isNotEmpty())
-                <div class="flex flex-wrap gap-2">
-                    @foreach (App\Models\Event::SPORTS as $value => $label)
-                        @if ($user->sportLevelLabel($value))
-                            <x-ui.badge tone="neutral" data-sport-level="{{ $value }}:{{ $user->sportLevel($value) }}">{{ $label }} · {{ $user->sportLevelLabel($value) }}</x-ui.badge>
-                        @endif
-                    @endforeach
-                </div>
-            @endif
-            <div class="space-y-2">
+            <div class="flex flex-wrap gap-2">
                 @foreach (App\Models\Event::SPORTS as $value => $label)
-                    <div class="flex flex-wrap items-center gap-2">
-                        <div>
+                    <div class="skill-row">
+                        <div class="skill-pick">
                             <input
                                 id="favorite-{{ $value }}"
                                 type="checkbox"
@@ -34,17 +25,33 @@
                                 class="peer sr-only"
                                 @checked(in_array($value, $selectedSports, true))
                             />
-                            <x-ui.chip :for="'favorite-'.$value">{{ $label }}</x-ui.chip>
+                            <x-ui.chip :for="'favorite-'.$value">
+                                {{ $label }}
+                                <x-ui.icon name="check" class="skill-check h-4 w-4" />
+                            </x-ui.chip>
                         </div>
-                        <div class="form-line w-full max-w-xs">
-                            <label class="form-kicker" for="sport-level-{{ $value }}">Level</label>
-                            <x-ui.field bare type="select" :id="'sport-level-'.$value" :name="'sport_levels['.$value.']'" :label="$label.' level'">
-                                <option value="" @selected(($savedLevels[$value] ?? '') === '' || ($savedLevels[$value] ?? null) === null)>No level</option>
+                        <fieldset class="skill-level" aria-label="{{ $label }} level">
+                            <legend>Your level</legend>
+                            <input type="hidden" name="sport_levels[{{ $value }}]" value="">
+                            <div class="mt-2 flex flex-wrap gap-2">
                                 @foreach (App\Models\Event::LEVELS as $level => $levelLabel)
-                                    <option value="{{ $level }}" @selected(($savedLevels[$value] ?? null) === $level)>{{ $levelLabel }}</option>
+                                    <div class="skill-pick">
+                                        <input
+                                            id="sport-level-{{ $value }}-{{ $level }}"
+                                            type="radio"
+                                            name="sport_levels[{{ $value }}]"
+                                            value="{{ $level }}"
+                                            class="peer sr-only"
+                                            @checked(($savedLevels[$value] ?? null) === $level)
+                                        />
+                                        <x-ui.chip :for="'sport-level-'.$value.'-'.$level">
+                                            {{ $levelLabel }}
+                                            <x-ui.icon name="check" class="skill-check h-4 w-4" />
+                                        </x-ui.chip>
+                                    </div>
                                 @endforeach
-                            </x-ui.field>
-                        </div>
+                            </div>
+                        </fieldset>
                     </div>
                 @endforeach
             </div>

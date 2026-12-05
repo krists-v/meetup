@@ -193,6 +193,13 @@
     display: block;
 }
 
+.skill-check { display: none; }
+.skill-pick:has(input:checked) .skill-check { display: inline-flex; }
+.skill-level { display: none; min-inline-size: 0; margin: 0; border: 0; padding: 0; }
+.skill-level legend { display: block; float: none; width: 100%; margin: 0; padding: 0; color: rgb(var(--ink-muted)); font-size: 0.875rem; }
+.skill-row:has(input[name="favorite_sports[]"]:checked) { flex-basis: 100%; }
+.skill-row:has(input[name="favorite_sports[]"]:checked) .skill-level { display: block; margin-top: 0.5rem; }
+
 
 @keyframes motion-pop {
     from { transform: scale(0.96); }

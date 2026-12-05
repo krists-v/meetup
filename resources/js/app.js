@@ -584,6 +584,60 @@ Alpine.data('gameChat', (url) => ({
     },
 }));
 
+document.addEventListener('pointerdown', (event) => {
+    const radio = event.target;
+
+    if (! (radio instanceof HTMLInputElement) || radio.type !== 'radio' || ! radio.closest('.skill-level')) {
+        return;
+    }
+
+    radio.dataset.wasChecked = radio.checked ? '1' : '0';
+}, true);
+
+document.addEventListener('click', (event) => {
+    const pick = event.target.closest?.('.skill-level .skill-pick');
+
+    if (! pick) {
+        return;
+    }
+
+    const radio = pick.querySelector('input[type="radio"]');
+
+    if (! (radio instanceof HTMLInputElement)) {
+        return;
+    }
+
+    const alreadyOn = event.target === radio
+        ? radio.dataset.wasChecked === '1'
+        : radio.checked;
+
+    if (! alreadyOn) {
+        return;
+    }
+
+    event.preventDefault();
+    radio.checked = false;
+    radio.dataset.wasChecked = '0';
+});
+
+document.addEventListener('change', (event) => {
+    const input = event.target;
+
+    if (! (input instanceof HTMLInputElement) || ! input.checked || ! input.closest('.skill-pick')) {
+        return;
+    }
+
+    const icon = input.closest('.skill-pick')?.querySelector('.skill-check');
+
+    if (! icon) {
+        return;
+    }
+
+    icon.classList.remove('motion-pop');
+    void icon.offsetWidth;
+    icon.classList.add('motion-pop');
+});
+
 Alpine.start();
 
 if ('serviceWorker' in navigator) {
