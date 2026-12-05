@@ -110,6 +110,258 @@ class GooglePlaces
     }
 
     /**
+     * Text Search (New). Returns place id, name, and coordinates only.
+     *
+     * @return list<array{id: string, name: string, lat: float, lng: float}>|null
+     */
+    public function searchText(string $query): ?array
+    {
+        if (! $this->enabled()) {
+            return null;
+        }
+
+        try {
+            $response = Http::timeout(10)
+                ->withHeaders([
+                    'X-Goog-Api-Key' => $this->key(),
+                    'X-Goog-FieldMask' => 'places.id,places.displayName,places.location',
+                ])
+                ->acceptJson()
+                ->post('https://places.googleapis.com/v1/places:searchText', [
+                    'textQuery' => $query,
+                    'regionCode' => 'lv',
+                    'pageSize' => 20,
+                    'locationBias' => [
+                        'circle' => [
+                            'center' => ['latitude' => 56.9496, 'longitude' => 24.1052],
+                            'radius' => 25000.0,
+                        ],
+                    ],
+                ]);
+        } catch (ConnectionException) {
+            return null;
+        }
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        $places = $response->json('places');
+
+        if (! is_array($places)) {
+            return [];
+        }
+
+        $rows = [];
+
+        foreach ($places as $place) {
+            if (! is_array($place)) {
+                continue;
+            }
+
+            $id = is_string($place['id'] ?? null) ? $place['id'] : '';
+            $name = is_string($place['displayName']['text'] ?? null) ? $place['displayName']['text'] : '';
+            $lat = $place['location']['latitude'] ?? null;
+            $lng = $place['location']['longitude'] ?? null;
+
+            if (! $this->validPlaceId($id) || $name === '' || ! is_numeric($lat) || ! is_numeric($lng)) {
+                continue;
+            }
+
+            $rows[] = [
+                'id' => $id,
+                'name' => mb_substr($name, 0, 255),
+                'lat' => (float) $lat,
+                'lng' => (float) $lng,
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Live Place Details for a venue card. Not stored and not cached.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function liveCard(string $placeId): ?array
+    {
+        if (! $this->enabled() || ! $this->validPlaceId($placeId)) {
+            return null;
+        }
+
+        try {
+            $response = Http::timeout(10)
+                ->withHeaders([
+                    'X-Goog-Api-Key' => $this->key(),
+                    'X-Goog-FieldMask' => 'formattedAddress,rating,userRatingCount,regularOpeningHours,nationalPhoneNumber,websiteUri,googleMapsUri,photos',
+                ])
+                ->acceptJson()
+                ->get('https://places.googleapis.com/v1/places/'.rawurlencode($placeId));
+        } catch (ConnectionException) {
+            return null;
+        }
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        $place = $response->json();
+
+        if (! is_array($place)) {
+            return null;
+        }
+
+        $hours = $place['regularOpeningHours']['weekdayDescriptions'] ?? [];
+
+        return [
+            'address' => is_string($place['formattedAddress'] ?? null) ? $place['formattedAddress'] : null,
+            'rating' => is_numeric($place['rating'] ?? null) ? (float) $place['rating'] : null,
+            'rating_count' => is_numeric($place['userRatingCount'] ?? null) ? (int) $place['userRatingCount'] : null,
+            'open_now' => is_bool($place['regularOpeningHours']['openNow'] ?? null) ? $place['regularOpeningHours']['openNow'] : null,
+            'hours' => is_array($hours) ? array_values(array_filter($hours, 'is_string')) : [],
+            'phone' => is_string($place['nationalPhoneNumber'] ?? null) ? $place['nationalPhoneNumber'] : null,
+            'website' => is_string($place['websiteUri'] ?? null) ? $place['websiteUri'] : null,
+            'maps_url' => is_string($place['googleMapsUri'] ?? null) ? $place['googleMapsUri'] : null,
+            'photos' => $this->livePhotos(is_array($place['photos'] ?? null) ? $place['photos'] : []),
+        ];
+    }
+
+    /**
+     * Fresh coordinates only. Used by the monthly refresh.
+     *
+     * @return array{lat: float, lng: float}|null
+     */
+    public function coordinates(string $placeId): ?array
+    {
+        if (! $this->enabled() || ! $this->validPlaceId($placeId)) {
+            return null;
+        }
+
+        try {
+            $response = Http::timeout(10)
+                ->withHeaders([
+                    'X-Goog-Api-Key' => $this->key(),
+                    'X-Goog-FieldMask' => 'location',
+                ])
+                ->acceptJson()
+                ->get('https://places.googleapis.com/v1/places/'.rawurlencode($placeId));
+        } catch (ConnectionException) {
+            return null;
+        }
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        $lat = $response->json('location.latitude');
+        $lng = $response->json('location.longitude');
+
+        if (! is_numeric($lat) || ! is_numeric($lng)) {
+            return null;
+        }
+
+        return ['lat' => (float) $lat, 'lng' => (float) $lng];
+    }
+
+    public function ready(): bool
+    {
+        return $this->enabled();
+    }
+
+    /**
+     * Up to three keyless photo URIs. Not stored.
+     *
+     * @param  list<mixed>  $photos
+     * @return list<array{uri: string, authors: list<array{name: string, uri: ?string}>}>
+     */
+    private function livePhotos(array $photos): array
+    {
+        $ready = [];
+
+        foreach ($photos as $photo) {
+            if (count($ready) === 3) {
+                break;
+            }
+
+            if (! is_array($photo)) {
+                continue;
+            }
+
+            $name = is_string($photo['name'] ?? null) ? $photo['name'] : '';
+
+            if (preg_match('#^places/[A-Za-z0-9_-]+/photos/[A-Za-z0-9_-]+$#', $name) !== 1) {
+                continue;
+            }
+
+            $uri = $this->photoUri($name);
+
+            if ($uri === null) {
+                continue;
+            }
+
+            $ready[] = [
+                'uri' => $uri,
+                'authors' => $this->photoAuthors($photo['authorAttributions'] ?? []),
+            ];
+        }
+
+        return $ready;
+    }
+
+    private function photoUri(string $name): ?string
+    {
+        try {
+            $response = Http::timeout(10)
+                ->withHeaders(['X-Goog-Api-Key' => $this->key()])
+                ->acceptJson()
+                ->get('https://places.googleapis.com/v1/'.$name.'/media', [
+                    'maxWidthPx' => 800,
+                    'skipHttpRedirect' => 'true',
+                ]);
+        } catch (ConnectionException) {
+            return null;
+        }
+
+        $uri = $response->successful() ? $response->json('photoUri') : null;
+
+        return is_string($uri) && str_starts_with($uri, 'https://') ? $uri : null;
+    }
+
+    /**
+     * @return list<array{name: string, uri: ?string}>
+     */
+    private function photoAuthors(mixed $attributions): array
+    {
+        if (! is_array($attributions)) {
+            return [];
+        }
+
+        $authors = [];
+
+        foreach ($attributions as $author) {
+            if (! is_array($author)) {
+                continue;
+            }
+
+            $name = is_string($author['displayName'] ?? null) ? trim($author['displayName']) : '';
+
+            if ($name === '') {
+                continue;
+            }
+
+            $uri = $author['uri'] ?? null;
+
+            $authors[] = [
+                'name' => $name,
+                'uri' => is_string($uri) && str_starts_with($uri, 'https://') ? $uri : null,
+            ];
+        }
+
+        return $authors;
+    }
+
+    /**
      * Columns to merge onto an event. Location is included only when details succeed.
      *
      * @return array<string, mixed>

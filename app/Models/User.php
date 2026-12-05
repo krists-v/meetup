@@ -63,6 +63,14 @@ class User extends Authenticatable
         ];
     }
 
+    public function isAdmin(): bool
+    {
+        $emails = config('ejam.admin_emails', []);
+        $email = strtolower((string) $this->email);
+
+        return is_array($emails) && in_array($email, $emails, true);
+    }
+
     public function sportLevel(?string $sport): ?string
     {
         if ($sport === null || ! array_key_exists($sport, Event::SPORTS)) {

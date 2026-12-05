@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\VenueController as AdminVenueController;
 use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CommentController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RosterController;
+use App\Http\Controllers\VenueController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [EventController::class, 'home'])->name('home');
@@ -28,6 +30,7 @@ Route::view('/terms', 'legal.terms')->name('terms');
 
 Route::get('/games', [EventController::class, 'index'])->name('games.index');
 Route::get('/events', DiscoverController::class)->name('events.board');
+Route::get('/venues', [VenueController::class, 'index'])->name('venues.index');
 Route::get('/bored', [EventController::class, 'bored'])->name('bored');
 
 Route::get('/avatars/{user}', [AvatarController::class, 'show'])->name('avatars.show');
@@ -57,6 +60,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/places/search', [PlaceController::class, 'search'])
         ->middleware('throttle:places')
         ->name('places.search');
+
+    Route::get('/venues/{venue}/details', [VenueController::class, 'details'])
+        ->middleware('throttle:places')
+        ->name('venues.details');
+
+    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/venues', [AdminVenueController::class, 'index'])->name('venues.index');
+        Route::patch('/venues/{venue}', [AdminVenueController::class, 'update'])
+            ->middleware('throttle:writes')
+            ->name('venues.update');
+    });
 
     Route::get('/events/create', [EventController::class, 'create'])->name('events.create');
     Route::post('/events', [EventController::class, 'store'])

@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Event;
+use App\Models\Venue;
+use App\Services\GooglePlaces;
+use Illuminate\Http\JsonResponse;
+use Illuminate\View\View;
+
+class VenueController extends Controller
+{
+    public function index(): View
+    {
+        $pins = [];
+
+        if (auth()->check()) {
+            $pins = Venue::query()
+                ->where('is_visible', true)
+                ->orderBy('name')
+                ->get()
+                ->map(fn (Venue $venue): array => [
+                    'id' => $venue->id,
+                    'name' => $venue->name,
+                    'sports' => $venue->sports ?? [],
+                    'labels' => $venue->sportLabels(),
+                    'lat' => (float) $venue->lat,
+                    'lng' => (float) $venue->lng,
+                ])
+                ->values()
+                ->all();
+        }
+
+        return view('venues.index', [
+            'pins' => $pins,
+            'mapsKey' => auth()->check() ? $this->mapsKey() : '',
+        ]);
+    }
+
+    public function details(Venue $venue, GooglePlaces $places): JsonResponse
+    {
+        if (! $venue->is_visible) {
+            abort(404);
+        }
+
+        $card = $places->liveCard($venue->google_place_id);
+        $user = request()->user();
+
+        $games = Event::query()
+            ->upcoming()
+            ->where(function ($query) use ($user): void {
+                $query->where('visibility', 'public')
+                    ->orWhere('user_id', $user->id)
+                    ->orWhereHas('participants', fn ($players) => $players->where('users.id', $user->id));
+            })
+            ->where(function ($query) use ($venue): void {
+                $query->where('place_id', $venue->google_place_id);
+
+                if ($venue->name !== '') {
+                    $query->orWhereRaw('lower(place_name) = ?', [mb_strtolower($venue->name)]);
+                }
+            })
+            ->orderBy('event_date')
+            ->limit(5)
+            ->get();
+
+        return response()->json([
+            'id' => $venue->id,
+            'name' => $venue->name,
+            'sports' => $venue->sportLabels(),
+            'address' => $card['address'] ?? null,
+            'rating' => $card['rating'] ?? null,
+            'rating_count' => $card['rating_count'] ?? null,
+            'open_now' => $card['open_now'] ?? null,
+            'hours' => $card['hours'] ?? [],
+            'phone' => $card['phone'] ?? null,
+            'website' => $card['website'] ?? null,
+            'maps_url' => $card['maps_url'] ?? null,
+            'photos' => $card['photos'] ?? [],
+            'games' => $games->map(fn (Event $event): array => [
+                'title' => $event->title,
+                'when' => $event->whenLabel(),
+                'url' => route('events.show', $event),
+            ])->values()->all(),
+        ]);
+    }
+
+    private function mapsKey(): string
+    {
+        $browser = trim((string) config('services.google.maps_browser_key'));
+
+        if ($browser !== '') {
+            return $browser;
+        }
+
+        return trim((string) config('services.google.places_key'));
+    }
+}

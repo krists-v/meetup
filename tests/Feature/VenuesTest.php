@@ -1,0 +1,364 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Event;
+use App\Models\User;
+use App\Models\Venue;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
+
+class VenuesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guest_sees_the_invite_and_no_map_key(): void
+    {
+        config([
+            'services.google.maps_browser_key' => 'browser-key-secret',
+            'services.google.places_key' => 'server-key-secret',
+        ]);
+        Venue::factory()->create(['name' => 'Secret Court']);
+        Http::preventStrayRequests();
+
+        $this->get(route('venues.index'))
+            ->assertOk()
+            ->assertSee('See every court in Riga')
+            ->assertSee('Create account')
+            ->assertSee('Log in')
+            ->assertSee('images/venues-map.svg')
+            ->assertSee(route('venues.index'))
+            ->assertDontSee('id="venues-map"', false)
+            ->assertDontSee('maps.googleapis.com')
+            ->assertDontSee('browser-key-secret')
+            ->assertDontSee('server-key-secret')
+            ->assertDontSee('Secret Court');
+    }
+
+    public function test_logged_in_user_sees_the_map_and_visible_courts(): void
+    {
+        config([
+            'services.google.maps_browser_key' => 'browser-key-secret',
+            'services.google.places_key' => 'server-key-secret',
+        ]);
+        $user = User::factory()->create();
+        Venue::factory()->create(['name' => 'Centre Court', 'sports' => ['tennis']]);
+        Venue::factory()->create(['name' => 'Hidden Club', 'is_visible' => false]);
+        Http::preventStrayRequests();
+
+        $this->actingAs($user)
+            ->get(route('venues.index'))
+            ->assertOk()
+            ->assertSee('id="venues-map"', false)
+            ->assertSee('maps.googleapis.com/maps/api/js?key=browser-key-secret', false)
+            ->assertSee('Centre Court')
+            ->assertSee('Every tennis and padel court in Riga.')
+            ->assertDontSee('See every court in Riga')
+            ->assertDontSee('Hidden Club')
+            ->assertDontSee('server-key-secret');
+    }
+
+    public function test_map_script_falls_back_to_the_places_key(): void
+    {
+        config([
+            'services.google.maps_browser_key' => '',
+            'services.google.places_key' => 'server-key-secret',
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('venues.index'))
+            ->assertOk()
+            ->assertSee('key=server-key-secret', false);
+    }
+
+    public function test_guest_cannot_open_a_venue_card(): void
+    {
+        $venue = Venue::factory()->create();
+        Http::preventStrayRequests();
+
+        $this->get(route('venues.details', $venue))->assertRedirect(route('login'));
+    }
+
+    public function test_hidden_venue_card_returns_404(): void
+    {
+        $venue = Venue::factory()->create(['is_visible' => false]);
+        Http::preventStrayRequests();
+
+        $this->actingAs(User::factory()->create())
+            ->getJson(route('venues.details', $venue))
+            ->assertNotFound();
+    }
+
+    public function test_venue_card_loads_live_details_and_three_photos(): void
+    {
+        config(['services.google.places_key' => 'server-key-secret']);
+        $user = User::factory()->create();
+        $venue = Venue::factory()->create([
+            'google_place_id' => 'ChIJpadelcourt',
+            'name' => 'Riga Padel Club',
+            'sports' => ['padel'],
+        ]);
+        Event::factory()->create([
+            'title' => 'Thursday padel',
+            'place_id' => 'ChIJpadelcourt',
+            'event_date' => now()->addDay(),
+        ]);
+        Event::factory()->private()->create([
+            'user_id' => $user->id,
+            'title' => 'My closed hit',
+            'place_id' => null,
+            'place_name' => 'Riga Padel Club',
+            'event_date' => now()->addDays(2),
+        ]);
+        Event::factory()->private()->create([
+            'title' => 'Private hit',
+            'place_id' => 'ChIJpadelcourt',
+            'event_date' => now()->addDays(3),
+        ]);
+
+        Http::fake([
+            'https://places.googleapis.com/v1/places/*/photos/*/media*' => function ($request) {
+                $this->assertStringContainsString('maxWidthPx=800', $request->url());
+                $this->assertStringContainsString('skipHttpRedirect=true', $request->url());
+
+                return Http::response([
+                    'photoUri' => 'https://photos.test/'.substr(md5($request->url()), 0, 8).'.jpg',
+                ]);
+            },
+            'https://places.googleapis.com/v1/places/*' => Http::response([
+                'formattedAddress' => 'Brivibas 1, Riga',
+                'rating' => 4.6,
+                'userRatingCount' => 12,
+                'regularOpeningHours' => [
+                    'openNow' => true,
+                    'weekdayDescriptions' => ['Monday: 8:00 – 22:00'],
+                ],
+                'nationalPhoneNumber' => '67 000 000',
+                'websiteUri' => 'https://club.test',
+                'googleMapsUri' => 'https://maps.google.com/?cid=1',
+                'photos' => [
+                    [
+                        'name' => 'places/ChIJpadelcourt/photos/One',
+                        'authorAttributions' => [[
+                            'displayName' => 'Anna Court',
+                            'uri' => 'https://maps.google.com/maps/contrib/1',
+                        ]],
+                    ],
+                    ['name' => 'places/ChIJpadelcourt/photos/Two', 'authorAttributions' => []],
+                    ['name' => 'places/ChIJpadelcourt/photos/Three', 'authorAttributions' => []],
+                    ['name' => 'places/ChIJpadelcourt/photos/Four', 'authorAttributions' => []],
+                ],
+            ]),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('venues.index'))
+            ->assertOk()
+            ->assertDontSee('photos.test')
+            ->assertDontSee('Brivibas 1, Riga');
+
+        Http::assertNothingSent();
+
+        $this->actingAs($user)
+            ->getJson(route('venues.details', $venue))
+            ->assertOk()
+            ->assertJsonPath('name', 'Riga Padel Club')
+            ->assertJsonPath('address', 'Brivibas 1, Riga')
+            ->assertJsonPath('rating', 4.6)
+            ->assertJsonPath('rating_count', 12)
+            ->assertJsonPath('open_now', true)
+            ->assertJsonPath('hours.0', 'Monday: 8:00 – 22:00')
+            ->assertJsonPath('phone', '67 000 000')
+            ->assertJsonPath('website', 'https://club.test')
+            ->assertJsonPath('maps_url', 'https://maps.google.com/?cid=1')
+            ->assertJsonCount(3, 'photos')
+            ->assertJsonPath('photos.0.authors.0.name', 'Anna Court')
+            ->assertJsonPath('photos.0.authors.0.uri', 'https://maps.google.com/maps/contrib/1')
+            ->assertJsonPath('games.0.title', 'Thursday padel')
+            ->assertJsonPath('games.1.title', 'My closed hit')
+            ->assertJsonCount(2, 'games');
+
+        $media = collect(Http::recorded())->filter(
+            fn (array $pair): bool => str_contains($pair[0]->url(), '/media'),
+        );
+
+        $this->assertCount(3, $media);
+        $this->assertFalse($media->contains(fn (array $pair): bool => str_contains($pair[0]->url(), '/photos/Four/')));
+        Http::assertSent(function ($request): bool {
+            $mask = $request->header('X-Goog-FieldMask')[0] ?? '';
+
+            return str_contains($request->url(), '/places/ChIJpadelcourt')
+                && ! str_contains($request->url(), '/media')
+                && str_contains($mask, 'photos')
+                && str_contains($mask, 'nationalPhoneNumber')
+                && str_contains($mask, 'formattedAddress');
+        });
+
+        $this->actingAs($user)->getJson(route('venues.details', $venue))->assertOk();
+        $this->assertCount(8, Http::recorded());
+
+        $this->assertFalse(Schema::hasColumn('venues', 'address'));
+        $this->assertFalse(Schema::hasColumn('venues', 'rating'));
+        $this->assertStringNotContainsString('photos.test', (string) json_encode($venue->fresh()?->getAttributes()));
+    }
+
+    public function test_non_admin_cannot_review_venues(): void
+    {
+        config(['ejam.admin_emails' => ['admin@ejam.test']]);
+        Venue::factory()->create();
+
+        $this->get(route('admin.venues.index'))->assertRedirect(route('login'));
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('admin.venues.index'))
+            ->assertForbidden();
+    }
+
+    public function test_admin_can_hide_and_show_a_venue(): void
+    {
+        config(['ejam.admin_emails' => ['admin@ejam.test']]);
+        $admin = User::factory()->create(['email' => 'Admin@ejam.test']);
+        $venue = Venue::factory()->create(['name' => 'Centre Court', 'is_visible' => true]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.venues.index'))
+            ->assertOk()
+            ->assertSee('Centre Court')
+            ->assertSee('Hide');
+
+        $this->actingAs($admin)
+            ->patch(route('admin.venues.update', $venue), ['is_visible' => '0'])
+            ->assertRedirect();
+
+        $this->assertFalse($venue->fresh()->is_visible);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.venues.update', $venue), ['is_visible' => '1'])
+            ->assertRedirect();
+
+        $this->assertTrue($venue->fresh()->is_visible);
+    }
+
+    public function test_import_upserts_venues_and_keeps_a_hidden_court_hidden(): void
+    {
+        config(['services.google.places_key' => 'server-key-secret']);
+
+        Http::fake(function ($request) {
+            $query = $request['textQuery'] ?? '';
+            $places = match ($query) {
+                'padel Riga' => [[
+                    'id' => 'ChIJpadelcourt',
+                    'displayName' => ['text' => 'Riga Padel Club'],
+                    'location' => ['latitude' => 56.95, 'longitude' => 24.10],
+                ]],
+                'tennis court Riga' => [[
+                    'id' => 'ChIJpadelcourt',
+                    'displayName' => ['text' => 'Riga Padel Club'],
+                    'location' => ['latitude' => 57.01, 'longitude' => 24.20],
+                ], [
+                    'id' => 'ChIJtenniscourt',
+                    'displayName' => ['text' => 'Centre Court'],
+                    'location' => ['latitude' => 56.97, 'longitude' => 24.12],
+                ]],
+                default => [],
+            };
+
+            return Http::response(['places' => $places]);
+        });
+
+        $this->artisan('venues:import-google')->assertSuccessful();
+
+        $this->assertSame(2, Venue::query()->count());
+        $club = Venue::query()->where('google_place_id', 'ChIJpadelcourt')->firstOrFail();
+        $this->assertSame(['padel', 'tennis'], $club->sports);
+        $this->assertEqualsWithDelta(56.95, (float) $club->lat, 0.0001);
+        $this->assertTrue($club->is_visible);
+
+        $club->forceFill([
+            'is_visible' => false,
+            'lat' => 11.1,
+            'coords_refreshed_at' => now(),
+        ])->save();
+
+        $this->artisan('venues:import-google')->assertSuccessful();
+
+        $club->refresh();
+        $this->assertFalse($club->is_visible);
+        $this->assertSame(['padel', 'tennis'], $club->sports);
+        $this->assertEqualsWithDelta(11.1, (float) $club->lat, 0.0001);
+        $this->assertSame(6, Http::recorded()->count());
+
+        Http::assertSent(function ($request): bool {
+            if (! str_contains($request->url(), 'searchText')) {
+                return false;
+            }
+
+            return ($request->header('X-Goog-FieldMask')[0] ?? '') === 'places.id,places.displayName,places.location';
+        });
+    }
+
+    public function test_import_exits_cleanly_when_the_places_key_is_missing(): void
+    {
+        config(['services.google.places_key' => '']);
+        Http::preventStrayRequests();
+
+        $this->artisan('venues:import-google')->assertSuccessful();
+        $this->assertSame(0, Venue::query()->count());
+    }
+
+    public function test_import_exits_cleanly_when_google_fails(): void
+    {
+        config(['services.google.places_key' => 'server-key-secret']);
+        Http::fake(['*' => Http::response([], 500)]);
+
+        $this->artisan('venues:import-google')->assertSuccessful();
+        $this->assertSame(0, Venue::query()->count());
+    }
+
+    public function test_refresh_updates_only_stale_coordinates(): void
+    {
+        config(['services.google.places_key' => 'server-key-secret']);
+        $stale = Venue::factory()->create([
+            'google_place_id' => 'ChIJstalevenue',
+            'lat' => 1,
+            'lng' => 2,
+            'coords_refreshed_at' => now()->subDays(31),
+        ]);
+        $fresh = Venue::factory()->create([
+            'google_place_id' => 'ChIJfreshvenue',
+            'lat' => 3,
+            'lng' => 4,
+            'coords_refreshed_at' => now()->subDays(5),
+        ]);
+        $broken = Venue::factory()->create([
+            'google_place_id' => 'ChIJbrokenvenue',
+            'lat' => 9,
+            'lng' => 8,
+            'coords_refreshed_at' => now()->subDays(40),
+        ]);
+
+        Http::fake(function ($request) {
+            if (str_contains($request->url(), 'ChIJbrokenvenue')) {
+                return Http::response([], 404);
+            }
+
+            return Http::response([
+                'location' => ['latitude' => 56.95, 'longitude' => 24.1],
+            ]);
+        });
+
+        $this->artisan('venues:refresh-coords')->assertSuccessful();
+
+        $this->assertEqualsWithDelta(56.95, (float) $stale->fresh()->lat, 0.0001);
+        $this->assertEqualsWithDelta(24.1, (float) $stale->fresh()->lng, 0.0001);
+        $this->assertTrue($stale->fresh()->coords_refreshed_at->greaterThan(now()->subMinute()));
+        $this->assertEqualsWithDelta(3.0, (float) $fresh->fresh()->lat, 0.0001);
+        $this->assertEqualsWithDelta(9.0, (float) $broken->fresh()->lat, 0.0001);
+        $this->assertSame(2, Http::recorded()->count());
+        Http::assertSent(function ($request): bool {
+            return ($request->header('X-Goog-FieldMask')[0] ?? '') === 'location';
+        });
+    }
+}

@@ -778,6 +778,128 @@ Alpine.data('installBanner', () => ({
     },
 }));
 
+Alpine.data('venuesBoard', (venues, base) => ({
+    venues,
+    base,
+    sport: 'all',
+    selected: null,
+    card: null,
+    loading: false,
+    failed: false,
+    map: null,
+    markers: [],
+    fitted: false,
+    init() {
+        document.addEventListener('ejam-venues-map', () => this.draw());
+
+        if (window.ejamVenuesMapLoaded) {
+            this.draw();
+        }
+    },
+    shown() {
+        return this.venues.filter((venue) => this.sport === 'all' || (venue.sports || []).includes(this.sport));
+    },
+    setSport(sport) {
+        this.sport = sport;
+        this.fitted = false;
+        this.draw();
+    },
+    draw() {
+        const maps = window.google && window.google.maps;
+        const box = this.$refs.map;
+
+        if (! maps || ! box) {
+            return;
+        }
+
+        if (! this.map) {
+            this.map = new maps.Map(box, {
+                center: { lat: 56.9496, lng: 24.1052 },
+                zoom: 12,
+                disableDefaultUI: true,
+                zoomControl: true,
+                clickableIcons: false,
+                styles: [
+                    { elementType: 'geometry', stylers: [{ color: '#f5f2eb' }] },
+                    { elementType: 'labels.text.fill', stylers: [{ color: '#191d19' }] },
+                    { elementType: 'labels.text.stroke', stylers: [{ color: '#f5f2eb' }] },
+                    { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#ffffff' }] },
+                    { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#e5e0d6' }] },
+                    { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#d7e4ea' }] },
+                    { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+                    { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+                    { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#e4ead4' }, { visibility: 'on' }] },
+                ],
+            });
+        }
+
+        this.markers.forEach((marker) => marker.setMap(null));
+        this.markers = [];
+        const bounds = new maps.LatLngBounds();
+
+        this.shown().forEach((venue) => {
+            const position = { lat: Number(venue.lat), lng: Number(venue.lng) };
+            const marker = new maps.Marker({
+                map: this.map,
+                position,
+                title: venue.name,
+                icon: {
+                    path: maps.SymbolPath.CIRCLE,
+                    scale: this.selected === venue.id ? 11 : 8,
+                    fillColor: '#E95735',
+                    fillOpacity: 1,
+                    strokeColor: '#ffffff',
+                    strokeWeight: 2,
+                },
+            });
+            marker.addListener('click', () => this.open(venue.id));
+            this.markers.push(marker);
+            bounds.extend(position);
+        });
+
+        if (this.fitted || this.markers.length === 0) {
+            return;
+        }
+
+        this.fitted = true;
+
+        if (this.markers.length === 1) {
+            this.map.setCenter(this.markers[0].getPosition());
+            this.map.setZoom(14);
+
+            return;
+        }
+
+        this.map.fitBounds(bounds, 48);
+    },
+    async open(id) {
+        this.selected = id;
+        this.loading = true;
+        this.failed = false;
+        this.card = null;
+        this.draw();
+
+        try {
+            const response = await fetch(`${this.base}/${id}/details`, {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            if (! response.ok) {
+                throw new Error('details');
+            }
+
+            this.card = await response.json();
+        } catch (error) {
+            this.failed = true;
+        } finally {
+            this.loading = false;
+        }
+    },
+}));
+
 Alpine.start();
 
 if ('serviceWorker' in navigator) {
