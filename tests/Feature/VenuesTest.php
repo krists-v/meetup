@@ -116,6 +116,10 @@ class VenuesTest extends TestCase
             ->assertSee('siteHost(card.website)', false)
             ->assertDontSee('venues-rail-live', false)
             ->assertDontSee('venues-rail-skel', false)
+            ->assertDontSee('venues-rail-pill-icon', false)
+            ->assertSee('aria-label="Close"', false)
+            ->assertSee('keydown.escape', false)
+            ->assertSee('clearSelection()', false)
             ->assertSee('aria-label="Previous places"', false)
             ->assertSee('aria-label="Next places"', false)
             ->assertDontSee('Hidden Shed');

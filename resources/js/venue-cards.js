@@ -14,6 +14,21 @@ export function farFromRiga(point, limitKm = 100) {
 }
 
 /**
+ * Zoom in to 13 only when the map is below 12. Otherwise keep the current level.
+ *
+ * @param {number} current
+ */
+export function nextFocusZoom(current) {
+    const zoom = Number(current);
+
+    if (! Number.isFinite(zoom) || zoom < 12) {
+        return 13;
+    }
+
+    return zoom;
+}
+
+/**
  * @param {{ lat: number, lng: number }} from
  * @param {{ lat: number, lng: number }} to
  */

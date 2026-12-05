@@ -2,8 +2,9 @@
     @auth
         <section
             class="venues-app"
-            :class="{ 'filters-shut': ! filtersOpen }"
+            :class="{ 'filters-shut': ! filtersOpen, 'place-open': phone && popupId }"
             x-data="venuesBoard({{ \Illuminate\Support\Js::from($pins) }}, @js(url('/venues')), @js($sportMarks))"
+            @keydown.escape.window="clearSelection()"
             aria-labelledby="venues-map-heading"
         >
             <h2 id="venues-map-heading" class="sr-only">Places to play in Riga</h2>
@@ -119,10 +120,7 @@
                                 <span class="venues-rail-copy">
                                     <span class="venues-rail-name" x-text="venue.name"></span>
                                     <span class="venues-rail-pills" x-show="venue.labels.length">
-                                        <span class="venues-rail-pill" :style="pillStyle(venue.sports[0])">
-                                            <span class="venues-rail-pill-icon" x-html="sportMark(venue.sports[0])"></span>
-                                            <span x-text="venue.labels[0]"></span>
-                                        </span>
+                                        <span class="venues-rail-pill" :style="pillStyle(venue.sports[0])" x-text="venue.labels[0]"></span>
                                         <span class="venues-rail-more" x-show="venue.labels.length > 1" x-text="'+' + (venue.labels.length - 1)"></span>
                                     </span>
                                     <span class="venues-rail-facts">
@@ -149,9 +147,15 @@
 
             <p class="venues-credit venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150">Places data © <a href="https://www.google.com/maps" target="_blank" rel="noopener">Google</a></p>
 
-            <div class="venues-popup bg-white/90" x-show="popupId && popupVenue()" x-cloak :style="popupStyle()" @click.stop>
+            <div class="venues-popup bg-white/90" x-show="popupId && popupVenue()" x-cloak :style="phone ? null : popupStyle()" @click.stop>
                 <template x-if="popupVenue()">
                     <div class="venues-popup-body">
+                        <div class="venues-popup-bar" @touchstart.passive="sheetStart($event)" @touchend="sheetEnd($event)">
+                            <span class="venues-popup-grab" aria-hidden="true"></span>
+                            <button type="button" class="venues-popup-x" @click="clearSelection()" aria-label="Close">
+                                <x-ui.icon name="x" class="h-4 w-4" />
+                            </button>
+                        </div>
                         <div class="venues-popup-shot" x-show="popupPhoto() || (loading && ! popupLive())">
                             <template x-if="popupPhoto()">
                                 <img class="venues-popup-photo" :src="popupPhoto()" alt="" width="290" height="140">
@@ -165,10 +169,7 @@
                         </div>
                         <h3 class="venues-popup-name" x-text="popupVenue().name"></h3>
                         <span class="venues-rail-pills" x-show="popupVenue().labels.length">
-                            <span class="venues-rail-pill" :style="pillStyle(popupVenue().sports[0])">
-                                <span class="venues-rail-pill-icon" x-html="sportMark(popupVenue().sports[0])"></span>
-                                <span x-text="popupVenue().labels[0]"></span>
-                            </span>
+                            <span class="venues-rail-pill" :style="pillStyle(popupVenue().sports[0])" x-text="popupVenue().labels[0]"></span>
                             <span class="venues-rail-more" x-show="popupVenue().labels.length > 1" x-text="'+' + (popupVenue().labels.length - 1)"></span>
                         </span>
                         <div class="venues-popup-meta" x-show="popupLive() || distance(popupVenue())">

@@ -1,7 +1,7 @@
 import './bootstrap';
 
 import Alpine from 'alpinejs';
-import { farFromRiga, kmBetween as kmBetweenPoints, nearestCards } from './venue-cards';
+import { farFromRiga, kmBetween as kmBetweenPoints, nearestCards, nextFocusZoom } from './venue-cards';
 
 window.Alpine = Alpine;
 
@@ -794,6 +794,9 @@ Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
     gamesOnly: false,
     filtersOpen: true,
     narrow: window.matchMedia('(max-width: 800px)').matches,
+    phone: window.matchMedia('(max-width: 767px)').matches,
+    savedView: null,
+    touchY: null,
     sheet: null,
     selected: null,
     hovered: null,
@@ -812,10 +815,14 @@ Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
     center: { lat: 56.9496, lng: 24.1052 },
     init() {
         const query = window.matchMedia('(max-width: 800px)');
+        const phoneQuery = window.matchMedia('(max-width: 767px)');
         const sync = () => {
             this.narrow = query.matches;
+            this.phone = phoneQuery.matches;
         };
         query.addEventListener('change', sync);
+        phoneQuery.addEventListener('change', sync);
+        this.$watch('phone', () => this.$nextTick(() => this.placePopup()));
         this.watchLocation();
         this.$watch('bounds', () => this.$nextTick(() => this.syncArrows()));
         this.$watch('userAt', () => this.$nextTick(() => this.syncArrows()));
@@ -833,6 +840,7 @@ Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
         window.addEventListener('resize', () => {
             this.syncArrows();
             this.syncFade();
+            this.placePopup();
         });
         this.$root.classList.add('is-ready');
         document.addEventListener('ejam-venues-map', () => this.boot());
@@ -900,17 +908,6 @@ Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
             };
         }, () => {}, { maximumAge: 60000, timeout: 8000 });
     },
-    referencePoint() {
-        if (this.userAt) {
-            return this.userAt;
-        }
-
-        if (this.map) {
-            return this.center;
-        }
-
-        return null;
-    },
     farAway() {
         return Boolean(this.userAt) && ! this.farDismissed && farFromRiga(this.userAt);
     },
@@ -918,17 +915,11 @@ Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
         this.farDismissed = true;
     },
     distance(venue) {
-        if (this.userAt && farFromRiga(this.userAt)) {
+        if (! this.userAt || farFromRiga(this.userAt) || ! venue || ! Number.isFinite(venue.lat) || ! Number.isFinite(venue.lng)) {
             return '';
         }
 
-        const from = this.referencePoint();
-
-        if (! from || ! Number.isFinite(venue.lat) || ! Number.isFinite(venue.lng)) {
-            return '';
-        }
-
-        const km = kmBetweenPoints(from, venue);
+        const km = kmBetweenPoints(this.userAt, venue);
 
         if (km < 1) {
             const meters = Math.round((km * 1000) / 10) * 10;
@@ -1102,6 +1093,7 @@ Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
     reset() {
         this.sports = [];
         this.gamesOnly = false;
+        this.clearSelection(false);
         this.refit();
     },
     refit() {
@@ -1166,6 +1158,7 @@ Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
         overlay.setMap(this.map);
         this.overlay = overlay;
 
+        this.map.addListener('click', () => this.clearSelection());
         this.map.addListener('idle', () => {
             const center = this.map.getCenter();
 
@@ -1365,15 +1358,71 @@ Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
         this.hovered = null;
         this.paintPins();
     },
+    clearSelection(restore = true) {
+        const view = restore ? this.savedView : null;
+
+        this.selected = null;
+        this.popupId = null;
+        this.card = null;
+        this.hovered = null;
+        this.loading = false;
+        this.failed = false;
+        this.detailsOpen = false;
+        this.savedView = null;
+        this.paintPins();
+
+        if (this.map && view && Number.isFinite(view.lat) && Number.isFinite(view.lng) && Number.isFinite(view.zoom)) {
+            this.map.setZoom(view.zoom);
+            this.map.panTo({ lat: view.lat, lng: view.lng });
+        }
+    },
+    sheetStart(event) {
+        if (! this.phone) {
+            return;
+        }
+
+        this.touchY = event.changedTouches[0]?.clientY ?? null;
+    },
+    sheetEnd(event) {
+        if (! this.phone || this.touchY === null) {
+            return;
+        }
+
+        const end = event.changedTouches[0]?.clientY ?? this.touchY;
+        const drop = end - this.touchY;
+        this.touchY = null;
+
+        if (drop > 56) {
+            this.clearSelection();
+        }
+    },
     focus(id) {
+        if (this.selected === id) {
+            this.clearSelection();
+
+            return;
+        }
+
+        if (this.selected === null && this.map && typeof this.map.getCenter === 'function') {
+            const center = this.map.getCenter();
+            const zoom = this.map.getZoom();
+
+            if (center && Number.isFinite(zoom)) {
+                this.savedView = { lat: center.lat(), lng: center.lng(), zoom };
+            }
+        }
+
         this.selected = id;
         this.popupId = id;
         this.hovered = id;
         const venue = this.venueById(id);
 
         if (this.map && venue) {
-            if ((this.map.getZoom() || 0) < 14) {
-                this.map.setZoom(14);
+            const zoom = this.map.getZoom();
+            const next = nextFocusZoom(zoom);
+
+            if (next !== zoom) {
+                this.map.setZoom(next);
             }
 
             this.map.panTo({ lat: Number(venue.lat), lng: Number(venue.lng) });

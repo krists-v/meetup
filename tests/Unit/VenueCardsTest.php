@@ -100,4 +100,34 @@ JS;
         $this->assertSame(0, proc_close($process), trim($error."\n".$output));
         $this->assertStringContainsString('ok', (string) $output);
     }
+
+    public function test_focus_zooms_in_only_when_the_map_is_below_twelve(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $code = <<<'JS'
+import { nextFocusZoom } from './resources/js/venue-cards.js';
+
+if (nextFocusZoom(11) !== 13 || nextFocusZoom(12) !== 12 || nextFocusZoom(16) !== 16) {
+    throw new Error('zoom');
+}
+
+console.log('ok');
+JS;
+
+        $process = proc_open(
+            ['node', '--input-type=module', '-e', $code],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+            $root,
+        );
+
+        $this->assertIsResource($process);
+        $output = stream_get_contents($pipes[1]);
+        $error = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+
+        $this->assertSame(0, proc_close($process), trim($error."\n".$output));
+        $this->assertStringContainsString('ok', (string) $output);
+    }
 }
