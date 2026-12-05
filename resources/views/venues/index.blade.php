@@ -104,7 +104,7 @@
                         <article
                             class="venues-rail-card"
                             :data-venue="venue.id"
-                            :class="selected === venue.id || hovered === venue.id ? 'is-on' : ''"
+                            :class="selected === venue.id ? 'is-on' : ''"
                             @mouseenter="hover(venue.id)"
                             @mouseleave="leave()"
                         >
@@ -112,7 +112,7 @@
                             <button type="button" class="venues-rail-open" @click="focus(venue.id)">
                                 <span class="venues-rail-photo" :style="markStyle(venue.sports[0])">
                                     <template x-if="venue.photo">
-                                        <img class="venues-rail-shot" :src="venue.photo" alt="" width="320" height="160" loading="lazy">
+                                        <img class="venues-rail-shot" :src="venue.photo" alt="" width="48" height="48" loading="lazy">
                                     </template>
                                     <span class="venues-rail-mark" x-show="! venue.photo" x-html="sportMark(venue.sports[0])"></span>
                                 </span>
