@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Event;
 use App\Models\User;
-use App\Support\SiteQr;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -38,16 +37,6 @@ class PwaTest extends TestCase
             ->assertSee($link, false);
     }
 
-    public function test_the_site_qr_is_inline_svg(): void
-    {
-        $svg = SiteQr::svg('https://ejam.test');
-
-        $this->assertStringStartsWith('<svg', $svg);
-        $this->assertStringContainsString('install-qr-svg', $svg);
-        $this->assertStringNotContainsString('chart.googleapis.com', $svg);
-        $this->assertStringNotContainsString('api.qrserver.com', $svg);
-    }
-
     public function test_the_install_banner_is_on_the_app_and_off_auth_pages(): void
     {
         $this->get(route('home'))
@@ -69,9 +58,11 @@ class PwaTest extends TestCase
             ->assertSee('Get the EJAM app')
             ->assertSee('Get the app')
             ->assertSee('data-install-menu', false)
-            ->assertSee('install-qr', false)
-            ->assertSee('Works on iPhone and Android')
-            ->assertSee('Add EJAM to your iPhone');
+            ->assertSee('Open games in one tap.')
+            ->assertSee('Add to Home Screen')
+            ->assertSee('Install')
+            ->assertDontSee('Works on iPhone and Android')
+            ->assertDontSee('install-qr', false);
     }
 
     public function test_hosting_or_joining_offers_the_app_card(): void

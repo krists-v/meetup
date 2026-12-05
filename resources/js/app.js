@@ -625,7 +625,24 @@ Alpine.data('sportPicker', (picked) => ({
 
 let deferredInstall = null;
 
+function installOnPhone() {
+    const ua = window.navigator.userAgent || '';
+    const touchMac = window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1;
+
+    return /iPhone|iPad|Android/i.test(ua) || touchMac;
+}
+
+document.querySelectorAll('[data-install-menu]').forEach((item) => {
+    if (! installOnPhone()) {
+        item.hidden = true;
+    }
+});
+
 window.addEventListener('beforeinstallprompt', (event) => {
+    if (! installOnPhone()) {
+        return;
+    }
+
     event.preventDefault();
     deferredInstall = event;
     document.dispatchEvent(new CustomEvent('ejam-install-ready'));
@@ -650,7 +667,7 @@ Alpine.data('installBanner', () => ({
         });
         this.watchToasts();
 
-        if (this.installed()) {
+        if (this.installed() || ! installOnPhone()) {
             return;
         }
 
@@ -675,13 +692,7 @@ Alpine.data('installBanner', () => ({
             return;
         }
 
-        if (/Android/i.test(window.navigator.userAgent || '')) {
-            this.kind = 'android';
-
-            return;
-        }
-
-        this.kind = 'desktop';
+        this.kind = 'android';
     },
     countVisit() {
         if (window.sessionStorage.getItem('ejam.visit.counted')) {
@@ -701,7 +712,7 @@ Alpine.data('installBanner', () => ({
         return dismissed > 0 && Date.now() - dismissed < 30 * 24 * 60 * 60 * 1000;
     },
     request(force) {
-        if (this.installed()) {
+        if (this.installed() || ! installOnPhone()) {
             return;
         }
 
@@ -717,7 +728,7 @@ Alpine.data('installBanner', () => ({
             return;
         }
 
-        if (! this.forced && this.kind === 'android' && ! deferredInstall) {
+        if (! this.forced && ! this.ios() && ! deferredInstall) {
             return;
         }
 
