@@ -969,6 +969,18 @@ Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
             return '';
         }
     },
+    siteHost(url) {
+        const safe = this.safeSite(url);
+
+        if (! safe) {
+            return '';
+        }
+
+        return new URL(safe).hostname.replace(/^www\./, '');
+    },
+    popupLive() {
+        return Boolean(this.card && this.card.id === this.popupId);
+    },
     queueCards() {
         window.clearTimeout(this.cardTimer);
         this.cardTimer = window.setTimeout(() => this.readBounds(), 200);
@@ -1333,7 +1345,12 @@ Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
             return;
         }
 
-        this.popupX = point.x;
+        const width = 290;
+        const limit = this.$refs.map ? this.$refs.map.clientWidth : 0;
+        const half = width / 2;
+        this.popupX = limit > width + 24
+            ? Math.min(Math.max(point.x, half + 12), limit - half - 12)
+            : point.x;
         this.popupY = point.y;
     },
     hover(id) {

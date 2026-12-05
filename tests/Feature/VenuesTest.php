@@ -85,7 +85,7 @@ class VenuesTest extends TestCase
         }
     }
 
-    public function test_every_visible_court_stays_on_the_map_and_the_selected_card_can_show_details(): void
+    public function test_every_visible_court_stays_on_the_map_and_the_pin_popup_shows_live_details(): void
     {
         $user = User::factory()->create();
 
@@ -106,10 +106,16 @@ class VenuesTest extends TestCase
             ->assertOk()
             ->assertSee('venue in cards()', false)
             ->assertSee('loading="lazy"', false)
-            ->assertSee('venues-rail-skel', false)
+            ->assertSee('venues-popup-name', false)
+            ->assertSee('Photo by', false)
+            ->assertSee('Open now', false)
+            ->assertSee('Closed now', false)
+            ->assertSee('gamesLabel(popupVenue().games)', false)
             ->assertSee('card.address', false)
             ->assertSee('telHref(card.phone)', false)
-            ->assertSee('aria-label="Website"', false)
+            ->assertSee('siteHost(card.website)', false)
+            ->assertDontSee('venues-rail-live', false)
+            ->assertDontSee('venues-rail-skel', false)
             ->assertSee('aria-label="Previous places"', false)
             ->assertSee('aria-label="Next places"', false)
             ->assertDontSee('Hidden Shed');

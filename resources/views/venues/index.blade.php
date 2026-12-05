@@ -137,23 +137,6 @@
                                     </span>
                                 </span>
                             </button>
-                            <span class="venues-rail-live" x-show="selected === venue.id">
-                                <span class="venues-rail-skel" x-show="loading && (! card || card.id !== venue.id)" aria-hidden="true">
-                                    <span></span>
-                                    <span></span>
-                                </span>
-                                <template x-if="card && card.id === venue.id">
-                                    <span class="venues-rail-live-body">
-                                        <span class="venues-rail-address" x-show="card.address" x-text="card.address"></span>
-                                        <span class="venues-rail-links">
-                                            <a class="venues-rail-phone" x-show="card.phone" :href="telHref(card.phone)" x-text="card.phone"></a>
-                                            <a class="venues-rail-site" x-show="safeSite(card.website)" :href="safeSite(card.website)" target="_blank" rel="noopener noreferrer" aria-label="Website">
-                                                <x-ui.icon name="globe" class="h-4 w-4" />
-                                            </a>
-                                        </span>
-                                    </span>
-                                </template>
-                            </span>
                             </div>
                         </article>
                     </template>
@@ -166,25 +149,76 @@
 
             <p class="venues-credit venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150">Places data © <a href="https://www.google.com/maps" target="_blank" rel="noopener">Google</a></p>
 
-            <div class="venues-popup venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150" x-show="popupId && popupVenue()" x-cloak :style="popupStyle()" @click.stop>
+            <div class="venues-popup bg-white/90" x-show="popupId && popupVenue()" x-cloak :style="popupStyle()" @click.stop>
                 <template x-if="popupVenue()">
-                    <div>
-                        <template x-if="popupPhoto()">
-                            <img class="venues-popup-photo" :src="popupPhoto()" alt="">
+                    <div class="venues-popup-body">
+                        <div class="venues-popup-shot" x-show="popupPhoto() || (loading && ! popupLive())">
+                            <template x-if="popupPhoto()">
+                                <img class="venues-popup-photo" :src="popupPhoto()" alt="" width="290" height="140">
+                            </template>
+                            <span class="venues-popup-skel" x-show="loading && ! popupPhoto()" aria-hidden="true"></span>
+                            <p class="venues-photo-by" x-show="popupAuthor()">
+                                Photo by
+                                <a x-show="popupAuthor() && popupAuthor().uri" :href="popupAuthor() ? popupAuthor().uri : '#'" target="_blank" rel="noopener" x-text="popupAuthor() ? popupAuthor().name : ''"></a>
+                                <span x-show="popupAuthor() && ! popupAuthor().uri" x-text="popupAuthor() ? popupAuthor().name : ''"></span>
+                            </p>
+                        </div>
+                        <h3 class="venues-popup-name" x-text="popupVenue().name"></h3>
+                        <span class="venues-rail-pills" x-show="popupVenue().labels.length">
+                            <span class="venues-rail-pill" :style="pillStyle(popupVenue().sports[0])">
+                                <span class="venues-rail-pill-icon" x-html="sportMark(popupVenue().sports[0])"></span>
+                                <span x-text="popupVenue().labels[0]"></span>
+                            </span>
+                            <span class="venues-rail-more" x-show="popupVenue().labels.length > 1" x-text="'+' + (popupVenue().labels.length - 1)"></span>
+                        </span>
+                        <div class="venues-popup-meta" x-show="popupLive() || distance(popupVenue())">
+                            <template x-if="popupLive()">
+                                <span class="venues-popup-live">
+                                    <span class="venues-popup-bit" x-show="card.rating !== null">
+                                        <x-ui.icon name="star" class="h-4 w-4" />
+                                        <span x-text="card.rating"></span>
+                                        <span class="venues-popup-muted" x-show="card.rating_count" x-text="'(' + card.rating_count + ')'"></span>
+                                    </span>
+                                    <span class="venues-popup-bit is-open" x-show="card.open_now === true">
+                                        <x-ui.icon name="clock" class="h-4 w-4" />
+                                        <span>Open now</span>
+                                    </span>
+                                    <span class="venues-popup-bit is-closed" x-show="card.open_now === false">
+                                        <x-ui.icon name="clock" class="h-4 w-4" />
+                                        <span>Closed now</span>
+                                    </span>
+                                </span>
+                            </template>
+                            <span class="venues-popup-bit" x-show="distance(popupVenue())">
+                                <x-ui.icon name="map-pin" class="h-4 w-4" />
+                                <span x-text="distance(popupVenue())"></span>
+                            </span>
+                        </div>
+                        <span class="venues-popup-lines" x-show="loading && ! popupLive()" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </span>
+                        <template x-if="popupLive()">
+                            <div class="venues-popup-contacts">
+                                <p class="venues-popup-row" x-show="card.address">
+                                    <x-ui.icon name="map-pin" class="h-4 w-4" />
+                                    <span class="venues-popup-address" x-text="card.address"></span>
+                                </p>
+                                <a class="venues-popup-row" x-show="card.phone" :href="telHref(card.phone)">
+                                    <x-ui.icon name="phone" class="h-4 w-4" />
+                                    <span x-text="card.phone"></span>
+                                </a>
+                                <a class="venues-popup-row" x-show="safeSite(card.website)" :href="safeSite(card.website)" target="_blank" rel="noopener noreferrer">
+                                    <x-ui.icon name="globe" class="h-4 w-4" />
+                                    <span x-text="siteHost(card.website)"></span>
+                                </a>
+                            </div>
                         </template>
-                        <p class="venues-photo-by" x-show="popupAuthor()">
-                            Photo by
-                            <a x-show="popupAuthor() && popupAuthor().uri" :href="popupAuthor() ? popupAuthor().uri : '#'" target="_blank" rel="noopener" x-text="popupAuthor() ? popupAuthor().name : ''"></a>
-                            <span x-show="popupAuthor() && ! popupAuthor().uri" x-text="popupAuthor() ? popupAuthor().name : ''"></span>
-                        </p>
-                        <h3 class="venues-card-name" x-text="popupVenue().name"></h3>
-                        <p class="venues-rail-meta" x-show="card && card.id === popupId && card.rating !== null">
-                            <span x-text="card.rating"></span><span x-show="card.rating_count" x-text="' · ' + card.rating_count + ' reviews'"></span>
-                        </p>
-                        <p class="venues-rail-meta" x-show="card && card.id === popupId && card.open_now === true">Open now</p>
-                        <p class="venues-rail-meta" x-show="card && card.id === popupId && card.open_now === false">Closed now</p>
-                        <p class="venues-rail-meta" x-show="loading">Loading this place.</p>
-                        <button type="button" class="venues-details-btn" @click="detailsOpen = true; sheet = null">Details</button>
+                        <div class="venues-popup-foot">
+                            <span class="venues-popup-games" x-text="gamesLabel(popupVenue().games)"></span>
+                            <button type="button" class="venues-details-btn" @click="detailsOpen = true; sheet = null">Details</button>
+                        </div>
                     </div>
                 </template>
             </div>
