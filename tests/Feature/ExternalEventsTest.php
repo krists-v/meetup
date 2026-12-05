@@ -92,6 +92,9 @@ class ExternalEventsTest extends TestCase
     {
         $this->get(route('events.board'))
             ->assertOk()
+            ->assertSee('PRO PADEL')
+            ->assertSee('images/marketing/padel.webp', false)
+            ->assertSee('Pro padel tournaments and rankings.')
             ->assertSee('No pro padel on yet.')
             ->assertSee("See what's on", false)
             ->assertDontSee('Pro padel this week')

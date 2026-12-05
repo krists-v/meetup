@@ -1,7 +1,13 @@
-<x-app-layout title="Events" description="Padel on this week, and a game in Riga if you want one.">
-    <div class="page-wrap page-stack pt-8">
-        <h1 class="font-display text-5xl font-normal uppercase leading-none tracking-tight text-ink">Events</h1>
+<x-app-layout title="Events" description="Pro padel tournaments and rankings.">
+    <x-ui.page-band
+        eyebrow="PRO PADEL"
+        title="Events"
+        subtitle="Pro padel tournaments and rankings."
+        photo="padel.webp"
+        sticker="WATCH|THIS"
+    />
 
+    <div class="page-wrap page-stack">
         @if ($hasProData)
             @include('partials.pro-padel')
 
