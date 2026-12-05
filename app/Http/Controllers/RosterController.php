@@ -40,6 +40,8 @@ class RosterController extends Controller
             'The host said you\'re in for '.$event->title.'.',
         ));
 
+        Event::retirePlayerCalls();
+
         return back()->with('status', 'They\'re in.');
     }
 
@@ -77,6 +79,7 @@ class RosterController extends Controller
             'attended' => null,
         ]);
         $event->promoteWaitlist();
+        Event::retirePlayerCalls();
 
         $user->notify(new PlayerNotice(
             $event,

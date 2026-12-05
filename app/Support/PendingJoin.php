@@ -74,6 +74,7 @@ class PendingJoin
             $event->participants()->syncWithoutDetaching([
                 $user->id => ['status' => 'going'],
             ]);
+            Event::retirePlayerCalls();
         }
 
         return redirect()

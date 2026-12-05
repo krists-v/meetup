@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Event;
 use App\Models\EventReminder;
 use App\Models\User;
+use App\Notifications\GameDayReminder;
 use App\Notifications\GameReminder;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -126,6 +127,58 @@ class GameReminderTest extends TestCase
         $this->assertSame(1, EventReminder::query()->count());
     }
 
+    public function test_a_day_before_reminder_is_sent_once_and_the_three_hour_one_still_follows(): void
+    {
+        Notification::fake();
+        $host = User::factory()->create(['name' => 'Alex Host']);
+        $player = User::factory()->create();
+        $quiet = User::factory()->create(['game_reminders' => false]);
+        $due = $this->game($host, now()->addHours(20));
+        $due->created_at = now()->subDays(3);
+        $due->save();
+        $due->participants()->attach($player->id, ['status' => 'going']);
+        $due->participants()->attach($quiet->id, ['status' => 'going']);
+
+        $late = $this->game($host, now()->addHours(20));
+        $late->participants()->attach($player->id, ['status' => 'going']);
+
+        $cancelled = $this->game($host, now()->addHours(18));
+        $cancelled->created_at = now()->subDays(3);
+        $cancelled->save();
+        $cancelled->participants()->attach($player->id, ['status' => 'going']);
+        $cancelled->delete();
+
+        $this->artisan('games:remind')->assertSuccessful();
+
+        Notification::assertSentTo($player, GameDayReminder::class, function (GameDayReminder $notice) use ($due, $player): bool {
+            $mail = $notice->toMail($player);
+
+            return $notice->event->is($due)
+                && $notice->sentence() === $due->title.' is tomorrow. '.$notice->whenLine()
+                && $mail->subject === $notice->sentence()
+                && $mail->actionText === 'See the game'
+                && $notice->toArray($player)['message'] === $notice->sentence();
+        });
+        Notification::assertSentToTimes($player, GameDayReminder::class, 1);
+        Notification::assertSentToTimes($host, GameDayReminder::class, 1);
+        Notification::assertNotSentTo($quiet, GameDayReminder::class);
+        $this->assertSame(2, EventReminder::query()->where('kind', '24h')->count());
+        $this->assertSame(0, EventReminder::query()->where('kind', '3h')->count());
+
+        $this->artisan('games:remind')->assertSuccessful();
+        Notification::assertSentToTimes($player, GameDayReminder::class, 1);
+
+        $late->event_date = now()->addDays(5);
+        $late->save();
+
+        $this->travelTo(now()->addHours(18));
+        $this->artisan('games:remind')->assertSuccessful();
+        Notification::assertSentToTimes($player, GameReminder::class, 1);
+        Notification::assertSentToTimes($player, GameDayReminder::class, 1);
+        $this->assertSame(1, EventReminder::query()->where('user_id', $player->id)->where('kind', '3h')->count());
+        $this->assertSame(1, EventReminder::query()->where('user_id', $player->id)->where('kind', '24h')->count());
+    }
+
     public function test_reminders_are_scheduled_every_minute(): void
     {
         $event = collect(app(Schedule::class)->events())
@@ -145,7 +198,7 @@ class GameReminderTest extends TestCase
             ->get(route('profile.edit'))
             ->assertOk()
             ->assertSee('Remind me before a game')
-            ->assertSee('About three hours before. You\'ll get the time, the place, and who\'s in.', false);
+            ->assertSee('The day before, then again about three hours before. You\'ll get the time, the place, and who\'s in.', false);
 
         $this->actingAs($user)
             ->patch(route('profile.update'), [

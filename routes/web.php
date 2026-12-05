@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventPhotoController;
@@ -37,6 +38,11 @@ Route::post('/events/{event}/join', [EventController::class, 'join'])
 
 Route::get('/events/{event}/calendar.ics', [EventController::class, 'calendar'])
     ->name('events.calendar');
+
+Route::get('/calendar/{token}.ics', [CalendarController::class, 'feed'])
+    ->where('token', '[A-Za-z0-9]{40}')
+    ->middleware('throttle:writes')
+    ->name('calendar.feed');
 
 Route::get('/invite/{token}', [EventController::class, 'invite'])
     ->middleware('throttle:writes')
@@ -76,6 +82,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/events/{event}/rsvp', [EventController::class, 'rsvp'])
         ->middleware('throttle:writes')
         ->name('events.rsvp');
+    Route::post('/events/{event}/player-call', [EventController::class, 'playerCall'])
+        ->middleware('throttle:writes')
+        ->name('events.player-call');
     Route::post('/events/{event}/repeat', [EventController::class, 'repeat'])
         ->middleware('throttle:writes')
         ->name('events.repeat');
@@ -112,6 +121,9 @@ Route::middleware('auth')->group(function () {
         ->name('notifications.read');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/profile/calendar', [ProfileController::class, 'resetCalendar'])
+        ->middleware('throttle:writes')
+        ->name('profile.calendar.reset');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });

@@ -3,6 +3,10 @@
 @php
     $tags = [];
 
+    if ($event->seekingPlayer()) {
+        $tags[] = ['label' => 'Need a player', 'tone' => 'warn'];
+    }
+
     if ($needs && ($more = $event->needsMoreLabel())) {
         $tags[] = ['label' => $more, 'tone' => 'warn'];
     }

@@ -15,6 +15,7 @@ class EventReminder extends Model
     protected $fillable = [
         'event_id',
         'user_id',
+        'kind',
         'sent_at',
     ];
 

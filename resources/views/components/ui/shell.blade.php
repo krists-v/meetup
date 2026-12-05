@@ -9,6 +9,10 @@
 
     <x-ui.footer />
 
+    @unless (request()->routeIs(['login', 'register', 'password.*', 'verification.*']))
+        @include('partials.install-prompt')
+    @endunless
+
     @auth
         <nav class="app-tabbar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas sm:hidden" style="padding-bottom: env(safe-area-inset-bottom)" aria-label="Mobile">
             <div class="relative grid grid-cols-3" x-data="motionIndicator" data-indicator="mobile-nav" data-indicator-mode="bar">

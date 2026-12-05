@@ -108,7 +108,7 @@ class SocialTest extends TestCase
             ->get(route('profile.edit'))
             ->assertOk()
             ->assertSee('id="favorite-football"', false)
-            ->assertSee('Sports you play')
+            ->assertSee('Your sports')
             ->assertSee(route('avatars.show', $user), false);
 
         $this->actingAs($user)->post(route('events.rsvp', $event), ['status' => 'going']);

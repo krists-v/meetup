@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -19,6 +20,7 @@ class ProfileController extends Controller
     public function edit(Request $request): View
     {
         $user = $request->user();
+        $user->ensureCalendarToken();
 
         return view('profile.edit', [
             'user' => $user,
@@ -96,6 +98,17 @@ class ProfileController extends Controller
             : Redirect::route('profile.edit');
 
         return $redirect->with('status', 'profile-updated');
+    }
+
+    public function resetCalendar(Request $request): RedirectResponse
+    {
+        do {
+            $token = Str::random(40);
+        } while ($request->user()->newQuery()->where('calendar_token', $token)->exists());
+
+        $request->user()->forceFill(['calendar_token' => $token])->save();
+
+        return Redirect::route('profile.edit')->with('status', 'Calendar link reset. The old one has stopped working.');
     }
 
     /**

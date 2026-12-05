@@ -9,7 +9,7 @@ class SendGameReminders extends Command
 {
     protected $signature = 'games:remind';
 
-    protected $description = 'Remind people about a game about three hours before it starts';
+    protected $description = 'Remind people about a game the day before, and again about three hours before it starts';
 
     public function handle(): int
     {

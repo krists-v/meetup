@@ -129,7 +129,7 @@ class EventController extends Controller
         $events = $bored
             ? collect()
             : OpenGames::withCards($filters->apply(Event::query()))
-                ->orderBy('event_date')
+                ->orderForFinder()
                 ->get();
 
         if (! $bored) {
@@ -307,6 +307,8 @@ class EventController extends Controller
             $event->promoteWaitlist();
         }
 
+        Event::retirePlayerCalls();
+
         return redirect()
             ->route('events.show', $event)
             ->with('status', 'Saved.');
@@ -317,7 +319,7 @@ class EventController extends Controller
         $this->authorize('update', $event);
         abort_if($event->isPoll(), 403);
 
-        $copy = $event->replicate(['invite_token']);
+        $copy = $event->replicate(['invite_token', 'needs_player']);
         $copy->event_date = $event->event_date->copy()->addDays(7);
         $copy->invite_token = null;
         $copy->save();
@@ -428,6 +430,8 @@ class EventController extends Controller
             $event->promoteWaitlist();
         }
 
+        Event::retirePlayerCalls();
+
         $message = 'Saved.';
         $joined = false;
 
@@ -439,6 +443,24 @@ class EventController extends Controller
         }
 
         return back()->with('status', $message)->with('joined', $joined);
+    }
+
+    public function playerCall(Request $request, Event $event): RedirectResponse
+    {
+        $this->authorize('update', $event);
+
+        $on = $request->boolean('needs_player');
+
+        if ($on && ! $event->canCallForPlayer()) {
+            return back()->withErrors([
+                'needs_player' => 'You can ask for a player when one or two spots are open and the game is still ahead.',
+            ]);
+        }
+
+        $event->needs_player = $on;
+        $event->save();
+
+        return back()->with('status', $on ? 'Need a player is on.' : 'Need a player is off.');
     }
 
     public function vote(Request $request, Event $event, EventTimeOption $option): RedirectResponse

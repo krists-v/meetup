@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Notifications\PromotedFromWaitlist;
 use App\Services\NominatimGeocoder;
 use Database\Factories\EventFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,10 +48,12 @@ class Event extends Model
         'photo_path',
         'price',
         'come_solo',
+        'needs_player',
     ];
 
     protected $attributes = [
         'come_solo' => true,
+        'needs_player' => false,
     ];
 
     protected $casts = [
@@ -58,6 +61,7 @@ class Event extends Model
         'max_participants' => 'integer',
         'price' => 'decimal:2',
         'come_solo' => 'boolean',
+        'needs_player' => 'boolean',
         'place_lat' => 'decimal:7',
         'place_lng' => 'decimal:7',
         'place_geocoded_at' => 'datetime',
@@ -291,6 +295,68 @@ class Event extends Model
         return ! $this->isPoll()
             && $this->max_participants !== null
             && $this->goingCount() >= $this->max_participants;
+    }
+
+    public function spotsShort(): ?int
+    {
+        if ($this->isPoll() || $this->max_participants === null) {
+            return null;
+        }
+
+        return $this->max_participants - $this->goingCount();
+    }
+
+    public function canCallForPlayer(): bool
+    {
+        $short = $this->spotsShort();
+
+        return $short !== null
+            && $this->event_date !== null
+            && $this->event_date->isFuture()
+            && $short >= 1
+            && $short <= 2;
+    }
+
+    public function seekingPlayer(): bool
+    {
+        return (bool) $this->needs_player && $this->canCallForPlayer();
+    }
+
+    public function playerCallText(): string
+    {
+        $short = max(1, (int) $this->spotsShort());
+        $when = $this->event_date->timezone((string) config('app.timezone'));
+        $day = $when->isToday() ? 'tonight' : ($when->isTomorrow() ? 'tomorrow' : $when->format('l'));
+
+        return 'We need '.$short.' more for '.mb_strtolower($this->sportLabel()).' '.$day.' '.$when->format('H:i').' at '.$this->location.' — join on EJAM: '.$this->shareUrl();
+    }
+
+    public static function retirePlayerCalls(): void
+    {
+        $ids = static::query()
+            ->where('needs_player', true)
+            ->withCount('goingParticipants')
+            ->get()
+            ->reject(fn (Event $event) => $event->canCallForPlayer())
+            ->modelKeys();
+
+        if ($ids !== []) {
+            static::query()->whereKey($ids)->update(['needs_player' => false]);
+        }
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     * @return Builder<Event>
+     */
+    public function scopeOrderForFinder($query)
+    {
+        return $query
+            ->orderByRaw(
+                'case when needs_player = 1 and event_date > ? and max_participants is not null and (max_participants - (select count(*) from event_user where event_user.event_id = events.id and event_user.status = ?)) between 1 and 2 then 0 else 1 end',
+                [now(), 'going'],
+            )
+            ->orderBy('event_date');
     }
 
     public function startsInLabel(): string

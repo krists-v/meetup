@@ -236,6 +236,35 @@
                     </div>
                 @endif
 
+                @if ($event->isCreator(auth()->user()) && $event->canCallForPlayer())
+                    <x-ui.card class="space-y-3">
+                        <form method="POST" action="{{ route('events.player-call', $event) }}">
+                            @csrf
+                            <input type="hidden" name="needs_player" value="{{ $event->seekingPlayer() ? '0' : '1' }}">
+                            <x-ui.button type="submit" variant="secondary" block aria-pressed="{{ $event->seekingPlayer() ? 'true' : 'false' }}">Need a player</x-ui.button>
+                        </form>
+                        <x-ui.error :messages="$errors->get('needs_player')" />
+                        @if ($event->seekingPlayer())
+                            <p class="text-base text-ink">{{ $event->playerCallText() }}</p>
+                            <x-ui.button type="button" variant="secondary" block data-copy-link="{{ $event->playerCallText() }}" aria-label="Copy">
+                                Copy
+                                <span data-copy-label hidden>Copied!</span>
+                            </x-ui.button>
+                            <x-ui.button
+                                type="button"
+                                variant="secondary"
+                                block
+                                data-native-share
+                                hidden
+                                data-share-title="{{ $event->title }}"
+                                data-share-text="{{ $event->playerCallText() }}"
+                                data-share-url=""
+                                aria-label="Share"
+                            >Share</x-ui.button>
+                        @endif
+                    </x-ui.card>
+                @endif
+
                 @if ($event->isCreator(auth()->user()))
                     <details class="game-manage">
                         <summary class="manage-summary">

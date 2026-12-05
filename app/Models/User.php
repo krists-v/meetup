@@ -12,6 +12,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
@@ -43,6 +44,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'calendar_token',
     ];
 
     /**
@@ -93,6 +95,61 @@ class User extends Authenticatable
         if (filled($this->avatar_path)) {
             Storage::disk('avatars')->delete($this->avatar_path);
         }
+    }
+
+    public function ensureCalendarToken(): string
+    {
+        if (is_string($this->calendar_token) && $this->calendar_token !== '') {
+            return $this->calendar_token;
+        }
+
+        do {
+            $token = Str::random(40);
+        } while (static::query()->where('calendar_token', $token)->exists());
+
+        $this->forceFill(['calendar_token' => $token])->save();
+
+        return $token;
+    }
+
+    public function calendarFeedUrl(): string
+    {
+        return route('calendar.feed', ['token' => $this->calendar_token]);
+    }
+
+    public function calendarWebcalUrl(): string
+    {
+        return (string) preg_replace('#^https?://#', 'webcal://', $this->calendarFeedUrl());
+    }
+
+    public function googleCalendarUrl(): string
+    {
+        return 'https://calendar.google.com/calendar/render?cid='.rawurlencode($this->calendarWebcalUrl());
+    }
+
+    /**
+     * Upcoming games, plus the last 30 days, that this person hosts or is in.
+     *
+     * @return Collection<int, Event>
+     */
+    public function calendarEvents(): Collection
+    {
+        return Event::query()
+            ->where('event_date', '>=', now()->subDays(30))
+            ->where(function ($query) {
+                $query->whereNull('schedule_type')
+                    ->orWhere('schedule_type', '!=', 'poll');
+            })
+            ->where(function ($query) {
+                $query->where('user_id', $this->id)
+                    ->orWhereHas('participants', function ($query) {
+                        $query->where('users.id', $this->id)
+                            ->where('event_user.status', 'going');
+                    });
+            })
+            ->orderBy('event_date')
+            ->orderBy('id')
+            ->get();
     }
 
     public function createdEvents(): HasMany

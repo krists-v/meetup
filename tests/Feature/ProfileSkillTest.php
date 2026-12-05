@@ -42,7 +42,9 @@ class ProfileSkillTest extends TestCase
             ->assertOk()
             ->assertSee('id="sport-level-padel-advanced"', false)
             ->assertSee('name="sport_levels[padel]"', false)
-            ->assertSee('Tap a sport. Add a level if you want. People see it when you show up.')
+            ->assertSee('Level is optional. Players see it on games you join.')
+            ->assertSee('Your sports')
+            ->assertSee('Add a sport')
             ->assertDontSee('No level');
 
         $this->assertMatchesRegularExpression('/id="sport-level-padel-advanced"[^>]*checked/', $page->getContent());

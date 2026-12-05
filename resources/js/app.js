@@ -584,59 +584,117 @@ Alpine.data('gameChat', (url) => ({
     },
 }));
 
-document.addEventListener('pointerdown', (event) => {
-    const radio = event.target;
+Alpine.data('sportPicker', (picked) => ({
+    picked: Array.isArray(picked) ? picked : [],
+    isPicked(value) {
+        return this.picked.includes(value);
+    },
+    add(value) {
+        if (this.isPicked(value)) {
+            return;
+        }
 
-    if (! (radio instanceof HTMLInputElement) || radio.type !== 'radio' || ! radio.closest('.skill-level')) {
-        return;
-    }
+        this.picked = [...this.picked, value];
+    },
+    remove(value) {
+        this.picked = this.picked.filter((item) => item !== value);
+        this.$root.querySelectorAll(`[data-sport="${value}"] input[type="radio"]`).forEach((radio) => {
+            radio.checked = false;
+            radio.dataset.wasChecked = '0';
+        });
+    },
+    arm(event) {
+        const radio = event.target.closest('label')?.querySelector('input[type="radio"]');
 
-    radio.dataset.wasChecked = radio.checked ? '1' : '0';
-}, true);
+        if (radio) {
+            radio.dataset.wasChecked = radio.checked ? '1' : '0';
+        }
+    },
+    clearIfSame(event) {
+        const radio = event.target.closest('label')?.querySelector('input[type="radio"]');
 
-document.addEventListener('click', (event) => {
-    const pick = event.target.closest?.('.skill-level .skill-pick');
+        if (! radio || radio.dataset.wasChecked !== '1') {
+            return;
+        }
 
-    if (! pick) {
-        return;
-    }
+        event.preventDefault();
+        radio.checked = false;
+        radio.dataset.wasChecked = '0';
+    },
+}));
 
-    const radio = pick.querySelector('input[type="radio"]');
+let deferredInstall = null;
 
-    if (! (radio instanceof HTMLInputElement)) {
-        return;
-    }
-
-    const alreadyOn = event.target === radio
-        ? radio.dataset.wasChecked === '1'
-        : radio.checked;
-
-    if (! alreadyOn) {
-        return;
-    }
-
+window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
-    radio.checked = false;
-    radio.dataset.wasChecked = '0';
+    deferredInstall = event;
+    document.dispatchEvent(new CustomEvent('ejam-install-ready'));
 });
 
-document.addEventListener('change', (event) => {
-    const input = event.target;
+Alpine.data('installBanner', () => ({
+    open: false,
+    mode: null,
+    init() {
+        const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-    if (! (input instanceof HTMLInputElement) || ! input.checked || ! input.closest('.skill-pick')) {
-        return;
-    }
+        if (standalone) {
+            return;
+        }
 
-    const icon = input.closest('.skill-pick')?.querySelector('.skill-check');
+        const dismissed = Number(window.localStorage.getItem('ejam.install.dismissedAt') || 0);
 
-    if (! icon) {
-        return;
-    }
+        if (dismissed > 0 && Date.now() - dismissed < 30 * 24 * 60 * 60 * 1000) {
+            return;
+        }
 
-    icon.classList.remove('motion-pop');
-    void icon.offsetWidth;
-    icon.classList.add('motion-pop');
-});
+        if (! window.sessionStorage.getItem('ejam.visit.counted')) {
+            const visits = Number(window.localStorage.getItem('ejam.visits') || 0) + 1;
+            window.localStorage.setItem('ejam.visits', String(visits));
+            window.sessionStorage.setItem('ejam.visit.counted', '1');
+        }
+
+        const reveal = () => {
+            if (Number(window.localStorage.getItem('ejam.visits') || 0) < 2) {
+                return;
+            }
+
+            if (deferredInstall) {
+                this.mode = 'install';
+                this.open = true;
+
+                return;
+            }
+
+            if (this.ios()) {
+                this.mode = 'ios';
+                this.open = true;
+            }
+        };
+
+        reveal();
+        document.addEventListener('ejam-install-ready', reveal);
+    },
+    ios() {
+        const ua = window.navigator.userAgent || '';
+        const touchMac = window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1;
+
+        return /iPhone|iPad/.test(ua) || touchMac;
+    },
+    async install() {
+        if (! deferredInstall) {
+            return;
+        }
+
+        deferredInstall.prompt();
+        await deferredInstall.userChoice;
+        deferredInstall = null;
+        this.open = false;
+    },
+    dismiss() {
+        window.localStorage.setItem('ejam.install.dismissedAt', String(Date.now()));
+        this.open = false;
+    },
+}));
 
 Alpine.start();
 

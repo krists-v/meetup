@@ -67,15 +67,23 @@ class SafetyTest extends TestCase
             ->assertOk()
             ->assertSee('Privacy')
             ->assertSee('not legal advice')
-            ->assertSee('Krists')
-            ->assertSee('delete your account')
+            ->assertSee('[COMPANY NAME]')
+            ->assertSee('[REG. NO.]')
+            ->assertSee('[ADDRESS]')
+            ->assertSee('[CONTACT EMAIL]')
+            ->assertSee('Last updated 5 December 2026')
+            ->assertSee('Latvian Data State Inspectorate')
+            ->assertSee('#rights', false)
             ->assertSee(config('app.contact_email'));
 
         $this->get(route('terms'))
             ->assertOk()
             ->assertSee('Terms')
             ->assertSee('not legal advice')
-            ->assertSee('Krists');
+            ->assertSee('[COMPANY NAME]')
+            ->assertSee('Last updated 5 December 2026')
+            ->assertSee('Latvia')
+            ->assertSee('#games', false);
 
         $this->get(route('register'))
             ->assertOk()

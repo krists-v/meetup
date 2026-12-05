@@ -43,6 +43,9 @@
             <span>{{ $event->location }}</span>
         </a>
         <div class="feature-chips">
+            @if ($event->seekingPlayer())
+                <x-ui.badge tone="warn">Need a player</x-ui.badge>
+            @endif
             <span class="feature-chip">{{ $event->levelLabel() }}</span>
             @if ($event->come_solo)
                 <span class="feature-chip">Come solo</span>

@@ -14,6 +14,14 @@ class GameCalendar
         return new self($event);
     }
 
+    /**
+     * @param  iterable<int, Event>  $events
+     */
+    public static function feed(iterable $events): string
+    {
+        return self::document($events, true);
+    }
+
     public function timezone(): string
     {
         return (string) config('app.timezone', 'Europe/Riga');
@@ -45,12 +53,14 @@ class GameCalendar
 
     public function ics(): string
     {
-        $timezone = $this->timezone();
-        $start = $this->startsAt()->format('Ymd\THis');
-        $end = $this->endsAt()->format('Ymd\THis');
-        $stamp = now()->utc()->format('Ymd\THis\Z');
-        $uid = 'event-'.$this->event->id.'-'.$this->event->invite_token.'@varza';
+        return self::document([$this->event], false);
+    }
 
+    /**
+     * @param  iterable<int, Event>  $events
+     */
+    private static function document(iterable $events, bool $linked): string
+    {
         $lines = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
@@ -59,27 +69,19 @@ class GameCalendar
             'METHOD:PUBLISH',
         ];
 
-        if ($timezone === 'Europe/Riga') {
-            array_push($lines, ...$this->rigaTimezone());
-            $startLine = 'DTSTART;TZID=Europe/Riga:'.$start;
-            $endLine = 'DTEND;TZID=Europe/Riga:'.$end;
-        } else {
-            $startLine = 'DTSTART:'.$this->startsAt()->utc()->format('Ymd\THis\Z');
-            $endLine = 'DTEND:'.$this->endsAt()->utc()->format('Ymd\THis\Z');
+        if ($linked) {
+            $lines[] = 'X-WR-CALNAME:EJAM';
         }
 
-        array_push($lines,
-            'BEGIN:VEVENT',
-            'UID:'.$uid,
-            'DTSTAMP:'.$stamp,
-            $startLine,
-            $endLine,
-            'SUMMARY:'.$this->escape($this->event->title),
-            'LOCATION:'.$this->escape((string) $this->event->location),
-            'DESCRIPTION:'.$this->escape($this->event->sportLabel().'. Come play.'),
-            'END:VEVENT',
-            'END:VCALENDAR',
-        );
+        if ((string) config('app.timezone', 'Europe/Riga') === 'Europe/Riga') {
+            array_push($lines, ...self::rigaTimezone());
+        }
+
+        foreach ($events as $event) {
+            array_push($lines, ...(new self($event))->veventLines($linked));
+        }
+
+        $lines[] = 'END:VCALENDAR';
 
         return implode("\r\n", $lines)."\r\n";
     }
@@ -87,7 +89,50 @@ class GameCalendar
     /**
      * @return list<string>
      */
-    private function rigaTimezone(): array
+    private function veventLines(bool $linked): array
+    {
+        $timezone = $this->timezone();
+        $start = $this->startsAt()->format('Ymd\THis');
+        $end = $this->endsAt()->format('Ymd\THis');
+        $description = $this->event->sportLabel().'. Come play.';
+        $url = $this->event->shareUrl();
+
+        if ($linked) {
+            $description .= ' '.$url;
+        }
+
+        if ($timezone === 'Europe/Riga') {
+            $startLine = 'DTSTART;TZID=Europe/Riga:'.$start;
+            $endLine = 'DTEND;TZID=Europe/Riga:'.$end;
+        } else {
+            $startLine = 'DTSTART:'.$this->startsAt()->utc()->format('Ymd\THis\Z');
+            $endLine = 'DTEND:'.$this->endsAt()->utc()->format('Ymd\THis\Z');
+        }
+
+        $lines = [
+            'BEGIN:VEVENT',
+            'UID:event-'.$this->event->id.'-'.$this->event->invite_token.'@varza',
+            'DTSTAMP:'.now()->utc()->format('Ymd\THis\Z'),
+            $startLine,
+            $endLine,
+            'SUMMARY:'.$this->escape($this->event->title),
+            'LOCATION:'.$this->escape((string) $this->event->location),
+            'DESCRIPTION:'.$this->escape($description),
+        ];
+
+        if ($linked) {
+            $lines[] = 'URL:'.$url;
+        }
+
+        $lines[] = 'END:VEVENT';
+
+        return $lines;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function rigaTimezone(): array
     {
         return [
             'BEGIN:VTIMEZONE',

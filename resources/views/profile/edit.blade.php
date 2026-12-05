@@ -69,11 +69,30 @@
                 <section class="step-card" aria-labelledby="reminders-heading">
                     <header class="step-head">
                         <h2 id="reminders-heading" class="font-display text-2xl font-normal uppercase text-ink">Reminders</h2>
-                        <p>About three hours before. You'll get the time, the place, and who's in.</p>
+                        <p>The day before, then again about three hours before. You'll get the time, the place, and who's in.</p>
                     </header>
                     <input type="hidden" name="game_reminders" value="0" form="profile-form">
                     <x-ui.checkbox id="game_reminders" form="profile-form" name="game_reminders" value="1" :checked="filter_var(old('game_reminders', $user->game_reminders), FILTER_VALIDATE_BOOLEAN)">Remind me before a game</x-ui.checkbox>
                     <x-ui.error :messages="$errors->get('game_reminders')" />
+                </section>
+
+                <section class="step-card" aria-labelledby="calendar-heading">
+                    <header class="step-head">
+                        <h2 id="calendar-heading" class="font-display text-2xl font-normal uppercase text-ink">Calendar</h2>
+                        <p>Your games, on the calendar you already use.</p>
+                    </header>
+                    <div class="space-y-2">
+                        <x-ui.button variant="secondary" :href="$user->googleCalendarUrl()" block>Add to Google Calendar</x-ui.button>
+                        <x-ui.button variant="secondary" :href="$user->calendarWebcalUrl()" block>Add to Apple Calendar</x-ui.button>
+                        <x-ui.button type="button" variant="secondary" block data-copy-link="{{ $user->calendarFeedUrl() }}" aria-label="Copy link">
+                            Copy link
+                            <span data-copy-label hidden>Copied!</span>
+                        </x-ui.button>
+                        <form method="POST" action="{{ route('profile.calendar.reset') }}" onsubmit="return confirm('Reset the calendar link? The old one will stop working.');">
+                            @csrf
+                            <x-ui.button type="submit" variant="secondary" block>Reset link</x-ui.button>
+                        </form>
+                    </div>
                 </section>
 
                 <section id="account" class="step-card">
