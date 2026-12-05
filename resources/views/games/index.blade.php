@@ -8,6 +8,10 @@
     />
 
     <div class="page-wrap page-stack">
+        @if ($showProPadel)
+            @include('partials.pro-padel')
+        @endif
+
         @include('games.partials.starting-soon')
 
         @include('games.partials.list')

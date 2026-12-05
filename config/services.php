@@ -44,4 +44,9 @@ return [
         'user_agent' => env('NOMINATIM_USER_AGENT', 'EJAM/1.0 (game map)'),
     ],
 
+    'padelapi' => [
+        'key' => env('PADEL_API_KEY'),
+        'url' => env('PADEL_API_URL', 'https://padelapi.org/api'),
+    ],
+
 ];

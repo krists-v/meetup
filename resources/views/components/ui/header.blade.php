@@ -7,6 +7,7 @@
             <a href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>Games</a>
             <a href="{{ route('my-games.index') }}" @if (request()->routeIs('my-games.index')) aria-current="page" @endif>My games</a>
             <a href="{{ route('games.index') }}" @if (request()->routeIs('games.index')) aria-current="page" @endif>What's on</a>
+            <a href="{{ route('events.board') }}" @if (request()->routeIs('events.board')) aria-current="page" @endif>Events</a>
         </nav>
         <div class="header-actions">
             <a class="header-cta" href="{{ route('events.create') }}">Start a game <x-ui.icon name="arrow-up-right" class="h-4 w-4" /></a>
@@ -27,6 +28,7 @@
     @else
         <nav class="main-nav" :class="{ 'nav-open': open }" aria-label="Primary">
             <a href="{{ route('games.index') }}" @click="open = false">Find a game</a>
+            <a href="{{ route('events.board') }}" @click="open = false">Events</a>
             <a href="{{ url('/#activities') }}" @click="open = false">Activities</a>
             <a href="{{ route('how-it-works') }}" @click="open = false">How it works</a>
             <a href="{{ url('/#faq') }}" @click="open = false">FAQ</a>

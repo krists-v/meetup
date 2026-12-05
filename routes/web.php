@@ -3,6 +3,7 @@
 use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventPhotoController;
 use App\Http\Controllers\MyGamesController;
@@ -26,6 +27,7 @@ Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::view('/terms', 'legal.terms')->name('terms');
 
 Route::get('/games', [EventController::class, 'index'])->name('games.index');
+Route::get('/events', DiscoverController::class)->name('events.board');
 Route::get('/bored', [EventController::class, 'bored'])->name('bored');
 
 Route::get('/avatars/{user}', [AvatarController::class, 'show'])->name('avatars.show');
