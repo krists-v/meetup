@@ -1,9 +1,13 @@
 @php
     $sports = collect($user->favorite_sports ?? [])
         ->filter(fn ($sport) => is_string($sport) && array_key_exists($sport, App\Models\Event::SPORTS))
-        ->map(fn ($sport) => App\Models\Event::SPORTS[$sport])
         ->values();
     $since = $user->created_at?->format('M Y');
+    $meta = collect([
+        filled($user->city) ? $user->city : null,
+        $since ? 'Member since '.$since : null,
+    ])->filter()->implode(' · ');
+    $attendance = $user->attendance();
 @endphp
 
 <x-app-layout title="You" description="This is the name people see when you show up.">
@@ -13,44 +17,67 @@
         x-on:change="if ($event.target.id === 'avatar' && $event.target.files[0]) preview = URL.createObjectURL($event.target.files[0])"
     >
         <header class="profile-card">
-            <div class="profile-cover" aria-hidden="true"></div>
-            <div class="profile-identity">
-                <div class="profile-avatar">
-                    <img x-show="preview !== ''" x-cloak :src="preview" alt="" class="profile-avatar-face">
-                    <div x-show="preview === ''">
-                        <x-ui.avatar :name="$user->name" :user="$user" size="profile" />
+            <div class="profile-cover" aria-hidden="true">
+                <span class="profile-blob profile-blob-a"></span>
+                <span class="profile-blob profile-blob-b"></span>
+                <span class="profile-blob profile-blob-c"></span>
+                <span class="profile-frost"></span>
+            </div>
+            <div class="profile-body">
+                <div class="profile-head">
+                    <div class="profile-avatar">
+                        <img x-show="preview !== ''" x-cloak :src="preview" alt="" class="profile-avatar-face">
+                        <div x-show="preview === ''">
+                            <x-ui.avatar :name="$user->name" :user="$user" size="profile" />
+                        </div>
+                        <label class="profile-camera">
+                            <input id="avatar" name="avatar" type="file" form="profile-form" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only">
+                            <x-ui.icon name="camera" class="h-5 w-5" />
+                            <span class="sr-only">Change photo</span>
+                        </label>
                     </div>
-                    <label class="profile-camera">
-                        <input id="avatar" name="avatar" type="file" form="profile-form" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only">
-                        <x-ui.icon name="camera" class="h-5 w-5" />
-                        <span class="sr-only">Change photo</span>
-                    </label>
-                </div>
-                <div class="profile-id">
-                    <h1 class="text-3xl font-bold text-ink">{{ $user->name }}</h1>
-                    <p class="text-base text-ink-muted">{{ $user->email }}</p>
-                    @if (filled($user->bio))
-                        <p class="profile-bio">{{ $user->bio }}</p>
-                    @endif
-                    <div class="profile-facts">
-                        <x-ui.badge tone="neutral" data-attendance="{{ $user->attendanceLabel() }}">{{ $user->attendanceLabel() }}</x-ui.badge>
-                        @foreach ($sports as $label)
-                            <span class="profile-chip">{{ $label }}</span>
-                        @endforeach
-                        @if (filled($user->city))
-                            <span class="profile-chip"><x-ui.icon name="map-pin" class="h-4 w-4" /> {{ $user->city }}</span>
+                    <div class="profile-id">
+                        <h1 class="text-3xl font-bold text-ink">{{ $user->name }}</h1>
+                        <p class="profile-email">{{ $user->email }}</p>
+                        @if ($meta !== '')
+                            <p class="profile-meta">{{ $meta }}</p>
                         @endif
-                        @if ($since)
-                            <span class="profile-chip">Since {{ $since }}</span>
+                        @if (filled($user->bio))
+                            <p class="profile-bio">{{ $user->bio }}</p>
                         @endif
-                        <span class="profile-chip">Hosted {{ $hostedCount }}</span>
-                        <span class="profile-chip">Played {{ $playedCount }}</span>
+                        @if ($user->avatarUrl())
+                            <x-ui.checkbox form="profile-form" name="remove_avatar" value="1" :checked="(bool) old('remove_avatar')">Remove photo</x-ui.checkbox>
+                        @endif
+                        <x-ui.error :messages="$errors->get('avatar')" />
                     </div>
-                    @if ($user->avatarUrl())
-                        <x-ui.checkbox form="profile-form" name="remove_avatar" value="1" :checked="(bool) old('remove_avatar')">Remove photo</x-ui.checkbox>
-                    @endif
-                    <x-ui.error :messages="$errors->get('avatar')" />
                 </div>
+                <div class="profile-stats">
+                    <div class="profile-stat" data-attendance="{{ $user->attendanceLabel() }}">
+                        <p class="profile-stat-value">{{ $attendance['showed'] }}/{{ $attendance['total'] }}</p>
+                        <p class="profile-stat-label">Show-up</p>
+                    </div>
+                    <div class="profile-stat">
+                        <p class="profile-stat-value">{{ $hostedCount }}</p>
+                        <p class="profile-stat-label">Hosted</p>
+                    </div>
+                    <div class="profile-stat">
+                        <p class="profile-stat-value">{{ $playedCount }}</p>
+                        <p class="profile-stat-label">Played</p>
+                    </div>
+                </div>
+                @if ($sports->isNotEmpty())
+                    <div class="profile-sports">
+                        <p class="profile-sports-label">Sports</p>
+                        <ul class="profile-sport-list">
+                            @foreach ($sports as $sport)
+                                <li class="profile-sport-chip">
+                                    <x-sport-icon :sport="$sport" />
+                                    <span>{{ \App\Models\Event::SPORTS[$sport] }}{{ $user->sportLevelLabel($sport) ? ' · '.$user->sportLevelLabel($sport) : '' }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
             </div>
         </header>
 
