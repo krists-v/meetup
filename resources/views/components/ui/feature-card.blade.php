@@ -23,7 +23,7 @@
 
 <article data-highlight="1" {{ $attributes->merge(['class' => 'feature-card']) }}>
     <a class="feature-media {{ $uploaded || $marketing ? '' : 'is-fallback' }}" href="{{ route('events.show', $event) }}" aria-label="View {{ $event->title }}">
-        <img src="{{ $src }}" alt="" />
+        <img src="{{ $src }}" alt="" width="640" height="360" />
         <x-ui.image-pill :label="$event->sportLabel()" />
         <x-ui.status-pill :event="$event" />
     </a>

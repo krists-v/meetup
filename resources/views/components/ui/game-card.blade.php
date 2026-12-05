@@ -5,7 +5,7 @@
 @else
 <article style="--vt-name: game-{{ $event->id }}" {{ $attributes->merge(['class' => 'game-card text-ink border-line bg-white shadow-card']) }}>
     <a class="game-photo" href="{{ route('events.show', $event) }}" aria-label="View {{ $event->title }}">
-        <img src="{{ $event->photoUrl() }}" alt="" />
+        <img src="{{ $event->photoUrl() }}" alt="" width="640" height="220" />
         <x-ui.image-pill :label="$event->sportLabel()" />
         <x-ui.status-pill :event="$event" />
         <span class="card-arrow" aria-hidden="true"><x-ui.icon name="arrow-up-right" class="h-4 w-4" /></span>

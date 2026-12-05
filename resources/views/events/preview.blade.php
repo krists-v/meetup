@@ -27,7 +27,7 @@
         @if ($event)
             <article class="game-top">
                 <div class="game-hero-photo">
-                    <img src="{{ $event->photoUrl($joinToken) }}" alt="{{ $event->sportLabel() }}" />
+                    <img src="{{ $event->photoUrl($joinToken) }}" alt="{{ $event->sportLabel() }}" width="1200" height="240" />
                     <x-ui.image-pill :label="$event->sportLabel()" />
                     <x-ui.status-pill :event="$event" />
                 </div>

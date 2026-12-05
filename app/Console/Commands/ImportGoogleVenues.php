@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Log;
 
 class ImportGoogleVenues extends Command
 {
-    protected $signature = 'venues:import-google';
+    protected $signature = 'venues:import-google {--if-empty : Import only when no venues are stored}';
 
     protected $description = 'Import Riga venues from Google Places';
 
@@ -37,6 +37,12 @@ class ImportGoogleVenues extends Command
 
     public function handle(GooglePlaces $places): int
     {
+        if ($this->option('if-empty') && Venue::query()->exists()) {
+            $this->info('Venues already imported.');
+
+            return self::SUCCESS;
+        }
+
         if (! $places->ready()) {
             Log::warning('GOOGLE_PLACES_API_KEY is missing. Skipping venues:import-google.');
             $this->warn('GOOGLE_PLACES_API_KEY is not set.');

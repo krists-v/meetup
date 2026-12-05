@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Venue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -37,7 +38,10 @@ class VenuesTest extends TestCase
             ->assertDontSee('server-key-secret')
             ->assertDontSee('Secret Court')
             ->assertSee('name="mobile-web-app-capable" content="yes"', false)
-            ->assertSee("location.pathname === '/venues'", false);
+            ->assertSee("location.pathname === '/venues'", false)
+            ->assertSee('fonts/anton-400.woff2', false)
+            ->assertSee('as="font"', false)
+            ->assertSee('fonts/dm-sans-700.woff2', false);
     }
 
     public function test_logged_in_user_sees_the_map_and_visible_courts(): void
@@ -328,6 +332,48 @@ class VenuesTest extends TestCase
 
             return ($request->header('X-Goog-FieldMask')[0] ?? '') === 'places.id,places.displayName,places.location';
         });
+    }
+
+    public function test_import_if_empty_skips_when_venues_exist(): void
+    {
+        config(['services.google.places_key' => 'server-key-secret']);
+        Venue::factory()->create(['name' => 'Kept Court', 'is_visible' => false]);
+        Http::preventStrayRequests();
+
+        $this->artisan('venues:import-google', ['--if-empty' => true])->assertSuccessful();
+
+        $this->assertSame(1, Venue::query()->count());
+        $this->assertFalse(Venue::query()->first()->is_visible);
+        Http::assertNothingSent();
+    }
+
+    public function test_import_if_empty_imports_when_the_table_is_empty(): void
+    {
+        config(['services.google.places_key' => 'server-key-secret']);
+        Http::fake(fn () => Http::response([
+            'places' => [[
+                'id' => 'ChIJemptyimport',
+                'displayName' => ['text' => 'New Court'],
+                'location' => ['latitude' => 56.95, 'longitude' => 24.1],
+            ]],
+        ]));
+
+        $this->artisan('venues:import-google', ['--if-empty' => true])->assertSuccessful();
+
+        $this->assertDatabaseHas('venues', [
+            'google_place_id' => 'ChIJemptyimport',
+            'is_visible' => true,
+        ]);
+    }
+
+    public function test_venue_import_runs_weekly_on_monday_morning(): void
+    {
+        $event = collect(Schedule::events())
+            ->first(fn ($scheduled) => str_contains((string) $scheduled->command, 'venues:import-google'));
+
+        $this->assertNotNull($event);
+        $this->assertSame('30 5 * * 1', $event->expression);
+        $this->assertSame('Europe/Riga', $event->timezone);
     }
 
     public function test_import_exits_cleanly_when_the_places_key_is_missing(): void

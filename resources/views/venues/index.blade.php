@@ -53,7 +53,7 @@
                         @mouseleave="leave()"
                         @click="focus(venue.id)"
                     >
-                        <img class="venues-rail-photo" :src="venue.image" alt="">
+                        <img class="venues-rail-photo" :src="venue.image" alt="" width="72" height="72">
                         <span class="venues-rail-copy">
                             <span class="venues-rail-name" x-text="venue.name"></span>
                             <span class="venues-rail-icons">
@@ -169,7 +169,7 @@
         </section>
     @else
         <section class="venues-app venues-lock" aria-labelledby="venues-invite-title">
-            <img src="{{ asset('images/venues-map.svg') }}" alt="" class="venues-lock-art">
+            <img src="{{ asset('images/venues-map.svg') }}" alt="" class="venues-lock-art" width="800" height="520">
             <div class="venues-lock-veil">
                 <div class="venues-invite">
                     <h2 id="venues-invite-title">See every court in Riga</h2>

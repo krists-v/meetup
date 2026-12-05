@@ -24,17 +24,16 @@ COPY . .
 
 RUN composer dump-autoload --optimize --no-dev --no-interaction
 
-FROM php:8.3-cli-bookworm
+FROM dunglas/frankenphp:1-php8.3-bookworm
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends libpq-dev libsqlite3-dev unzip \
-    && docker-php-ext-install pdo_pgsql pdo_sqlite \
-    && rm -rf /var/lib/apt/lists/*
+RUN install-php-extensions pdo_pgsql pdo_sqlite
 
 WORKDIR /app
 
 COPY --from=vendor /app /app
 COPY --from=frontend /app/public/build /app/public/build
+COPY docker/Caddyfile /etc/frankenphp/Caddyfile
+COPY docker/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
 COPY docker/entrypoint.sh /entrypoint.sh
 
 RUN chmod +x /entrypoint.sh \
@@ -51,4 +50,4 @@ ENV DB_CONNECTION=sqlite \
 
 EXPOSE 8000
 
-CMD ["/entrypoint.sh"]
+ENTRYPOINT ["/entrypoint.sh"]

@@ -40,7 +40,7 @@
             <div class="game-main">
                 <article class="game-hero-block">
                     <div class="game-hero-photo game-hero-compact">
-                        <img src="{{ $event->photoUrl() }}" alt="{{ $event->sportLabel() }}" />
+                        <img src="{{ $event->photoUrl() }}" alt="{{ $event->sportLabel() }}" width="1200" height="240" />
                         <x-ui.image-pill :label="$event->sportLabel()" />
                         <x-ui.status-pill :event="$event" />
                     </div>

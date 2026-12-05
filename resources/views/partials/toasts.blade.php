@@ -80,7 +80,7 @@
             </div>
         @endforeach
         @if ($more > 0)
-            <p class="toast-more" x-show="more > 0" x-text="'+' + more + ' more'">+{{ $more }} more</p>
+            <p class="toast-more" x-show="more > 0" x-cloak x-text="'+' + more + ' more'">+{{ $more }} more</p>
         @endif
     </div>
 @endif

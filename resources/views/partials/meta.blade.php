@@ -6,6 +6,9 @@
 @endphp
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="{{ asset('fonts/anton-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ asset('fonts/dm-sans-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ asset('fonts/dm-sans-700.woff2') }}" as="font" type="font/woff2" crossorigin>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>{{ $previewTitle }}</title>
 <meta name="description" content="{{ $previewDescription }}">

@@ -87,8 +87,8 @@ export default {
                 },
             },
             fontFamily: {
-                sans: ['"DM Sans"', ...defaultTheme.fontFamily.sans],
-                display: ['Anton', 'Impact', ...defaultTheme.fontFamily.sans],
+                sans: ['"DM Sans"', '"DM Sans Fallback"', ...defaultTheme.fontFamily.sans],
+                display: ['Anton', '"Anton Fallback"', 'Impact', ...defaultTheme.fontFamily.sans],
             },
             fontSize: {
                 xs: ['0.75rem', { lineHeight: '1rem' }],
