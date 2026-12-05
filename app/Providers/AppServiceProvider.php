@@ -141,9 +141,5 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('places', function (Request $request) {
             return Limit::perMinute(30)->by((string) ($request->user()?->id ?: $request->ip()));
         });
-
-        RateLimiter::for('google-admin', function (Request $request) {
-            return Limit::perMinute(5)->by((string) ($request->user()?->id ?: $request->ip()));
-        });
     }
 }

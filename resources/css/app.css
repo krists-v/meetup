@@ -2515,6 +2515,20 @@ body:has(.venues-app) { overflow: hidden; }
 .venues-text { min-height: 44px; font-size: 13px; font-weight: 800; color: rgb(var(--ink)); }
 .venues-count { margin: 0; font-size: 13px; font-weight: 800; }
 .venues-show { display: none; }
+.venues-rail-fade {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    height: min(440px, 52%);
+    pointer-events: none;
+    background: rgb(255 255 255 / 0.42);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 45%, black 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 45%, black 100%);
+}
 .venues-rail-wrap {
     position: absolute;
     right: 72px;
@@ -2528,6 +2542,7 @@ body:has(.venues-app) { overflow: hidden; }
     --venues-card-gap: 10px;
     display: flex;
     gap: var(--venues-card-gap);
+    padding-top: 12px;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
@@ -2567,21 +2582,28 @@ body:has(.venues-app) { overflow: hidden; }
     flex: 0 0 calc((100% - 4 * var(--venues-card-gap)) / 5);
     min-width: 240px;
     flex-direction: column;
-    gap: 0;
     scroll-snap-align: start;
     min-height: 0;
     padding: 0;
+    background: transparent;
+    text-align: start;
+}
+.venues-rail-face {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
     overflow: hidden;
     border-radius: 16px;
-    background: rgb(255 255 255 / 0.8);
-    text-align: start;
+    background: rgb(255 255 255 / 0.9);
     box-shadow: 0 10px 28px rgb(25 29 25 / 0.12);
+    transform: translateZ(0);
 }
 @media (prefers-reduced-motion: no-preference) {
-    .venues-rail-card { transition: transform 200ms ease-out, box-shadow 200ms ease-out; }
-    .venues-rail-card:hover { transform: translateY(-4px); }
+    .venues-rail-face { transition: transform 200ms ease-out, box-shadow 200ms ease-out; }
+    .venues-rail-card:hover .venues-rail-face { transform: translateY(-4px) translateZ(0); }
 }
-.venues-rail-card.is-on { box-shadow: 0 0 0 2px rgb(var(--orange)), 0 10px 28px rgb(25 29 25 / 0.12); }
+.venues-rail-card.is-on .venues-rail-face { box-shadow: 0 0 0 2px rgb(var(--orange)), 0 10px 28px rgb(25 29 25 / 0.12); }
 .venues-rail-open { display: flex; width: 100%; flex-direction: column; padding: 0; border: 0; background: transparent; color: inherit; text-align: start; }
 .venues-rail-photo { width: 100%; height: 160px; flex: none; object-fit: cover; border-radius: 16px 16px 0 0; }
 .venues-rail-copy { display: flex; min-width: 0; flex-direction: column; justify-content: center; gap: 8px; padding: 10px 12px 12px; }
@@ -2665,7 +2687,7 @@ body:has(.venues-app) { overflow: hidden; }
     position: absolute;
     left: calc(var(--venues-side-w) + 24px);
     bottom: 8px;
-    z-index: 3;
+    z-index: 4;
     margin: 0;
     padding: 2px 8px;
     border-radius: 999px;

@@ -23,17 +23,6 @@ class GooglePlaces
         'message' => null,
     ];
 
-    /**
-     * @var array{status: int|null, google_status: string|null, reason: string|null, message: string|null, places: int}
-     */
-    private array $lastSearch = [
-        'status' => null,
-        'google_status' => null,
-        'reason' => null,
-        'message' => null,
-        'places' => 0,
-    ];
-
     private const FIELD_MASK = 'id,displayName,formattedAddress,location,googleMapsUri,websiteUri,nationalPhoneNumber,regularOpeningHours,rating,userRatingCount';
 
     /**
@@ -143,7 +132,6 @@ class GooglePlaces
 
         if (! $this->enabled()) {
             $this->lastFailure['message'] = 'Places key is missing.';
-            $this->noteSearch(null, 0);
 
             return null;
         }
@@ -168,7 +156,6 @@ class GooglePlaces
                 ]);
         } catch (ConnectionException $exception) {
             $this->rememberFailure($exception);
-            $this->noteSearch(null, 0);
             $this->logFailure('Google venue search failed.', ['query' => $query]);
 
             return null;
@@ -176,14 +163,12 @@ class GooglePlaces
 
         if (! $response->successful()) {
             $this->rememberFailure($response);
-            $this->noteSearch($response->status(), 0);
             $this->logFailure('Google venue search failed.', ['query' => $query]);
 
             return null;
         }
 
         $places = $response->json('places');
-        $this->noteSearch($response->status(), is_array($places) ? count($places) : 0);
 
         if (! is_array($places)) {
             return [];
@@ -543,14 +528,6 @@ class GooglePlaces
         return $this->lastFailure;
     }
 
-    /**
-     * @return array{status: int|null, google_status: string|null, reason: string|null, message: string|null, places: int}
-     */
-    public function lastSearch(): array
-    {
-        return $this->lastSearch;
-    }
-
     private function clearFailure(): void
     {
         $this->lastFailure = [
@@ -584,17 +561,6 @@ class GooglePlaces
             'google_status' => $googleStatus,
             'reason' => $reason,
             'message' => $this->redact($message),
-        ];
-    }
-
-    private function noteSearch(?int $status, int $places): void
-    {
-        $this->lastSearch = [
-            'status' => $status,
-            'google_status' => $this->lastFailure['google_status'],
-            'reason' => $this->lastFailure['reason'],
-            'message' => $this->lastFailure['message'],
-            'places' => $places,
         ];
     }
 

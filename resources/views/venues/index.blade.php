@@ -88,19 +88,21 @@
                 </div>
             </aside>
 
-            <div class="venues-rail-wrap">
+            <div class="venues-rail-fade" x-ref="fade" aria-hidden="true"></div>
+            <div class="venues-rail-wrap" x-ref="railWrap">
                 <button type="button" class="venues-rail-arrow is-prev" aria-label="Previous places" disabled :disabled="! canPrev" @click="scrollCards(-1)">
                     <x-ui.icon name="chevron-left" class="h-5 w-5" />
                 </button>
                 <div class="venues-rail" x-ref="rail" aria-label="Places" @scroll.passive="syncArrows()">
                     <template x-for="venue in cards()" :key="venue.id">
                         <article
-                            class="venues-rail-card venues-glass bg-white/80 backdrop-blur-xl backdrop-saturate-150"
+                            class="venues-rail-card"
                             :data-venue="venue.id"
                             :class="selected === venue.id || hovered === venue.id ? 'is-on' : ''"
                             @mouseenter="hover(venue.id)"
                             @mouseleave="leave()"
                         >
+                            <div class="venues-rail-face bg-white/90">
                             <button type="button" class="venues-rail-open" @click="focus(venue.id)">
                                 <img class="venues-rail-photo" :src="venue.image" alt="" width="320" height="160" loading="lazy">
                                 <span class="venues-rail-copy">
@@ -141,6 +143,7 @@
                                     </span>
                                 </template>
                             </span>
+                            </div>
                         </article>
                     </template>
                     <p class="venues-empty venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150" x-show="cards().length === 0" x-cloak x-text="shown().length === 0 ? (venues.length === 0 ? 'No places on the map yet.' : 'No places for this filter.') : 'No places in this view.'"></p>
