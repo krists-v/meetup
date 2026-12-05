@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Console\Commands\ImportGoogleVenues;
 use App\Models\Event;
 use App\Models\User;
 use App\Models\Venue;
@@ -34,7 +35,9 @@ class VenuesTest extends TestCase
             ->assertDontSee('maps.googleapis.com')
             ->assertDontSee('browser-key-secret')
             ->assertDontSee('server-key-secret')
-            ->assertDontSee('Secret Court');
+            ->assertDontSee('Secret Court')
+            ->assertSee('name="mobile-web-app-capable" content="yes"', false)
+            ->assertSee("location.pathname === '/venues'", false);
     }
 
     public function test_logged_in_user_sees_the_map_and_visible_courts(): void
@@ -48,16 +51,30 @@ class VenuesTest extends TestCase
         Venue::factory()->create(['name' => 'Hidden Club', 'is_visible' => false]);
         Http::preventStrayRequests();
 
-        $this->actingAs($user)
+        $page = $this->actingAs($user)
             ->get(route('venues.index'))
             ->assertOk()
             ->assertSee('id="venues-map"', false)
             ->assertSee('maps.googleapis.com/maps/api/js?key=browser-key-secret', false)
             ->assertSee('Centre Court')
-            ->assertSee('Every tennis and padel court in Riga.')
+            ->assertSee('Places to play in Riga.')
+            ->assertSee('Has upcoming games')
+            ->assertSee('backdrop-blur-xl', false)
+            ->assertSee('tennis.webp')
+            ->assertDontSee('page-band', false)
             ->assertDontSee('See every court in Riga')
             ->assertDontSee('Hidden Club')
-            ->assertDontSee('server-key-secret');
+            ->assertDontSee('server-key-secret')
+            ->assertDontSee('images/sports/other.svg');
+
+        foreach (Event::SPORTS as $sport => $label) {
+            if ($sport === 'other') {
+                continue;
+            }
+
+            $page->assertSee($label);
+            $page->assertSee('images/sports/'.$sport.'.svg');
+        }
     }
 
     public function test_map_script_falls_back_to_the_places_key(): void
@@ -288,7 +305,21 @@ class VenuesTest extends TestCase
         $this->assertFalse($club->is_visible);
         $this->assertSame(['padel', 'tennis'], $club->sports);
         $this->assertEqualsWithDelta(11.1, (float) $club->lat, 0.0001);
-        $this->assertSame(6, Http::recorded()->count());
+        $this->assertSame(count(ImportGoogleVenues::QUERIES) * 2, Http::recorded()->count());
+
+        $tagged = array_values(ImportGoogleVenues::QUERIES);
+
+        foreach (array_keys(Event::SPORTS) as $sport) {
+            if ($sport === 'other') {
+                $this->assertNotContains($sport, $tagged);
+
+                continue;
+            }
+
+            $this->assertContains($sport, $tagged);
+        }
+
+        $this->assertNotContains('park Riga', array_keys(ImportGoogleVenues::QUERIES));
 
         Http::assertSent(function ($request): bool {
             if (! str_contains($request->url(), 'searchText')) {

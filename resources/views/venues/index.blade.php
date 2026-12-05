@@ -1,114 +1,161 @@
-<x-app-layout title="Venues" description="Every tennis and padel court in Riga.">
-    <x-ui.page-band
-        eyebrow="NEAR YOU"
-        title="Venues"
-        subtitle="Every tennis and padel court in Riga."
-        photo="tennis.webp"
-        sticker="FIND|A COURT"
-    />
+<x-app-layout title="Venues" description="Places to play in Riga.">
+    @auth
+        <section
+            class="venues-app"
+            x-data="venuesBoard({{ \Illuminate\Support\Js::from($pins) }}, @js(url('/venues')))"
+            aria-labelledby="venues-map-heading"
+        >
+            <h2 id="venues-map-heading" class="sr-only">Places to play in Riga</h2>
+            <div id="venues-map" class="venues-map" x-ref="map" role="region" aria-label="Map of places"></div>
+            @if ($mapsKey === '')
+                <p class="venues-missing">The map isn't set up yet.</p>
+            @endif
 
-    <div class="page-wrap page-stack">
-        @auth
-            <section
-                class="venues-board"
-                x-data="venuesBoard({{ \Illuminate\Support\Js::from($pins) }}, @js(url('/venues')))"
-                aria-labelledby="venues-map-heading"
-            >
-                <h2 id="venues-map-heading" class="sr-only">Courts in Riga</h2>
+            <button type="button" class="venues-filters-btn venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150" @click="sheet = 'filters'">Filters</button>
 
-                <div class="venues-filters" role="group" aria-label="Sport">
-                    <button type="button" class="choice-pill" :class="sport === 'all' ? 'is-selected' : ''" :aria-pressed="(sport === 'all').toString()" @click="setSport('all')">All</button>
-                    <button type="button" class="choice-pill" :class="sport === 'tennis' ? 'is-selected' : ''" :aria-pressed="(sport === 'tennis').toString()" @click="setSport('tennis')">Tennis</button>
-                    <button type="button" class="choice-pill" :class="sport === 'padel' ? 'is-selected' : ''" :aria-pressed="(sport === 'padel').toString()" @click="setSport('padel')">Padel</button>
+            <aside class="venues-side venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150" :class="{ 'is-shut': ! filtersOpen, 'is-sheet': sheet === 'filters' }" aria-label="Filters">
+                <div class="venues-side-bar">
+                    <button type="button" class="venues-text" @click="filtersOpen = ! filtersOpen" x-text="filtersOpen ? 'Hide filters' : 'Filters'"></button>
+                    <button type="button" class="venues-text venues-sheet-close" @click="sheet = null">Close</button>
                 </div>
-
-                <div class="venues-layout">
-                    <div>
-                        <div id="venues-map" class="venues-map" x-ref="map" role="region" aria-label="Map of courts"></div>
-                        @if ($mapsKey === '')
-                            <p class="mt-3 text-sm text-ink-muted">The map isn't set up yet.</p>
-                        @endif
-                        <p class="venues-credit">Places data © <a href="https://www.google.com/maps" target="_blank" rel="noopener">Google</a></p>
+                <div class="venues-side-body" x-show="filtersOpen || sheet === 'filters'">
+                    <p class="venues-kicker">Sport</p>
+                    <div class="venues-sports" role="group" aria-label="Sport">
+                        @foreach ($sports as $sport)
+                            <button
+                                type="button"
+                                class="venues-sport"
+                                @click="toggleSport('{{ $sport['id'] }}')"
+                                :aria-pressed="sports.includes('{{ $sport['id'] }}').toString()"
+                                :class="sports.includes('{{ $sport['id'] }}') ? 'is-selected' : ''"
+                            >
+                                <img src="{{ $sport['icon'] }}" alt="">
+                                {{ $sport['label'] }}
+                            </button>
+                        @endforeach
                     </div>
+                    <button type="button" class="venues-toggle" :aria-pressed="gamesOnly.toString()" :class="gamesOnly ? 'is-selected' : ''" @click="toggleGames()">Has upcoming games</button>
+                    <div class="venues-side-foot">
+                        <button type="button" class="venues-text" @click="reset()">Reset</button>
+                        <p class="venues-count" x-text="countLabel()"></p>
+                    </div>
+                </div>
+            </aside>
 
-                    <div class="venues-side">
-                        <ul class="venues-list">
-                            <template x-for="venue in shown()" :key="venue.id">
-                                <li>
-                                    <button type="button" class="venues-row" :aria-current="selected === venue.id ? 'true' : 'false'" @click="open(venue.id)">
-                                        <span class="venues-row-name" x-text="venue.name"></span>
-                                        <span class="venues-row-sports" x-text="venue.labels.join(' · ')"></span>
-                                    </button>
-                                </li>
+            <div class="venues-rail" x-ref="rail" aria-label="Places">
+                <template x-for="venue in shown()" :key="venue.id">
+                    <button
+                        type="button"
+                        class="venues-rail-card venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150"
+                        :data-venue="venue.id"
+                        :class="selected === venue.id || hovered === venue.id ? 'is-on' : ''"
+                        @mouseenter="hover(venue.id)"
+                        @mouseleave="leave()"
+                        @click="focus(venue.id)"
+                    >
+                        <img class="venues-rail-photo" :src="venue.image" alt="">
+                        <span class="venues-rail-copy">
+                            <span class="venues-rail-name" x-text="venue.name"></span>
+                            <span class="venues-rail-icons">
+                                <template x-for="icon in venue.icons" :key="icon">
+                                    <img :src="icon" alt="">
+                                </template>
+                            </span>
+                            <span class="venues-rail-meta" x-text="distance(venue) + ' · ' + gamesLabel(venue.games)"></span>
+                        </span>
+                    </button>
+                </template>
+                <p class="venues-empty venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150" x-show="shown().length === 0" x-cloak x-text="venues.length === 0 ? 'No places on the map yet.' : 'No places for this filter.'"></p>
+            </div>
+
+            <p class="venues-credit venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150">Places data © <a href="https://www.google.com/maps" target="_blank" rel="noopener">Google</a></p>
+
+            <div class="venues-popup venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150" x-show="popupId && popupVenue()" x-cloak :style="popupStyle()" @click.stop>
+                <template x-if="popupVenue()">
+                    <div>
+                        <template x-if="popupPhoto()">
+                            <img class="venues-popup-photo" :src="popupPhoto()" alt="">
+                        </template>
+                        <p class="venues-photo-by" x-show="popupAuthor()">
+                            Photo by
+                            <a x-show="popupAuthor() && popupAuthor().uri" :href="popupAuthor() ? popupAuthor().uri : '#'" target="_blank" rel="noopener" x-text="popupAuthor() ? popupAuthor().name : ''"></a>
+                            <span x-show="popupAuthor() && ! popupAuthor().uri" x-text="popupAuthor() ? popupAuthor().name : ''"></span>
+                        </p>
+                        <h3 class="venues-card-name" x-text="popupVenue().name"></h3>
+                        <p class="venues-rail-meta" x-show="card && card.id === popupId && card.rating !== null">
+                            <span x-text="card.rating"></span><span x-show="card.rating_count" x-text="' · ' + card.rating_count + ' reviews'"></span>
+                        </p>
+                        <p class="venues-rail-meta" x-show="card && card.id === popupId && card.open_now === true">Open now</p>
+                        <p class="venues-rail-meta" x-show="card && card.id === popupId && card.open_now === false">Closed now</p>
+                        <p class="venues-rail-meta" x-show="loading">Loading this place.</p>
+                        <button type="button" class="venues-details-btn" @click="detailsOpen = true; sheet = null">Details</button>
+                    </div>
+                </template>
+            </div>
+
+            <article class="venues-details venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150" x-show="detailsOpen" x-cloak aria-label="Place details">
+                <button type="button" class="venues-text" @click="detailsOpen = false">Close</button>
+                <p x-show="loading">Loading this place.</p>
+                <p x-show="failed && ! loading">Place details aren't loading. Try again.</p>
+                <template x-if="card">
+                    <div>
+                        <div class="venues-photos" x-show="card.photos.length" tabindex="0" aria-label="Photos">
+                            <template x-for="photo in card.photos" :key="photo.uri">
+                                <figure>
+                                    <img :src="photo.uri" alt="">
+                                    <figcaption>
+                                        <template x-for="author in photo.authors" :key="author.name">
+                                            <span>
+                                                Photo by
+                                                <a x-show="author.uri" :href="author.uri" target="_blank" rel="noopener" x-text="author.name"></a>
+                                                <span x-show="! author.uri" x-text="author.name"></span>
+                                            </span>
+                                        </template>
+                                    </figcaption>
+                                </figure>
+                            </template>
+                        </div>
+                        <h3 class="venues-card-name" x-text="card.name"></h3>
+                        <p class="venues-rail-meta" x-text="card.sports.join(' · ')"></p>
+                        <p class="venues-fact" x-show="card.rating !== null">
+                            <x-ui.icon name="star" class="h-5 w-5 text-ink-faint" />
+                            <span><span x-text="card.rating"></span><span x-show="card.rating_count" x-text="' · ' + card.rating_count + ' reviews'"></span></span>
+                        </p>
+                        <p class="venues-fact" x-show="card.open_now === true"><x-ui.icon name="clock" class="h-5 w-5 text-ink-faint" /><span>Open now</span></p>
+                        <p class="venues-fact" x-show="card.open_now === false"><x-ui.icon name="clock" class="h-5 w-5 text-ink-faint" /><span>Closed now</span></p>
+                        <ul class="venues-hours" x-show="card.hours.length">
+                            <template x-for="line in card.hours" :key="line">
+                                <li x-text="line"></li>
                             </template>
                         </ul>
-                        <p class="text-sm text-ink-muted" x-show="shown().length === 0" x-cloak x-text="venues.length === 0 ? 'No courts on the map yet.' : 'No courts for this sport.'"></p>
-
-                        <article class="venues-card" x-show="loading || failed || card" x-cloak>
-                            <p x-show="loading">Loading this court.</p>
-                            <p x-show="failed && ! loading">Court details aren't loading. Try again.</p>
-                            <template x-if="card">
-                                <div>
-                                    <div class="venues-photos" x-show="card.photos.length" tabindex="0" aria-label="Photos">
-                                        <template x-for="photo in card.photos" :key="photo.uri">
-                                            <figure>
-                                                <img :src="photo.uri" alt="">
-                                                <figcaption>
-                                                    <template x-for="author in photo.authors" :key="author.name">
-                                                        <span>
-                                                            Photo by
-                                                            <a x-show="author.uri" :href="author.uri" target="_blank" rel="noopener" x-text="author.name"></a>
-                                                            <span x-show="! author.uri" x-text="author.name"></span>
-                                                        </span>
-                                                    </template>
-                                                </figcaption>
-                                            </figure>
-                                        </template>
-                                    </div>
-                                    <h3 class="venues-card-name" x-text="card.name"></h3>
-                                    <p class="venues-row-sports" x-text="card.sports.join(' · ')"></p>
-                                    <p class="venues-fact" x-show="card.rating !== null">
-                                        <x-ui.icon name="star" class="h-5 w-5 text-ink-faint" />
-                                        <span><span x-text="card.rating"></span><span x-show="card.rating_count" x-text="' · ' + card.rating_count + ' reviews'"></span></span>
-                                    </p>
-                                    <p class="venues-fact" x-show="card.open_now === true"><x-ui.icon name="clock" class="h-5 w-5 text-ink-faint" /><span>Open now</span></p>
-                                    <p class="venues-fact" x-show="card.open_now === false"><x-ui.icon name="clock" class="h-5 w-5 text-ink-faint" /><span>Closed now</span></p>
-                                    <ul class="venues-hours" x-show="card.hours.length">
-                                        <template x-for="line in card.hours" :key="line">
-                                            <li x-text="line"></li>
-                                        </template>
-                                    </ul>
-                                    <p class="venues-fact" x-show="card.address">
-                                        <x-ui.icon name="map-pin" class="h-5 w-5 text-ink-faint" />
-                                        <span x-text="card.address"></span>
-                                    </p>
-                                    <a class="venues-fact" x-show="card.phone" :href="'tel:' + card.phone.split(' ').join('')">
-                                        <x-ui.icon name="link" class="h-5 w-5 text-ink-faint" />
-                                        <span x-text="card.phone"></span>
-                                    </a>
-                                    <a class="venues-fact" x-show="card.website" :href="card.website" target="_blank" rel="noopener">
-                                        <x-ui.icon name="link" class="h-5 w-5 text-ink-faint" />
-                                        <span x-text="card.website.replace('https://', '').replace('http://', '').split('/')[0]"></span>
-                                    </a>
-                                    <a class="venues-directions" x-show="card.maps_url" :href="card.maps_url" target="_blank" rel="noopener">Directions</a>
-                                    <div x-show="card.games.length">
-                                        <h4 class="venues-games-title">Coming up</h4>
-                                        <ul class="venues-games">
-                                            <template x-for="game in card.games" :key="game.url">
-                                                <li>
-                                                    <a :href="game.url" x-text="game.title"></a>
-                                                    <span x-text="game.when"></span>
-                                                </li>
-                                            </template>
-                                        </ul>
-                                    </div>
-                                    <p class="venues-credit">Places data © <a href="https://www.google.com/maps" target="_blank" rel="noopener">Google</a></p>
-                                </div>
-                            </template>
-                        </article>
+                        <p class="venues-fact" x-show="card.address">
+                            <x-ui.icon name="map-pin" class="h-5 w-5 text-ink-faint" />
+                            <span x-text="card.address"></span>
+                        </p>
+                        <a class="venues-fact" x-show="card.phone" :href="'tel:' + card.phone.split(' ').join('')">
+                            <x-ui.icon name="link" class="h-5 w-5 text-ink-faint" />
+                            <span x-text="card.phone"></span>
+                        </a>
+                        <a class="venues-fact" x-show="card.website" :href="card.website" target="_blank" rel="noopener">
+                            <x-ui.icon name="link" class="h-5 w-5 text-ink-faint" />
+                            <span x-text="card.website.replace('https://', '').replace('http://', '').split('/')[0]"></span>
+                        </a>
+                        <a class="venues-directions" x-show="card.maps_url" :href="card.maps_url" target="_blank" rel="noopener">Directions</a>
+                        <div x-show="card.games.length">
+                            <h4 class="venues-games-title">Coming up</h4>
+                            <ul class="venues-games">
+                                <template x-for="game in card.games" :key="game.url">
+                                    <li>
+                                        <a :href="game.url" x-text="game.title"></a>
+                                        <span x-text="game.when"></span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                        <p class="venues-inline-credit">Places data © <a href="https://www.google.com/maps" target="_blank" rel="noopener">Google</a></p>
                     </div>
-                </div>
-            </section>
+                </template>
+            </article>
 
             @if ($mapsKey !== '')
                 <script>
@@ -119,18 +166,18 @@
                 </script>
                 <script async src="https://maps.googleapis.com/maps/api/js?key={{ $mapsKey }}&callback=ejamVenuesReady&v=weekly&loading=async"></script>
             @endif
-        @else
-            <section class="venues-lock" aria-labelledby="venues-invite-title">
-                <img src="{{ asset('images/venues-map.svg') }}" alt="" class="venues-lock-art">
-                <div class="venues-lock-veil">
-                    <div class="venues-invite">
-                        <h2 id="venues-invite-title">See every court in Riga</h2>
-                        <p>Tennis and padel courts, on one map.</p>
-                        <x-ui.button :href="route('register')">Create account</x-ui.button>
-                        <x-ui.button variant="secondary" :href="route('login')">Log in</x-ui.button>
-                    </div>
+        </section>
+    @else
+        <section class="venues-app venues-lock" aria-labelledby="venues-invite-title">
+            <img src="{{ asset('images/venues-map.svg') }}" alt="" class="venues-lock-art">
+            <div class="venues-lock-veil">
+                <div class="venues-invite">
+                    <h2 id="venues-invite-title">See every court in Riga</h2>
+                    <p>Places to play, on one map.</p>
+                    <x-ui.button :href="route('register')">Create account</x-ui.button>
+                    <x-ui.button variant="secondary" :href="route('login')">Log in</x-ui.button>
                 </div>
-            </section>
-        @endauth
-    </div>
+            </div>
+        </section>
+    @endauth
 </x-app-layout>

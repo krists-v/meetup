@@ -781,103 +781,372 @@ Alpine.data('installBanner', () => ({
 Alpine.data('venuesBoard', (venues, base) => ({
     venues,
     base,
-    sport: 'all',
+    sports: [],
+    gamesOnly: false,
+    filtersOpen: true,
+    sheet: null,
     selected: null,
+    hovered: null,
+    popupId: null,
+    popupX: 0,
+    popupY: 0,
+    detailsOpen: false,
     card: null,
     loading: false,
     failed: false,
     map: null,
-    markers: [],
+    overlay: null,
+    markerEntries: [],
     fitted: false,
+    markerKey: null,
+    center: { lat: 56.9496, lng: 24.1052 },
     init() {
-        document.addEventListener('ejam-venues-map', () => this.draw());
+        document.addEventListener('ejam-venues-map', () => this.boot());
 
         if (window.ejamVenuesMapLoaded) {
-            this.draw();
+            this.boot();
         }
     },
     shown() {
-        return this.venues.filter((venue) => this.sport === 'all' || (venue.sports || []).includes(this.sport));
+        return this.venues.filter((venue) => {
+            if (this.sports.length && ! (venue.sports || []).some((sport) => this.sports.includes(sport))) {
+                return false;
+            }
+
+            return ! this.gamesOnly || venue.games > 0;
+        });
     },
-    setSport(sport) {
-        this.sport = sport;
+    countLabel() {
+        const count = this.shown().length;
+
+        return count === 1 ? '1 place' : `${count} places`;
+    },
+    gamesLabel(count) {
+        if (! count) {
+            return 'No games';
+        }
+
+        return count === 1 ? '1 game' : `${count} games`;
+    },
+    distance(venue) {
+        const km = this.kmBetween(this.center, venue);
+
+        if (km < 1) {
+            return `${Math.max(1, Math.round(km * 1000))} m`;
+        }
+
+        return `${km.toFixed(1)} km`;
+    },
+    kmBetween(from, to) {
+        const radius = 6371;
+        const dLat = (to.lat - from.lat) * Math.PI / 180;
+        const dLng = (to.lng - from.lng) * Math.PI / 180;
+        const lat1 = from.lat * Math.PI / 180;
+        const lat2 = to.lat * Math.PI / 180;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+
+        return radius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    },
+    toggleSport(id) {
+        this.sports = this.sports.includes(id)
+            ? this.sports.filter((sport) => sport !== id)
+            : [...this.sports, id];
+        this.refit();
+    },
+    toggleGames() {
+        this.gamesOnly = ! this.gamesOnly;
+        this.refit();
+    },
+    reset() {
+        this.sports = [];
+        this.gamesOnly = false;
+        this.refit();
+    },
+    refit() {
         this.fitted = false;
-        this.draw();
+        this.drawMarkers();
+        this.fit();
     },
-    draw() {
+    venueById(id) {
+        return this.venues.find((venue) => venue.id === id) || null;
+    },
+    popupVenue() {
+        return this.popupId ? this.venueById(this.popupId) : null;
+    },
+    popupPhoto() {
+        if (! this.card || this.card.id !== this.popupId || ! this.card.photos || ! this.card.photos.length) {
+            return '';
+        }
+
+        return this.card.photos[0].uri || '';
+    },
+    popupAuthor() {
+        const photo = this.card && this.card.id === this.popupId ? this.card.photos?.[0] : null;
+
+        return photo && photo.authors && photo.authors.length ? photo.authors[0] : null;
+    },
+    popupStyle() {
+        return `left:${this.popupX}px;top:${this.popupY}px`;
+    },
+    boot() {
         const maps = window.google && window.google.maps;
         const box = this.$refs.map;
 
-        if (! maps || ! box) {
+        if (! maps || ! box || this.map) {
+            this.drawMarkers();
+
             return;
         }
 
-        if (! this.map) {
-            this.map = new maps.Map(box, {
-                center: { lat: 56.9496, lng: 24.1052 },
-                zoom: 12,
-                disableDefaultUI: true,
-                zoomControl: true,
-                clickableIcons: false,
-                styles: [
-                    { elementType: 'geometry', stylers: [{ color: '#f5f2eb' }] },
-                    { elementType: 'labels.text.fill', stylers: [{ color: '#191d19' }] },
-                    { elementType: 'labels.text.stroke', stylers: [{ color: '#f5f2eb' }] },
-                    { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#ffffff' }] },
-                    { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#e5e0d6' }] },
-                    { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#d7e4ea' }] },
-                    { featureType: 'poi', stylers: [{ visibility: 'off' }] },
-                    { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-                    { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#e4ead4' }, { visibility: 'on' }] },
-                ],
-            });
-        }
-
-        this.markers.forEach((marker) => marker.setMap(null));
-        this.markers = [];
-        const bounds = new maps.LatLngBounds();
-
-        this.shown().forEach((venue) => {
-            const position = { lat: Number(venue.lat), lng: Number(venue.lng) };
-            const marker = new maps.Marker({
-                map: this.map,
-                position,
-                title: venue.name,
-                icon: {
-                    path: maps.SymbolPath.CIRCLE,
-                    scale: this.selected === venue.id ? 11 : 8,
-                    fillColor: '#E95735',
-                    fillOpacity: 1,
-                    strokeColor: '#ffffff',
-                    strokeWeight: 2,
-                },
-            });
-            marker.addListener('click', () => this.open(venue.id));
-            this.markers.push(marker);
-            bounds.extend(position);
+        this.map = new maps.Map(box, {
+            center: this.center,
+            zoom: 12,
+            disableDefaultUI: true,
+            zoomControl: true,
+            zoomControlOptions: { position: maps.ControlPosition.RIGHT_TOP },
+            clickableIcons: false,
+            styles: [
+                { elementType: 'geometry', stylers: [{ color: '#f5f2eb' }] },
+                { elementType: 'labels.text.fill', stylers: [{ color: '#191d19' }] },
+                { elementType: 'labels.text.stroke', stylers: [{ color: '#f5f2eb' }] },
+                { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#ffffff' }] },
+                { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#e5e0d6' }] },
+                { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#d7e4ea' }] },
+                { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+                { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+                { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#e4ead4' }, { visibility: 'on' }] },
+            ],
         });
 
-        if (this.fitted || this.markers.length === 0) {
+        const overlay = new maps.OverlayView();
+        overlay.onAdd = () => {};
+        overlay.draw = () => this.placePopup();
+        overlay.setMap(this.map);
+        this.overlay = overlay;
+
+        this.map.addListener('idle', () => {
+            const center = this.map.getCenter();
+
+            if (center) {
+                this.center = { lat: center.lat(), lng: center.lng() };
+            }
+
+            const key = `${this.map.getZoom()}:${Math.round(this.center.lat * 80)}:${Math.round(this.center.lng * 80)}:${this.sports.join(',')}:${this.gamesOnly ? 1 : 0}`;
+
+            if (key !== this.markerKey) {
+                this.markerKey = key;
+                this.drawMarkers();
+            }
+
+            this.placePopup();
+        });
+
+        this.fit();
+    },
+    fit() {
+        const maps = window.google && window.google.maps;
+        const list = this.shown();
+
+        if (! this.map || ! maps || ! list.length || this.fitted) {
             return;
         }
 
         this.fitted = true;
 
-        if (this.markers.length === 1) {
-            this.map.setCenter(this.markers[0].getPosition());
+        if (list.length === 1) {
+            this.map.setCenter({ lat: Number(list[0].lat), lng: Number(list[0].lng) });
             this.map.setZoom(14);
 
             return;
         }
 
-        this.map.fitBounds(bounds, 48);
+        const bounds = new maps.LatLngBounds();
+        list.forEach((venue) => bounds.extend({ lat: Number(venue.lat), lng: Number(venue.lng) }));
+        this.map.fitBounds(bounds, { top: 64, right: 64, bottom: 150, left: 320 });
     },
-    async open(id) {
+    drawMarkers() {
+        const maps = window.google && window.google.maps;
+
+        if (! this.map || ! maps) {
+            return;
+        }
+
+        this.markerEntries.forEach((entry) => entry.marker.setMap(null));
+        this.markerEntries = [];
+
+        this.groups().forEach((group) => {
+            if (group.length > 1) {
+                const marker = new maps.Marker({
+                    map: this.map,
+                    position: this.groupCenter(group),
+                    label: { text: String(group.length), color: '#ffffff', fontWeight: '800', fontSize: '12px' },
+                    icon: {
+                        path: maps.SymbolPath.CIRCLE,
+                        scale: 16,
+                        fillColor: '#E95735',
+                        fillOpacity: 1,
+                        strokeColor: '#ffffff',
+                        strokeWeight: 2,
+                    },
+                    zIndex: 2,
+                });
+                marker.addListener('click', () => {
+                    const bounds = new maps.LatLngBounds();
+                    group.forEach((venue) => bounds.extend({ lat: Number(venue.lat), lng: Number(venue.lng) }));
+                    this.map.fitBounds(bounds, 80);
+                });
+                this.markerEntries.push({ marker, cluster: true });
+
+                return;
+            }
+
+            const venue = group[0];
+            const on = venue.id === this.selected || venue.id === this.hovered;
+            const marker = new maps.Marker({
+                map: this.map,
+                position: { lat: Number(venue.lat), lng: Number(venue.lng) },
+                title: venue.name,
+                icon: this.pinIcon(on),
+                zIndex: on ? 5 : 1,
+            });
+            marker.addListener('click', () => this.focus(venue.id));
+            this.markerEntries.push({ id: venue.id, marker, cluster: false });
+        });
+    },
+    groups() {
+        const maps = window.google && window.google.maps;
+        const list = this.shown();
+        const zoom = this.map ? this.map.getZoom() : 12;
+        const projection = this.overlay && this.overlay.getProjection ? this.overlay.getProjection() : null;
+
+        if (! maps || ! projection || zoom >= 13) {
+            return list.map((venue) => [venue]);
+        }
+
+        const points = list.map((venue) => ({
+            venue,
+            point: projection.fromLatLngToDivPixel(new maps.LatLng(Number(venue.lat), Number(venue.lng))),
+        }));
+        const used = new Set();
+        const groups = [];
+
+        points.forEach((entry) => {
+            if (used.has(entry.venue.id) || ! entry.point) {
+                return;
+            }
+
+            const group = [entry.venue];
+            used.add(entry.venue.id);
+
+            points.forEach((other) => {
+                if (used.has(other.venue.id) || ! other.point) {
+                    return;
+                }
+
+                const dx = entry.point.x - other.point.x;
+                const dy = entry.point.y - other.point.y;
+
+                if (dx * dx + dy * dy < 46 * 46) {
+                    group.push(other.venue);
+                    used.add(other.venue.id);
+                }
+            });
+
+            groups.push(group);
+        });
+
+        return groups;
+    },
+    groupCenter(group) {
+        const lat = group.reduce((sum, venue) => sum + Number(venue.lat), 0) / group.length;
+        const lng = group.reduce((sum, venue) => sum + Number(venue.lng), 0) / group.length;
+
+        return { lat, lng };
+    },
+    pinIcon(on) {
+        const maps = window.google.maps;
+
+        return {
+            path: maps.SymbolPath.CIRCLE,
+            scale: on ? 12 : 8,
+            fillColor: on ? '#9A3412' : '#E95735',
+            fillOpacity: 1,
+            strokeColor: '#ffffff',
+            strokeWeight: 2,
+        };
+    },
+    paintPins() {
+        this.markerEntries.forEach((entry) => {
+            if (entry.cluster) {
+                return;
+            }
+
+            const on = entry.id === this.selected || entry.id === this.hovered;
+            entry.marker.setIcon(this.pinIcon(on));
+            entry.marker.setZIndex(on ? 5 : 1);
+        });
+    },
+    placePopup() {
+        const maps = window.google && window.google.maps;
+        const venue = this.popupVenue();
+        const projection = this.overlay && this.overlay.getProjection ? this.overlay.getProjection() : null;
+
+        if (! maps || ! venue || ! projection) {
+            return;
+        }
+
+        const point = projection.fromLatLngToContainerPixel(new maps.LatLng(Number(venue.lat), Number(venue.lng)));
+
+        if (! point) {
+            return;
+        }
+
+        this.popupX = point.x;
+        this.popupY = point.y;
+    },
+    hover(id) {
+        this.hovered = id;
+        this.paintPins();
+        const venue = this.venueById(id);
+
+        if (this.map && venue) {
+            this.map.panTo({ lat: Number(venue.lat), lng: Number(venue.lng) });
+        }
+    },
+    leave() {
+        this.hovered = null;
+        this.paintPins();
+    },
+    focus(id) {
         this.selected = id;
+        this.popupId = id;
+        this.hovered = id;
+        const venue = this.venueById(id);
+
+        if (this.map && venue) {
+            if ((this.map.getZoom() || 0) < 14) {
+                this.map.setZoom(14);
+            }
+
+            this.map.panTo({ lat: Number(venue.lat), lng: Number(venue.lng) });
+        }
+
+        this.paintPins();
+        this.placePopup();
+        this.$nextTick(() => {
+            const card = this.$refs.rail?.querySelector(`[data-venue="${id}"]`);
+            card?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+        });
+        this.load(id);
+    },
+    async load(id) {
+        if (this.card && this.card.id === id) {
+            return;
+        }
+
         this.loading = true;
         this.failed = false;
         this.card = null;
-        this.draw();
 
         try {
             const response = await fetch(`${this.base}/${id}/details`, {

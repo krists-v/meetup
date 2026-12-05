@@ -11,15 +11,28 @@ class ImportGoogleVenues extends Command
 {
     protected $signature = 'venues:import-google';
 
-    protected $description = 'Import Riga tennis and padel venues from Google Places';
+    protected $description = 'Import Riga venues from Google Places';
 
     /**
+     * Park-wide queries are skipped. They drown the list in places that are not venues.
+     *
      * @var array<string, string>
      */
-    private const QUERIES = [
+    public const QUERIES = [
         'padel Riga' => 'padel',
         'tennis court Riga' => 'tennis',
         'tennis club Riga' => 'tennis',
+        'football pitch Riga' => 'football',
+        'basketball court Riga' => 'basketball',
+        'volleyball court Riga' => 'volleyball',
+        'ice rink Riga' => 'hockey',
+        'table tennis club Riga' => 'table-tennis',
+        'bowling alley Riga' => 'bowling',
+        'climbing gym Riga' => 'climbing',
+        'bouldering Riga' => 'climbing',
+        'athletics track Riga' => 'running',
+        'cycling track Riga' => 'cycling',
+        'hiking trail Riga' => 'hiking',
     ];
 
     public function handle(GooglePlaces $places): int

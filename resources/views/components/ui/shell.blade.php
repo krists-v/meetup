@@ -1,4 +1,8 @@
-<div @class(['min-h-screen bg-canvas text-ink', 'has-tab-bar pb-16 sm:pb-0' => auth()->check()])>
+<div @class([
+    'min-h-screen bg-canvas text-ink',
+    'has-tab-bar pb-16 sm:pb-0' => auth()->check() && ! request()->routeIs('venues.index'),
+    'has-tab-bar' => auth()->check() && request()->routeIs('venues.index'),
+])>
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
 
     <x-ui.header />
@@ -7,7 +11,9 @@
         {{ $slot }}
     </div>
 
-    <x-ui.footer />
+    @unless (request()->routeIs('venues.index'))
+        <x-ui.footer />
+    @endunless
 
     @unless (request()->routeIs(['login', 'register', 'password.*', 'verification.*']))
         @include('partials.install-prompt')

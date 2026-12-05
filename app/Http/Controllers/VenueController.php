@@ -6,6 +6,7 @@ use App\Models\Event;
 use App\Models\Venue;
 use App\Services\GooglePlaces;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class VenueController extends Controller
@@ -15,6 +16,7 @@ class VenueController extends Controller
         $pins = [];
 
         if (auth()->check()) {
+            $events = $this->upcomingEvents();
             $pins = Venue::query()
                 ->where('is_visible', true)
                 ->orderBy('name')
@@ -24,8 +26,11 @@ class VenueController extends Controller
                     'name' => $venue->name,
                     'sports' => $venue->sports ?? [],
                     'labels' => $venue->sportLabels(),
+                    'icons' => $this->sportIcons($venue->sports ?? []),
+                    'image' => $this->marketingImage($venue->sports ?? []),
                     'lat' => (float) $venue->lat,
                     'lng' => (float) $venue->lng,
+                    'games' => $this->gameCount($venue, $events),
                 ])
                 ->values()
                 ->all();
@@ -33,8 +38,101 @@ class VenueController extends Controller
 
         return view('venues.index', [
             'pins' => $pins,
+            'sports' => $this->sportFilters(),
             'mapsKey' => auth()->check() ? $this->mapsKey() : '',
         ]);
+    }
+
+    /**
+     * @return list<array{id: string, label: string, icon: string}>
+     */
+    private function sportFilters(): array
+    {
+        $sports = [];
+
+        foreach (Event::SPORTS as $id => $label) {
+            if ($id === 'other' || ! is_file(public_path('images/sports/'.$id.'.svg'))) {
+                continue;
+            }
+
+            $sports[] = [
+                'id' => $id,
+                'label' => $label,
+                'icon' => asset('images/sports/'.$id.'.svg'),
+            ];
+        }
+
+        return $sports;
+    }
+
+    /**
+     * @param  list<string>  $sports
+     * @return list<string>
+     */
+    private function sportIcons(array $sports): array
+    {
+        $icons = [];
+
+        foreach ($sports as $sport) {
+            if (! is_string($sport) || ! is_file(public_path('images/sports/'.$sport.'.svg'))) {
+                continue;
+            }
+
+            $icons[] = asset('images/sports/'.$sport.'.svg');
+        }
+
+        return $icons;
+    }
+
+    /**
+     * @param  list<string>  $sports
+     */
+    private function marketingImage(array $sports): string
+    {
+        foreach ($sports as $sport) {
+            if (is_string($sport) && is_file(public_path('images/marketing/'.$sport.'.webp'))) {
+                return asset('images/marketing/'.$sport.'.webp');
+            }
+        }
+
+        return asset('images/marketing/tennis.webp');
+    }
+
+    /**
+     * @return Collection<int, Event>
+     */
+    private function upcomingEvents(): Collection
+    {
+        $user = request()->user();
+
+        if ($user === null) {
+            return collect();
+        }
+
+        return Event::query()
+            ->upcoming()
+            ->where(function ($query) use ($user): void {
+                $query->where('visibility', 'public')
+                    ->orWhere('user_id', $user->id)
+                    ->orWhereHas('participants', fn ($players) => $players->where('users.id', $user->id));
+            })
+            ->get(['id', 'place_id', 'place_name']);
+    }
+
+    /**
+     * @param  Collection<int, Event>  $events
+     */
+    private function gameCount(Venue $venue, Collection $events): int
+    {
+        $name = mb_strtolower($venue->name);
+
+        return $events->filter(function (Event $event) use ($venue, $name): bool {
+            if (filled($event->place_id) && $event->place_id === $venue->google_place_id) {
+                return true;
+            }
+
+            return $name !== '' && mb_strtolower(trim((string) $event->place_name)) === $name;
+        })->count();
     }
 
     public function details(Venue $venue, GooglePlaces $places): JsonResponse
