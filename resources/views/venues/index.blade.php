@@ -8,6 +8,12 @@
         >
             <h2 id="venues-map-heading" class="sr-only">Places to play in Riga</h2>
             <div id="venues-map" class="venues-map" x-ref="map" role="region" aria-label="Map of places"></div>
+            <div class="venues-far venues-glass bg-white/80 backdrop-blur-xl backdrop-saturate-150" x-show="farAway()" x-cloak role="status">
+                <span>EJAM is in Riga for now</span>
+                <button type="button" class="venues-far-close" @click="dismissFar()" aria-label="Dismiss">
+                    <x-ui.icon name="x" class="h-4 w-4" />
+                </button>
+            </div>
             @if ($mapsKey === '')
                 <p class="venues-missing">The map isn't set up yet.</p>
             @endif
@@ -104,7 +110,12 @@
                         >
                             <div class="venues-rail-face bg-white/90">
                             <button type="button" class="venues-rail-open" @click="focus(venue.id)">
-                                <img class="venues-rail-photo" :src="venue.image" alt="" width="320" height="160" loading="lazy">
+                                <span class="venues-rail-photo" :style="markStyle(venue.sports[0])">
+                                    <template x-if="venue.photo">
+                                        <img class="venues-rail-shot" :src="venue.photo" alt="" width="320" height="160" loading="lazy">
+                                    </template>
+                                    <span class="venues-rail-mark" x-show="! venue.photo" x-html="sportMark(venue.sports[0])"></span>
+                                </span>
                                 <span class="venues-rail-copy">
                                     <span class="venues-rail-name" x-text="venue.name"></span>
                                     <span class="venues-rail-pills" x-show="venue.labels.length">

@@ -1,5 +1,18 @@
 export const VENUE_CARD_LIMIT = 16;
 
+export const RIGA = { lat: 56.9496, lng: 24.1052 };
+
+/**
+ * @param {{ lat: number, lng: number }|null} point
+ */
+export function farFromRiga(point, limitKm = 100) {
+    if (! point || ! Number.isFinite(Number(point.lat)) || ! Number.isFinite(Number(point.lng))) {
+        return false;
+    }
+
+    return kmBetween(point, RIGA) > limitKm;
+}
+
 /**
  * @param {{ lat: number, lng: number }} from
  * @param {{ lat: number, lng: number }} to

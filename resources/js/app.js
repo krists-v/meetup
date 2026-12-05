@@ -1,7 +1,7 @@
 import './bootstrap';
 
 import Alpine from 'alpinejs';
-import { kmBetween as kmBetweenPoints, nearestCards } from './venue-cards';
+import { farFromRiga, kmBetween as kmBetweenPoints, nearestCards } from './venue-cards';
 
 window.Alpine = Alpine;
 
@@ -785,6 +785,7 @@ Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
     sportMarks,
     sports: [],
     userAt: null,
+    farDismissed: false,
     bounds: null,
     cardTimer: null,
     canPrev: false,
@@ -910,7 +911,17 @@ Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
 
         return null;
     },
+    farAway() {
+        return Boolean(this.userAt) && ! this.farDismissed && farFromRiga(this.userAt);
+    },
+    dismissFar() {
+        this.farDismissed = true;
+    },
     distance(venue) {
+        if (this.userAt && farFromRiga(this.userAt)) {
+            return '';
+        }
+
         const from = this.referencePoint();
 
         if (! from || ! Number.isFinite(venue.lat) || ! Number.isFinite(venue.lng)) {
@@ -934,6 +945,11 @@ Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
         const sport = this.sportMarks[id] ? id : 'other';
 
         return `--pill: var(--activity-${sport}); --pill-soft: var(--activity-${sport}-soft)`;
+    },
+    markStyle(id) {
+        const sport = this.sportMarks[id] ? id : 'other';
+
+        return `--mark: var(--activity-${sport}); --mark-soft: var(--activity-${sport}-soft)`;
     },
     telHref(phone) {
         const digits = String(phone || '').replace(/[^\d+]/g, '');

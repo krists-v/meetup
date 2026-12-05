@@ -30,7 +30,7 @@ class VenueController extends Controller
                     'sports' => $venue->sports ?? [],
                     'labels' => $venue->sportLabels(),
                     'icons' => $this->sportIcons($venue->sports ?? []),
-                    'image' => $this->marketingImage($venue->sports ?? []),
+                    'photo' => null,
                     'lat' => (float) $venue->lat,
                     'lng' => (float) $venue->lng,
                     'games' => $this->gameCount($venue, $events),
@@ -104,20 +104,6 @@ class VenueController extends Controller
         }
 
         return $icons;
-    }
-
-    /**
-     * @param  list<string>  $sports
-     */
-    private function marketingImage(array $sports): string
-    {
-        foreach ($sports as $sport) {
-            if (is_string($sport) && is_file(public_path('images/marketing/'.$sport.'.webp'))) {
-                return asset('images/marketing/'.$sport.'.webp');
-            }
-        }
-
-        return asset('images/marketing/tennis.webp');
     }
 
     /**

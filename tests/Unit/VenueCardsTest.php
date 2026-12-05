@@ -62,4 +62,42 @@ JS;
         $this->assertSame(0, proc_close($process), trim($error."\n".$output));
         $this->assertStringContainsString('ok', (string) $output);
     }
+
+    public function test_distance_hides_when_the_user_is_far_from_riga(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $code = <<<'JS'
+import { farFromRiga } from './resources/js/venue-cards.js';
+
+if (farFromRiga(null) || farFromRiga({ lat: 56.9496, lng: 24.1052 })) {
+    throw new Error('riga');
+}
+
+if (farFromRiga({ lat: 57.75, lng: 24.1052 })) {
+    throw new Error('near');
+}
+
+if (! farFromRiga({ lat: 57.95, lng: 24.1052 })) {
+    throw new Error('far');
+}
+
+console.log('ok');
+JS;
+
+        $process = proc_open(
+            ['node', '--input-type=module', '-e', $code],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+            $root,
+        );
+
+        $this->assertIsResource($process);
+        $output = stream_get_contents($pipes[1]);
+        $error = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+
+        $this->assertSame(0, proc_close($process), trim($error."\n".$output));
+        $this->assertStringContainsString('ok', (string) $output);
+    }
 }
