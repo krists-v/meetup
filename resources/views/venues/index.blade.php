@@ -3,7 +3,7 @@
         <section
             class="venues-app"
             :class="{ 'filters-shut': ! filtersOpen }"
-            x-data="venuesBoard({{ \Illuminate\Support\Js::from($pins) }}, @js(url('/venues')))"
+            x-data="venuesBoard({{ \Illuminate\Support\Js::from($pins) }}, @js(url('/venues')), @js($sportMarks))"
             aria-labelledby="venues-map-heading"
         >
             <h2 id="venues-map-heading" class="sr-only">Places to play in Riga</h2>
@@ -88,30 +88,66 @@
                 </div>
             </aside>
 
-            <div class="venues-rail" x-ref="rail" aria-label="Places">
-                <template x-for="venue in shown()" :key="venue.id">
-                    <button
-                        type="button"
-                        class="venues-rail-card venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150"
-                        :data-venue="venue.id"
-                        :class="selected === venue.id || hovered === venue.id ? 'is-on' : ''"
-                        @mouseenter="hover(venue.id)"
-                        @mouseleave="leave()"
-                        @click="focus(venue.id)"
-                    >
-                        <img class="venues-rail-photo" :src="venue.image" alt="" width="72" height="72">
-                        <span class="venues-rail-copy">
-                            <span class="venues-rail-name" x-text="venue.name"></span>
-                            <span class="venues-rail-icons">
-                                <template x-for="icon in venue.icons" :key="icon">
-                                    <img :src="icon" alt="">
+            <div class="venues-rail-wrap">
+                <button type="button" class="venues-rail-arrow is-prev" aria-label="Previous places" disabled :disabled="! canPrev" @click="scrollCards(-1)">
+                    <x-ui.icon name="chevron-left" class="h-5 w-5" />
+                </button>
+                <div class="venues-rail" x-ref="rail" aria-label="Places" @scroll.passive="syncArrows()">
+                    <template x-for="venue in cards()" :key="venue.id">
+                        <article
+                            class="venues-rail-card venues-glass bg-white/80 backdrop-blur-xl backdrop-saturate-150"
+                            :data-venue="venue.id"
+                            :class="selected === venue.id || hovered === venue.id ? 'is-on' : ''"
+                            @mouseenter="hover(venue.id)"
+                            @mouseleave="leave()"
+                        >
+                            <button type="button" class="venues-rail-open" @click="focus(venue.id)">
+                                <img class="venues-rail-photo" :src="venue.image" alt="" width="320" height="160" loading="lazy">
+                                <span class="venues-rail-copy">
+                                    <span class="venues-rail-name" x-text="venue.name"></span>
+                                    <span class="venues-rail-pills" x-show="venue.labels.length">
+                                        <span class="venues-rail-pill" :style="pillStyle(venue.sports[0])">
+                                            <span class="venues-rail-pill-icon" x-html="sportMark(venue.sports[0])"></span>
+                                            <span x-text="venue.labels[0]"></span>
+                                        </span>
+                                        <span class="venues-rail-more" x-show="venue.labels.length > 1" x-text="'+' + (venue.labels.length - 1)"></span>
+                                    </span>
+                                    <span class="venues-rail-facts">
+                                        <span class="venues-rail-fact" x-show="distance(venue)">
+                                            <x-ui.icon name="map-pin" class="h-4 w-4" />
+                                            <span x-text="distance(venue)"></span>
+                                        </span>
+                                        <span class="venues-rail-fact" :class="venue.games > 0 ? 'is-live' : ''">
+                                            <x-ui.icon name="calendar" class="h-4 w-4" />
+                                            <span x-text="gamesLabel(venue.games)"></span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </button>
+                            <span class="venues-rail-live" x-show="selected === venue.id">
+                                <span class="venues-rail-skel" x-show="loading && (! card || card.id !== venue.id)" aria-hidden="true">
+                                    <span></span>
+                                    <span></span>
+                                </span>
+                                <template x-if="card && card.id === venue.id">
+                                    <span class="venues-rail-live-body">
+                                        <span class="venues-rail-address" x-show="card.address" x-text="card.address"></span>
+                                        <span class="venues-rail-links">
+                                            <a class="venues-rail-phone" x-show="card.phone" :href="telHref(card.phone)" x-text="card.phone"></a>
+                                            <a class="venues-rail-site" x-show="safeSite(card.website)" :href="safeSite(card.website)" target="_blank" rel="noopener noreferrer" aria-label="Website">
+                                                <x-ui.icon name="globe" class="h-4 w-4" />
+                                            </a>
+                                        </span>
+                                    </span>
                                 </template>
                             </span>
-                            <span class="venues-rail-meta" x-text="distance(venue) + ' · ' + gamesLabel(venue.games)"></span>
-                        </span>
-                    </button>
-                </template>
-                <p class="venues-empty venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150" x-show="shown().length === 0" x-cloak x-text="venues.length === 0 ? 'No places on the map yet.' : 'No places for this filter.'"></p>
+                        </article>
+                    </template>
+                    <p class="venues-empty venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150" x-show="cards().length === 0" x-cloak x-text="shown().length === 0 ? (venues.length === 0 ? 'No places on the map yet.' : 'No places for this filter.') : 'No places in this view.'"></p>
+                </div>
+                <button type="button" class="venues-rail-arrow is-next" aria-label="Next places" disabled :disabled="! canNext" @click="scrollCards(1)">
+                    <x-ui.icon name="chevron-right" class="h-5 w-5" />
+                </button>
             </div>
 
             <p class="venues-credit venues-glass bg-white/70 backdrop-blur-xl backdrop-saturate-150">Places data © <a href="https://www.google.com/maps" target="_blank" rel="noopener">Google</a></p>
@@ -208,6 +244,17 @@
                     window.ejamVenuesReady = function () {
                         window.ejamVenuesMapLoaded = true;
                         document.dispatchEvent(new Event('ejam-venues-map'));
+                    };
+                    window.gm_authFailure = function () {
+                        fetch(@js(route('venues.map-error')), {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                            },
+                            body: '{}',
+                        });
                     };
                 </script>
                 <script async src="https://maps.googleapis.com/maps/api/js?key={{ $mapsKey }}&callback=ejamVenuesReady&v=weekly&loading=async"></script>

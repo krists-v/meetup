@@ -39,6 +39,7 @@ class RefreshVenueCoords extends Command
                         'place_id' => $venue->google_place_id,
                         'status' => $failure['status'],
                         'google_status' => $failure['google_status'],
+                        'reason' => $failure['reason'],
                         'message' => $failure['message'],
                     ]);
 

@@ -6,7 +6,10 @@ use App\Models\Event;
 use App\Models\Venue;
 use App\Services\GooglePlaces;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class VenueController extends Controller
@@ -39,6 +42,7 @@ class VenueController extends Controller
         return view('venues.index', [
             'pins' => $pins,
             'sports' => $this->sportFilters(),
+            'sportMarks' => $this->sportMarks(),
             'mapsKey' => auth()->check() ? $this->mapsKey() : '',
         ]);
     }
@@ -63,6 +67,24 @@ class VenueController extends Controller
         }
 
         return $sports;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function sportMarks(): array
+    {
+        $marks = [];
+
+        foreach (array_keys(Event::SPORTS) as $id) {
+            if ($id === 'other') {
+                continue;
+            }
+
+            $marks[$id] = trim(Blade::render('<x-sport-icon sport="'.$id.'" class="venues-pill-icon" />'));
+        }
+
+        return $marks;
     }
 
     /**
@@ -181,6 +203,18 @@ class VenueController extends Controller
                 'url' => route('events.show', $event),
             ])->values()->all(),
         ]);
+    }
+
+    public function mapError(): Response
+    {
+        Log::warning('Google map failed.', [
+            'status' => null,
+            'google_status' => null,
+            'reason' => null,
+            'message' => 'Google Maps rejected the browser key.',
+        ]);
+
+        return response()->noContent();
     }
 
     private function mapsKey(): string

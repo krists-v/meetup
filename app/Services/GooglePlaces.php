@@ -14,12 +14,24 @@ class GooglePlaces
     private const AUTOCOMPLETE_URL = 'https://places.googleapis.com/v1/places:autocomplete';
 
     /**
-     * @var array{status: int|null, google_status: string|null, message: string|null}
+     * @var array{status: int|null, google_status: string|null, reason: string|null, message: string|null}
      */
     private array $lastFailure = [
         'status' => null,
         'google_status' => null,
+        'reason' => null,
         'message' => null,
+    ];
+
+    /**
+     * @var array{status: int|null, google_status: string|null, reason: string|null, message: string|null, places: int}
+     */
+    private array $lastSearch = [
+        'status' => null,
+        'google_status' => null,
+        'reason' => null,
+        'message' => null,
+        'places' => 0,
     ];
 
     private const FIELD_MASK = 'id,displayName,formattedAddress,location,googleMapsUri,websiteUri,nationalPhoneNumber,regularOpeningHours,rating,userRatingCount';
@@ -130,6 +142,9 @@ class GooglePlaces
         $this->clearFailure();
 
         if (! $this->enabled()) {
+            $this->lastFailure['message'] = 'Places key is missing.';
+            $this->noteSearch(null, 0);
+
             return null;
         }
 
@@ -153,17 +168,22 @@ class GooglePlaces
                 ]);
         } catch (ConnectionException $exception) {
             $this->rememberFailure($exception);
+            $this->noteSearch(null, 0);
+            $this->logFailure('Google venue search failed.', ['query' => $query]);
 
             return null;
         }
 
         if (! $response->successful()) {
             $this->rememberFailure($response);
+            $this->noteSearch($response->status(), 0);
+            $this->logFailure('Google venue search failed.', ['query' => $query]);
 
             return null;
         }
 
         $places = $response->json('places');
+        $this->noteSearch($response->status(), is_array($places) ? count($places) : 0);
 
         if (! is_array($places)) {
             return [];
@@ -350,11 +370,21 @@ class GooglePlaces
                     'maxWidthPx' => 800,
                     'skipHttpRedirect' => 'true',
                 ]);
-        } catch (ConnectionException) {
+        } catch (ConnectionException $exception) {
+            $this->rememberFailure($exception);
+            $this->logFailure('Google venue photo failed.', ['photo' => $name]);
+
             return null;
         }
 
-        $uri = $response->successful() ? $response->json('photoUri') : null;
+        if (! $response->successful()) {
+            $this->rememberFailure($response);
+            $this->logFailure('Google venue photo failed.', ['photo' => $name]);
+
+            return null;
+        }
+
+        $uri = $response->json('photoUri');
 
         return is_string($uri) && str_starts_with($uri, 'https://') ? $uri : null;
     }
@@ -506,11 +536,19 @@ class GooglePlaces
     }
 
     /**
-     * @return array{status: int|null, google_status: string|null, message: string|null}
+     * @return array{status: int|null, google_status: string|null, reason: string|null, message: string|null}
      */
     public function lastFailure(): array
     {
         return $this->lastFailure;
+    }
+
+    /**
+     * @return array{status: int|null, google_status: string|null, reason: string|null, message: string|null, places: int}
+     */
+    public function lastSearch(): array
+    {
+        return $this->lastSearch;
     }
 
     private function clearFailure(): void
@@ -518,6 +556,7 @@ class GooglePlaces
         $this->lastFailure = [
             'status' => null,
             'google_status' => null,
+            'reason' => null,
             'message' => null,
         ];
     }
@@ -526,6 +565,7 @@ class GooglePlaces
     {
         $status = null;
         $googleStatus = null;
+        $reason = null;
         $message = null;
 
         if ($result instanceof Response) {
@@ -533,6 +573,7 @@ class GooglePlaces
             $errorStatus = $result->json('error.status');
             $errorMessage = $result->json('error.message');
             $googleStatus = is_string($errorStatus) ? $errorStatus : null;
+            $reason = $this->googleReason($result);
             $message = is_string($errorMessage) ? $errorMessage : null;
         } else {
             $message = $result->getMessage();
@@ -541,8 +582,49 @@ class GooglePlaces
         $this->lastFailure = [
             'status' => $status,
             'google_status' => $googleStatus,
+            'reason' => $reason,
             'message' => $this->redact($message),
         ];
+    }
+
+    private function noteSearch(?int $status, int $places): void
+    {
+        $this->lastSearch = [
+            'status' => $status,
+            'google_status' => $this->lastFailure['google_status'],
+            'reason' => $this->lastFailure['reason'],
+            'message' => $this->lastFailure['message'],
+            'places' => $places,
+        ];
+    }
+
+    private function googleReason(Response $response): ?string
+    {
+        $direct = $response->json('error.reason');
+
+        if (is_string($direct) && $direct !== '') {
+            return $direct;
+        }
+
+        $details = $response->json('error.details');
+
+        if (! is_array($details)) {
+            return null;
+        }
+
+        foreach ($details as $detail) {
+            if (! is_array($detail)) {
+                continue;
+            }
+
+            $reason = $detail['reason'] ?? null;
+
+            if (is_string($reason) && $reason !== '') {
+                return $reason;
+            }
+        }
+
+        return null;
     }
 
     /**

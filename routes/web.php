@@ -65,8 +65,18 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:places')
         ->name('venues.details');
 
+    Route::post('/venues/map-error', [VenueController::class, 'mapError'])
+        ->middleware('throttle:places')
+        ->name('venues.map-error');
+
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/venues', [AdminVenueController::class, 'index'])->name('venues.index');
+        Route::post('/venues/test', [AdminVenueController::class, 'test'])
+            ->middleware('throttle:google-admin')
+            ->name('venues.test');
+        Route::post('/venues/import', [AdminVenueController::class, 'import'])
+            ->middleware('throttle:google-admin')
+            ->name('venues.import');
         Route::patch('/venues/{venue}', [AdminVenueController::class, 'update'])
             ->middleware('throttle:writes')
             ->name('venues.update');

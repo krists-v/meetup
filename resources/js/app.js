@@ -1,6 +1,7 @@
 import './bootstrap';
 
 import Alpine from 'alpinejs';
+import { kmBetween as kmBetweenPoints, nearestCards } from './venue-cards';
 
 window.Alpine = Alpine;
 
@@ -778,10 +779,16 @@ Alpine.data('installBanner', () => ({
     },
 }));
 
-Alpine.data('venuesBoard', (venues, base) => ({
+Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
     venues,
     base,
+    sportMarks,
     sports: [],
+    userAt: null,
+    bounds: null,
+    cardTimer: null,
+    canPrev: false,
+    canNext: false,
     gamesOnly: false,
     filtersOpen: true,
     narrow: window.matchMedia('(max-width: 800px)').matches,
@@ -807,6 +814,14 @@ Alpine.data('venuesBoard', (venues, base) => ({
             this.narrow = query.matches;
         };
         query.addEventListener('change', sync);
+        this.watchLocation();
+        this.$watch('bounds', () => this.$nextTick(() => this.syncArrows()));
+        this.$watch('userAt', () => this.$nextTick(() => this.syncArrows()));
+        this.$watch('selected', () => this.$nextTick(() => this.syncArrows()));
+        this.$watch('gamesOnly', () => this.$nextTick(() => this.syncArrows()));
+        this.$watch('sports', () => this.$nextTick(() => this.syncArrows()));
+        this.$nextTick(() => this.syncArrows());
+        window.addEventListener('resize', () => this.syncArrows());
         this.$root.classList.add('is-ready');
         document.addEventListener('ejam-venues-map', () => this.boot());
 
@@ -846,6 +861,9 @@ Alpine.data('venuesBoard', (venues, base) => ({
             return ! this.gamesOnly || venue.games > 0;
         });
     },
+    cards() {
+        return nearestCards(this.shown(), this.userAt || this.center, this.bounds, this.selected);
+    },
     countLabel() {
         const count = this.shown().length;
 
@@ -858,24 +876,126 @@ Alpine.data('venuesBoard', (venues, base) => ({
 
         return count === 1 ? '1 game' : `${count} games`;
     },
+    watchLocation() {
+        if (! navigator.geolocation) {
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition((position) => {
+            this.userAt = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude,
+            };
+        }, () => {}, { maximumAge: 60000, timeout: 8000 });
+    },
+    referencePoint() {
+        if (this.userAt) {
+            return this.userAt;
+        }
+
+        if (this.map) {
+            return this.center;
+        }
+
+        return null;
+    },
     distance(venue) {
-        const km = this.kmBetween(this.center, venue);
+        const from = this.referencePoint();
+
+        if (! from || ! Number.isFinite(venue.lat) || ! Number.isFinite(venue.lng)) {
+            return '';
+        }
+
+        const km = kmBetweenPoints(from, venue);
 
         if (km < 1) {
-            return `${Math.max(1, Math.round(km * 1000))} m`;
+            const meters = Math.round((km * 1000) / 10) * 10;
+
+            return meters >= 10 ? `${meters} m` : '';
         }
 
         return `${km.toFixed(1)} km`;
     },
-    kmBetween(from, to) {
-        const radius = 6371;
-        const dLat = (to.lat - from.lat) * Math.PI / 180;
-        const dLng = (to.lng - from.lng) * Math.PI / 180;
-        const lat1 = from.lat * Math.PI / 180;
-        const lat2 = to.lat * Math.PI / 180;
-        const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+    sportMark(id) {
+        return this.sportMarks[id] || '';
+    },
+    pillStyle(id) {
+        const sport = this.sportMarks[id] ? id : 'other';
 
-        return radius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return `--pill: var(--activity-${sport}); --pill-soft: var(--activity-${sport}-soft)`;
+    },
+    telHref(phone) {
+        const digits = String(phone || '').replace(/[^\d+]/g, '');
+
+        return digits ? `tel:${digits}` : '#';
+    },
+    safeSite(url) {
+        if (typeof url !== 'string' || url === '') {
+            return '';
+        }
+
+        try {
+            const parsed = new URL(url);
+
+            return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : '';
+        } catch (error) {
+            return '';
+        }
+    },
+    queueCards() {
+        window.clearTimeout(this.cardTimer);
+        this.cardTimer = window.setTimeout(() => this.readBounds(), 200);
+    },
+    readBounds() {
+        if (! this.map || typeof this.map.getBounds !== 'function') {
+            return;
+        }
+
+        const box = this.map.getBounds();
+
+        if (! box) {
+            return;
+        }
+
+        const ne = box.getNorthEast();
+        const sw = box.getSouthWest();
+        const next = {
+            north: ne.lat(),
+            east: ne.lng(),
+            south: sw.lat(),
+            west: sw.lng(),
+        };
+        const prev = this.bounds;
+
+        if (prev && ['north', 'east', 'south', 'west'].every((key) => Math.abs(prev[key] - next[key]) < 0.00001)) {
+            return;
+        }
+
+        this.bounds = next;
+    },
+    syncArrows() {
+        const rail = this.$refs.rail;
+
+        if (! rail) {
+            return;
+        }
+
+        this.canPrev = rail.scrollLeft > 8;
+        this.canNext = rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 8;
+    },
+    scrollCards(direction) {
+        const rail = this.$refs.rail;
+
+        if (! rail) {
+            return;
+        }
+
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        rail.scrollBy({
+            left: direction * rail.clientWidth,
+            behavior: reduce ? 'auto' : 'smooth',
+        });
     },
     toggleSport(id) {
         this.sports = this.sports.includes(id)
@@ -973,6 +1093,7 @@ Alpine.data('venuesBoard', (venues, base) => ({
             }
 
             this.placePopup();
+            this.queueCards();
         });
 
         this.fit();
@@ -1174,7 +1295,7 @@ Alpine.data('venuesBoard', (venues, base) => ({
         this.load(id);
     },
     async load(id) {
-        if (this.card && this.card.id === id) {
+        if (this.selected !== id || (this.card && this.card.id === id)) {
             return;
         }
 
@@ -1190,15 +1311,23 @@ Alpine.data('venuesBoard', (venues, base) => ({
                 },
             });
 
+            if (this.selected !== id) {
+                return;
+            }
+
             if (! response.ok) {
                 throw new Error('details');
             }
 
             this.card = await response.json();
         } catch (error) {
-            this.failed = true;
+            if (this.selected === id) {
+                this.failed = true;
+            }
         } finally {
-            this.loading = false;
+            if (this.selected === id) {
+                this.loading = false;
+            }
         }
     },
 }));

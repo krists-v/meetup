@@ -83,6 +83,42 @@ class VenuesTest extends TestCase
         }
     }
 
+    public function test_every_visible_court_stays_on_the_map_and_the_selected_card_can_show_details(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (range(1, 18) as $number) {
+            Venue::factory()->create([
+                'name' => sprintf('Court %02d', $number),
+            ]);
+        }
+
+        Venue::factory()->create([
+            'name' => 'Hidden Shed',
+            'is_visible' => false,
+        ]);
+        Http::preventStrayRequests();
+
+        $page = $this->actingAs($user)
+            ->get(route('venues.index'))
+            ->assertOk()
+            ->assertSee('venue in cards()', false)
+            ->assertSee('loading="lazy"', false)
+            ->assertSee('venues-rail-skel', false)
+            ->assertSee('card.address', false)
+            ->assertSee('telHref(card.phone)', false)
+            ->assertSee('aria-label="Website"', false)
+            ->assertSee('aria-label="Previous places"', false)
+            ->assertSee('aria-label="Next places"', false)
+            ->assertDontSee('Hidden Shed');
+
+        foreach (range(1, 18) as $number) {
+            $page->assertSee(sprintf('Court %02d', $number));
+        }
+
+        Http::assertNothingSent();
+    }
+
     public function test_map_script_falls_back_to_the_places_key(): void
     {
         config([
@@ -262,6 +298,179 @@ class VenuesTest extends TestCase
             ->assertRedirect();
 
         $this->assertTrue($venue->fresh()->is_visible);
+    }
+
+    public function test_non_admin_cannot_test_or_import_google(): void
+    {
+        config(['ejam.admin_emails' => ['admin@ejam.test']]);
+
+        $this->post(route('admin.venues.test'))->assertRedirect(route('login'));
+        $this->post(route('admin.venues.import'))->assertRedirect(route('login'));
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('admin.venues.test'))
+            ->assertForbidden();
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('admin.venues.import'))
+            ->assertForbidden();
+    }
+
+    public function test_admin_can_test_google_and_see_the_outcome(): void
+    {
+        config([
+            'ejam.admin_emails' => ['admin@ejam.test'],
+            'services.google.places_key' => 'places-key-ZZ99',
+            'services.google.maps_browser_key' => '',
+        ]);
+        $admin = User::factory()->create(['email' => 'admin@ejam.test']);
+        Venue::factory()->create(['is_visible' => true]);
+        Venue::factory()->create(['is_visible' => false]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.venues.index'))
+            ->assertOk()
+            ->assertSee('···ZZ99', false)
+            ->assertSee('Using the places key')
+            ->assertSee('1 on the map')
+            ->assertSee('1 hidden')
+            ->assertSee('Test Google')
+            ->assertSee('Import now')
+            ->assertDontSee('places-key-ZZ99');
+
+        Http::fake(['*' => Http::response([
+            'places' => [
+                $this->place('ChIJone', 'Court A'),
+                $this->place('ChIJtwo', 'Court B'),
+            ],
+        ])]);
+
+        $this->actingAs($admin)
+            ->followingRedirects()
+            ->post(route('admin.venues.test'))
+            ->assertOk()
+            ->assertSee('HTTP 200')
+            ->assertSee('2 places')
+            ->assertDontSee('places-key-ZZ99');
+    }
+
+    public function test_admin_sees_a_google_test_error(): void
+    {
+        config([
+            'ejam.admin_emails' => ['admin@ejam.test'],
+            'services.google.places_key' => 'places-key-ZZ99',
+        ]);
+        $admin = User::factory()->create(['email' => 'admin@ejam.test']);
+        Http::fake(['*' => Http::response([
+            'error' => [
+                'status' => 'PERMISSION_DENIED',
+                'message' => 'Places API has not been used in this project.',
+                'details' => [['reason' => 'SERVICE_DISABLED']],
+            ],
+        ], 403)]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.venues.index'))
+            ->followingRedirects()
+            ->post(route('admin.venues.test'))
+            ->assertOk()
+            ->assertSee('403')
+            ->assertSee('PERMISSION_DENIED')
+            ->assertSee('SERVICE_DISABLED')
+            ->assertSee('Places API has not been used in this project.')
+            ->assertDontSee('places-key-ZZ99');
+    }
+
+    public function test_admin_import_shows_each_search_and_keeps_hidden_courts_hidden(): void
+    {
+        config([
+            'ejam.admin_emails' => ['admin@ejam.test'],
+            'services.google.places_key' => 'places-key-ZZ99',
+        ]);
+        $admin = User::factory()->create(['email' => 'admin@ejam.test']);
+        $hidden = Venue::factory()->create([
+            'name' => 'Stay Hidden',
+            'is_visible' => false,
+            'google_place_id' => 'ChIJstayhidden',
+        ]);
+        Http::fake(fn () => Http::response([
+            'places' => [$this->place('ChIJimportone', 'Imported Court')],
+        ]));
+
+        $this->actingAs($admin)
+            ->from(route('admin.venues.index'))
+            ->followingRedirects()
+            ->post(route('admin.venues.import'))
+            ->assertOk()
+            ->assertSee('Import finished.')
+            ->assertSee('padel Riga')
+            ->assertSee('tennis court Riga')
+            ->assertSee('Imported Court')
+            ->assertDontSee('places-key-ZZ99');
+
+        $this->assertDatabaseHas('venues', [
+            'google_place_id' => 'ChIJimportone',
+            'name' => 'Imported Court',
+            'is_visible' => true,
+        ]);
+        $this->assertFalse($hidden->fresh()->is_visible);
+        $this->assertNotNull(cache(ImportGoogleVenues::REPORT_CACHE_KEY));
+    }
+
+    public function test_admin_import_shows_a_google_error(): void
+    {
+        config([
+            'ejam.admin_emails' => ['admin@ejam.test'],
+            'services.google.places_key' => 'places-key-ZZ99',
+        ]);
+        $admin = User::factory()->create(['email' => 'admin@ejam.test']);
+        Http::fake(['*' => Http::response([
+            'error' => [
+                'status' => 'PERMISSION_DENIED',
+                'message' => 'Blocked by Google.',
+            ],
+        ], 403)]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.venues.index'))
+            ->followingRedirects()
+            ->post(route('admin.venues.import'))
+            ->assertOk()
+            ->assertSee('Some searches failed.')
+            ->assertSee('403')
+            ->assertSee('PERMISSION_DENIED')
+            ->assertSee('Blocked by Google.')
+            ->assertDontSee('places-key-ZZ99');
+
+        $this->assertSame(0, Venue::query()->count());
+    }
+
+    public function test_google_admin_actions_are_throttled(): void
+    {
+        config([
+            'ejam.admin_emails' => ['admin@ejam.test'],
+            'services.google.places_key' => 'places-key-ZZ99',
+        ]);
+        $admin = User::factory()->create(['email' => 'admin@ejam.test']);
+        Http::fake(['*' => Http::response(['places' => []], 200)]);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->actingAs($admin)->post(route('admin.venues.test'))->assertRedirect();
+        }
+
+        $this->actingAs($admin)->post(route('admin.venues.test'))->assertStatus(429);
+    }
+
+    /**
+     * @return array{id: string, displayName: array{text: string}, location: array{latitude: float, longitude: float}}
+     */
+    private function place(string $id, string $name): array
+    {
+        return [
+            'id' => $id,
+            'displayName' => ['text' => $name],
+            'location' => ['latitude' => 56.95, 'longitude' => 24.1],
+        ];
     }
 
     public function test_import_upserts_venues_and_keeps_a_hidden_court_hidden(): void

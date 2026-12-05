@@ -5,10 +5,13 @@ namespace App\Console\Commands;
 use App\Models\Venue;
 use App\Services\GooglePlaces;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 class ImportGoogleVenues extends Command
 {
+    public const REPORT_CACHE_KEY = 'venues.import.report';
+
     protected $signature = 'venues:import-google {--if-empty : Import only when no venues are stored}';
 
     protected $description = 'Import Riga venues from Google Places';
@@ -46,37 +49,65 @@ class ImportGoogleVenues extends Command
         if (! $places->ready()) {
             Log::warning('GOOGLE_PLACES_API_KEY is missing. Skipping venues:import-google.');
             $this->warn('GOOGLE_PLACES_API_KEY is not set.');
+            $this->storeReport([[
+                'query' => 'padel Riga',
+                'ok' => false,
+                'status' => null,
+                'google_status' => null,
+                'reason' => null,
+                'message' => 'Places key is missing.',
+                'saved' => 0,
+            ]]);
 
             return self::SUCCESS;
         }
 
         $saved = 0;
+        $queries = [];
 
         foreach (self::QUERIES as $query => $sport) {
             $rows = $places->searchText($query);
+            $search = $places->lastSearch();
+            $count = 0;
 
             if ($rows === null) {
-                $failure = $places->lastFailure();
-                Log::warning('Google venue search failed.', [
-                    'query' => $query,
-                    'status' => $failure['status'],
-                    'google_status' => $failure['google_status'],
-                    'message' => $failure['message'],
-                ]);
                 $this->warn('Google search failed for '.$query.'.');
+            } else {
+                foreach ($rows as $row) {
+                    $this->upsert($row, $sport);
+                    $count++;
+                }
 
-                continue;
+                $saved += $count;
             }
 
-            foreach ($rows as $row) {
-                $this->upsert($row, $sport);
-                $saved++;
-            }
+            $queries[] = [
+                'query' => $query,
+                'ok' => $rows !== null,
+                'status' => $search['status'],
+                'google_status' => $search['google_status'],
+                'reason' => $search['reason'],
+                'message' => $search['message'],
+                'saved' => $count,
+            ];
         }
+
+        $this->storeReport($queries);
 
         $this->info('Saved '.$saved.' venue matches.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * @param  list<array{query: string, ok: bool, status: int|null, google_status: string|null, reason: string|null, message: string|null, saved: int}>  $queries
+     */
+    private function storeReport(array $queries): void
+    {
+        Cache::forever(self::REPORT_CACHE_KEY, [
+            'at' => now()->toIso8601String(),
+            'queries' => $queries,
+        ]);
     }
 
     /**
