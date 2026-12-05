@@ -633,46 +633,32 @@ window.addEventListener('beforeinstallprompt', (event) => {
 
 Alpine.data('installBanner', () => ({
     open: false,
-    mode: null,
+    kind: 'desktop',
+    celebrate: false,
+    canInstall: false,
+    iphone: false,
+    want: false,
+    forced: false,
     init() {
-        const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        this.celebrate = this.$el.dataset.celebrate === '1';
+        this.iphone = /iPhone/.test(window.navigator.userAgent || '');
+        this.syncKind();
+        document.addEventListener('ejam-install-open', () => this.request(true));
+        document.addEventListener('ejam-install-ready', () => {
+            this.syncKind();
+            this.request(false);
+        });
+        this.watchToasts();
 
-        if (standalone) {
+        if (this.installed()) {
             return;
         }
 
-        const dismissed = Number(window.localStorage.getItem('ejam.install.dismissedAt') || 0);
-
-        if (dismissed > 0 && Date.now() - dismissed < 30 * 24 * 60 * 60 * 1000) {
-            return;
-        }
-
-        if (! window.sessionStorage.getItem('ejam.visit.counted')) {
-            const visits = Number(window.localStorage.getItem('ejam.visits') || 0) + 1;
-            window.localStorage.setItem('ejam.visits', String(visits));
-            window.sessionStorage.setItem('ejam.visit.counted', '1');
-        }
-
-        const reveal = () => {
-            if (Number(window.localStorage.getItem('ejam.visits') || 0) < 2) {
-                return;
-            }
-
-            if (deferredInstall) {
-                this.mode = 'install';
-                this.open = true;
-
-                return;
-            }
-
-            if (this.ios()) {
-                this.mode = 'ios';
-                this.open = true;
-            }
-        };
-
-        reveal();
-        document.addEventListener('ejam-install-ready', reveal);
+        this.countVisit();
+        this.request(false);
+    },
+    installed() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     },
     ios() {
         const ua = window.navigator.userAgent || '';
@@ -680,18 +666,103 @@ Alpine.data('installBanner', () => ({
 
         return /iPhone|iPad/.test(ua) || touchMac;
     },
+    syncKind() {
+        this.canInstall = deferredInstall !== null;
+
+        if (this.ios()) {
+            this.kind = 'ios';
+
+            return;
+        }
+
+        if (/Android/i.test(window.navigator.userAgent || '')) {
+            this.kind = 'android';
+
+            return;
+        }
+
+        this.kind = 'desktop';
+    },
+    countVisit() {
+        if (window.sessionStorage.getItem('ejam.visit.counted')) {
+            return;
+        }
+
+        const visits = Number(window.localStorage.getItem('ejam.visits') || 0) + 1;
+        window.localStorage.setItem('ejam.visits', String(visits));
+        window.sessionStorage.setItem('ejam.visit.counted', '1');
+    },
+    visits() {
+        return Number(window.localStorage.getItem('ejam.visits') || 0);
+    },
+    dismissedRecently() {
+        const dismissed = Number(window.localStorage.getItem('ejam.install.dismissedAt') || 0);
+
+        return dismissed > 0 && Date.now() - dismissed < 30 * 24 * 60 * 60 * 1000;
+    },
+    request(force) {
+        if (this.installed()) {
+            return;
+        }
+
+        if (force) {
+            this.forced = true;
+        }
+
+        if (! this.forced && ! this.celebrate && this.dismissedRecently()) {
+            return;
+        }
+
+        if (! this.forced && ! this.celebrate && this.visits() < 2) {
+            return;
+        }
+
+        if (! this.forced && this.kind === 'android' && ! deferredInstall) {
+            return;
+        }
+
+        this.want = true;
+        this.syncKind();
+        this.reveal();
+    },
+    reveal() {
+        if (! this.want || this.installed()) {
+            return;
+        }
+
+        if (document.querySelector('.toast-item[data-auto-dismiss]')) {
+            return;
+        }
+
+        this.open = true;
+    },
+    watchToasts() {
+        const observer = new MutationObserver(() => this.reveal());
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class'],
+        });
+    },
     async install() {
         if (! deferredInstall) {
             return;
         }
 
         deferredInstall.prompt();
-        await deferredInstall.userChoice;
+        const choice = await deferredInstall.userChoice;
         deferredInstall = null;
+        this.canInstall = false;
         this.open = false;
+
+        if (choice && choice.outcome === 'accepted') {
+            window.localStorage.setItem('ejam.install.dismissedAt', String(Date.now()));
+        }
     },
     dismiss() {
         window.localStorage.setItem('ejam.install.dismissedAt', String(Date.now()));
+        this.want = false;
         this.open = false;
     },
 }));

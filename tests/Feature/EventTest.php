@@ -29,6 +29,7 @@ class EventTest extends TestCase
 
         $this->assertNotNull($event);
         $response->assertRedirect(route('events.show', $event));
+        $response->assertSessionHas('install_offer', true);
         $this->assertSame($user->id, $event->user_id);
         $this->assertSame('private', $event->visibility);
         $this->assertNotEmpty($event->invite_token);

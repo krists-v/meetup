@@ -18,6 +18,7 @@
                 </button>
                 <div x-show="menu" x-cloak x-transition.opacity.duration.150ms @click.outside="menu = false" class="absolute end-0 mt-2 w-48 rounded-card border border-line bg-white py-1 shadow-lift" role="menu">
                     <a href="{{ route('profile.edit') }}" class="block px-4 py-2.5 text-sm font-semibold text-ink hover:bg-mist" role="menuitem">Profile</a>
+                    <button type="button" data-install-menu class="block min-h-11 w-full px-4 py-2.5 text-start text-sm font-semibold text-ink hover:bg-mist" role="menuitem" @click="menu = false; document.dispatchEvent(new CustomEvent('ejam-install-open'))">Get the app</button>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="block w-full px-4 py-2.5 text-start text-sm font-semibold text-ink hover:bg-mist" role="menuitem">Log out</button>

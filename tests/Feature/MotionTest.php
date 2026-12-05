@@ -28,6 +28,7 @@ class MotionTest extends TestCase
             ->post(route('events.rsvp', $event), ['status' => 'going'])
             ->assertRedirect(route('events.show', $event))
             ->assertSessionHas('joined', true)
+            ->assertSessionHas('install_offer', true)
             ->assertSessionHas('status', "You're in.");
 
         $this->actingAs($user)

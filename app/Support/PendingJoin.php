@@ -54,6 +54,8 @@ class PendingJoin
                 ->with('status', 'Pick a time first. Then say you\'re in.');
         }
 
+        $attached = false;
+
         if ($event->getUserStatus($user) !== 'going') {
             if (Block::separates($user->id, $event->user_id)) {
                 return redirect()
@@ -75,11 +77,18 @@ class PendingJoin
                 $user->id => ['status' => 'going'],
             ]);
             Event::retirePlayerCalls();
+            $attached = true;
         }
 
-        return redirect()
+        $redirect = redirect()
             ->route('events.show', $event)
             ->with('status', 'You\'re in.');
+
+        if ($attached) {
+            $redirect->with('install_offer', true);
+        }
+
+        return $redirect;
     }
 
     private static function canJoin(Event $event, User $user, mixed $token): bool

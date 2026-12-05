@@ -235,6 +235,7 @@ class EventController extends Controller
 
         return redirect()
             ->route('events.show', $event)
+            ->with('install_offer', true)
             ->with('status', $scheduleType === 'poll'
                 ? 'Game\'s on. Send the link so people can pick a time.'
                 : 'Game\'s on. Send the link to someone who\'d be up for it.');
@@ -442,7 +443,13 @@ class EventController extends Controller
             $message = "You're on the waitlist. We'll move you up if a spot opens.";
         }
 
-        return back()->with('status', $message)->with('joined', $joined);
+        $redirect = back()->with('status', $message)->with('joined', $joined);
+
+        if ($joined) {
+            $redirect->with('install_offer', true);
+        }
+
+        return $redirect;
     }
 
     public function playerCall(Request $request, Event $event): RedirectResponse
