@@ -2,8 +2,9 @@
     <a href="{{ url('/') }}" class="wordmark" aria-label="EJAM home">EJAM<span class="wordmark-dot">.</span></a>
     <p>Go meet your people.</p>
     <div class="footer-links">
-        <a href="{{ route('games.index') }}">Find a game</a>
+        <a href="{{ route('games.index') }}">Play</a>
         <a href="{{ auth()->check() ? route('events.create') : route('register', ['next' => '/events/create']) }}">Host a game</a>
+        <a href="{{ url('/#activities') }}">Activities</a>
         <a href="{{ route('leaderboard') }}">Leaderboard</a>
         <a href="{{ route('badges') }}">Badges</a>
         <a href="{{ route('how-it-works') }}">How it works</a>

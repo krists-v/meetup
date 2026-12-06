@@ -46,10 +46,6 @@
             </x-ui.section>
         @endif
 
-        @if ($showProPadel)
-            @include('partials.pro-padel')
-        @endif
-
         <x-ui.section title="Open near you">
             @include('games.partials.filters', ['route' => 'dashboard', 'resultCount' => $openGames->count()])
 

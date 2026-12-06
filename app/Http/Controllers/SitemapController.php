@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CommunityEvent;
 use App\Models\Event;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
@@ -30,6 +31,14 @@ class SitemapController extends Controller
             ->pluck('id')
             ->each(function (int|string $id) use ($urls): void {
                 $urls->push($this->absolute('/events/'.$id));
+            });
+
+        CommunityEvent::query()
+            ->upcoming()
+            ->orderBy('id')
+            ->pluck('slug')
+            ->each(function (string $slug) use ($urls): void {
+                $urls->push($this->absolute('/happenings/'.$slug));
             });
 
         return response($this->xml($urls), 200, ['Content-Type' => 'application/xml']);

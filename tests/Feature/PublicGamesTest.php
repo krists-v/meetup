@@ -50,7 +50,7 @@ class PublicGamesTest extends TestCase
 
         $this->get(route('games.index'))
             ->assertOk()
-            ->assertSee('What\'s on')
+            ->assertSee('Play')
             ->assertSee('Thursday five-a-side')
             ->assertSee('Football')
             ->assertSee($public->whenLabel())
@@ -69,7 +69,7 @@ class PublicGamesTest extends TestCase
         $this->actingAs($host)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('What\'s on', false)
+            ->assertSee('Play', false)
             ->assertSee(route('games.index'), false);
     }
 

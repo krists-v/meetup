@@ -5,7 +5,7 @@ use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CommentController;
-use App\Http\Controllers\DiscoverController;
+use App\Http\Controllers\CommunityEventController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventPhotoController;
 use App\Http\Controllers\LeaderboardController;
@@ -38,7 +38,10 @@ Route::get('/badges', BadgeController::class)->name('badges');
 Route::get('/leaderboard', LeaderboardController::class)->name('leaderboard');
 
 Route::get('/games', [EventController::class, 'index'])->name('games.index');
-Route::get('/events', DiscoverController::class)->name('events.board');
+Route::get('/events', [CommunityEventController::class, 'index'])->name('events.board');
+Route::get('/happenings/{communityEvent}/calendar.ics', [CommunityEventController::class, 'calendar'])->name('community-events.calendar');
+Route::get('/happenings/{communityEvent}/cover', [CommunityEventController::class, 'cover'])->name('community-events.cover');
+Route::get('/happenings/{communityEvent}', [CommunityEventController::class, 'show'])->name('community-events.show');
 Route::get('/venues', [VenueController::class, 'index'])->name('venues.index');
 Route::get('/bored', [EventController::class, 'bored'])->name('bored');
 
@@ -84,6 +87,18 @@ Route::middleware('auth')->group(function () {
             ->middleware('throttle:writes')
             ->name('venues.update');
     });
+
+    Route::get('/events/new', [CommunityEventController::class, 'create'])->name('community-events.create');
+    Route::post('/events/new', [CommunityEventController::class, 'store'])
+        ->middleware('throttle:community-events')
+        ->name('community-events.store');
+    Route::get('/happenings/{communityEvent}/edit', [CommunityEventController::class, 'edit'])->name('community-events.edit');
+    Route::put('/happenings/{communityEvent}', [CommunityEventController::class, 'update'])
+        ->middleware('throttle:writes')
+        ->name('community-events.update');
+    Route::delete('/happenings/{communityEvent}', [CommunityEventController::class, 'destroy'])
+        ->middleware('throttle:writes')
+        ->name('community-events.destroy');
 
     Route::get('/events/create', [EventController::class, 'create'])->name('events.create');
     Route::post('/events', [EventController::class, 'store'])
