@@ -34,6 +34,8 @@ class User extends Authenticatable
         'favorite_sports',
         'sport_levels',
         'game_reminders',
+        'google_id',
+        'google_avatar',
     ];
 
     /**
@@ -91,11 +93,11 @@ class User extends Authenticatable
 
     public function avatarUrl(): ?string
     {
-        if (blank($this->avatar_path)) {
-            return null;
+        if (filled($this->avatar_path)) {
+            return route('avatars.show', $this).'?v='.$this->updated_at?->getTimestamp();
         }
 
-        return route('avatars.show', $this).'?v='.$this->updated_at?->getTimestamp();
+        return filled($this->google_avatar) ? $this->google_avatar : null;
     }
 
     public function deleteAvatarFile(): void
@@ -163,6 +165,29 @@ class User extends Authenticatable
     public function createdEvents(): HasMany
     {
         return $this->hasMany(Event::class);
+    }
+
+    public function badges(): HasMany
+    {
+        return $this->hasMany(UserBadge::class);
+    }
+
+    public function topBadge(): ?UserBadge
+    {
+        $badges = $this->relationLoaded('badges') ? $this->badges : $this->badges()->get();
+
+        return $badges
+            ->sortByDesc(function (UserBadge $badge): int {
+                $tier = match ($badge->tier()) {
+                    'champion' => 4,
+                    'gold' => 3,
+                    'silver' => 2,
+                    default => 1,
+                };
+
+                return ($tier * 1000000000) + (int) $badge->awarded_at?->getTimestamp();
+            })
+            ->first();
     }
 
     public function events(): BelongsToMany

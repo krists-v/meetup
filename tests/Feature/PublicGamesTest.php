@@ -259,7 +259,7 @@ class PublicGamesTest extends TestCase
         $this->get(route('events.show', $event))
             ->assertOk()
             ->assertSee('Log in or sign up to join this game.')
-            ->assertSee('value="login"', false);
+            ->assertSee('account=login', false);
 
         $this->post(route('events.join', $event), ['account' => 'login'])
             ->assertRedirect(route('login'));
@@ -293,9 +293,9 @@ class PublicGamesTest extends TestCase
         $page = $this->get(route('events.show', $event));
         $page->assertOk()->assertSee('Log in or sign up to join this game.');
         $html = $page->getContent();
-        $this->assertSame(2, substr_count($html, 'value="new"'));
-        $this->assertStringContainsString('value="login"', $html);
-        $this->assertStringContainsString('action="'.route('events.join', $event).'"', $html);
+        $this->assertSame(2, substr_count($html, 'account=new'));
+        $this->assertStringContainsString('account=login', $html);
+        $this->assertStringContainsString(route('events.join', $event), $html);
 
         $this->post(route('events.join', $event), ['account' => 'new'])
             ->assertRedirect(route('register'));
@@ -320,7 +320,7 @@ class PublicGamesTest extends TestCase
         $this->get(route('events.invite', $invite->invite_token))
             ->assertOk()
             ->assertSee('Log in or sign up to join this game.')
-            ->assertSee('value="login"', false);
+            ->assertSee('account=login', false);
 
         $this->post(route('events.join', $invite), [
             'token' => $invite->invite_token,
@@ -344,7 +344,7 @@ class PublicGamesTest extends TestCase
             'event_date' => now()->addDay(),
         ]);
 
-        $this->post(route('events.join', $event), ['account' => 'new'])
+        $this->get(route('events.join', ['event' => $event, 'account' => 'new']))
             ->assertRedirect(route('register'));
 
         $this->post('/register', [
@@ -416,9 +416,8 @@ class PublicGamesTest extends TestCase
             ->assertSee('Log in or sign up to join this game.')
             ->assertSee($event->invite_token, false);
 
-        $this->post(route('events.join', $event), [
-            'token' => $event->invite_token,
-        ])->assertRedirect(route('login'));
+        $this->get(route('events.join', ['event' => $event, 'token' => $event->invite_token]))
+            ->assertRedirect(route('register'));
 
         $this->post('/login', [
             'email' => $player->email,

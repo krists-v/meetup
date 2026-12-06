@@ -17,6 +17,37 @@
                 </div>
             </x-ui.card>
 
+            <x-ui.card class="space-y-3">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 class="font-display text-2xl font-normal uppercase text-ink">Badges</h2>
+                    <a class="text-sm font-bold text-ink underline underline-offset-2" href="{{ route('badges') }}">How badges work</a>
+                </div>
+                @if ($owner)
+                    <div class="award-grid">
+                        @foreach ($awards['lifetime'] as $award)
+                            <x-ui.award :badge="$award" />
+                        @endforeach
+                        @foreach ($awards['champions'] as $award)
+                            <x-ui.award :badge="$award" />
+                        @endforeach
+                    </div>
+                @else
+                    @php $earned = collect($awards['lifetime'])->filter(fn ($award) => $award['earned'])->values(); @endphp
+                    @if ($earned->isEmpty() && $awards['champions']->isEmpty())
+                        <p class="text-base text-ink-muted">No badges yet.</p>
+                    @else
+                        <div class="award-grid">
+                            @foreach ($earned as $award)
+                                <x-ui.award :badge="$award" />
+                            @endforeach
+                            @foreach ($awards['champions'] as $award)
+                                <x-ui.award :badge="$award" />
+                            @endforeach
+                        </div>
+                    @endif
+                @endif
+            </x-ui.card>
+
             @if (auth()->user()->is($player))
                 <x-ui.card class="space-y-3">
                     <p class="text-base text-ink-muted">This is you.</p>

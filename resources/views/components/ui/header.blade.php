@@ -9,6 +9,7 @@
             <a href="{{ route('games.index') }}" @if (request()->routeIs('games.index')) aria-current="page" @endif>What's on</a>
             <a href="{{ route('events.board') }}" @if (request()->routeIs('events.board')) aria-current="page" @endif>Events</a>
             <a href="{{ route('venues.index') }}" @if (request()->routeIs('venues.index')) aria-current="page" @endif>Venues</a>
+            <a href="{{ route('leaderboard') }}" @if (request()->routeIs('leaderboard')) aria-current="page" @endif>Board</a>
         </nav>
         <div class="header-actions">
             <a class="header-cta" href="{{ route('events.create') }}">Start a game <x-ui.icon name="arrow-up-right" class="h-4 w-4" /></a>
@@ -22,6 +23,8 @@
                     @if (auth()->user()->isAdmin())
                         <a href="{{ route('admin.venues.index') }}" class="block px-4 py-2.5 text-sm font-semibold text-ink hover:bg-mist" role="menuitem">Review venues</a>
                     @endif
+                    <a href="{{ route('leaderboard') }}" class="block px-4 py-2.5 text-sm font-semibold text-ink hover:bg-mist" role="menuitem">Leaderboard</a>
+                    <a href="{{ route('badges') }}" class="block px-4 py-2.5 text-sm font-semibold text-ink hover:bg-mist" role="menuitem">Badges</a>
                     <a href="{{ route('profile.edit') }}" class="block px-4 py-2.5 text-sm font-semibold text-ink hover:bg-mist" role="menuitem">Profile</a>
                     <button type="button" data-install-menu class="block min-h-11 w-full px-4 py-2.5 text-start text-sm font-semibold text-ink hover:bg-mist" role="menuitem" @click="menu = false; document.dispatchEvent(new CustomEvent('ejam-install-open'))">Get the app</button>
                     <form method="POST" action="{{ route('logout') }}">
@@ -38,13 +41,15 @@
             <a href="{{ route('venues.index') }}" @click="open = false">Venues</a>
             <a href="{{ url('/#activities') }}" @click="open = false">Activities</a>
             <a href="{{ route('how-it-works') }}" @click="open = false">How it works</a>
+            <a href="{{ route('badges') }}" @click="open = false">Badges</a>
+            <a href="{{ route('leaderboard') }}" @click="open = false">Leaderboard</a>
             <a href="{{ url('/#faq') }}" @click="open = false">FAQ</a>
             <a class="nav-guest" href="{{ route('login') }}" @click="open = false">Log in</a>
             <a class="nav-guest" href="{{ route('register') }}" @click="open = false">Sign up</a>
-            <a class="nav-guest" href="{{ route('register') }}" @click="open = false">Host a game</a>
+            <a class="nav-guest" href="{{ route('register', ['next' => '/events/create']) }}" @click="open = false">Host a game</a>
         </nav>
         <div class="header-actions">
-            <a class="host-link can-hide" href="{{ route('register') }}">Host a game <x-ui.icon name="plus" class="h-4 w-4" /></a>
+            <a class="host-link can-hide" href="{{ route('register', ['next' => '/events/create']) }}">Host a game <x-ui.icon name="plus" class="h-4 w-4" /></a>
             <a class="host-link" href="{{ route('login') }}">Log in</a>
             <a class="host-link" href="{{ route('register') }}">Sign up</a>
             <a class="header-cta" href="{{ route('games.index') }}">Let's play <x-ui.icon name="arrow-up-right" class="h-4 w-4" /></a>

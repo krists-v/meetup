@@ -65,6 +65,21 @@
                         <p class="profile-stat-label">Played</p>
                     </div>
                 </div>
+                <section class="profile-awards" aria-labelledby="your-badges">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                        <h2 id="your-badges" class="font-display text-2xl font-normal uppercase text-ink">Badges</h2>
+                        <a class="text-sm font-bold text-ink underline underline-offset-2" href="{{ route('badges') }}">How badges work</a>
+                    </div>
+                    <div class="award-grid">
+                        @foreach ($awards['lifetime'] as $award)
+                            <x-ui.award :badge="$award" />
+                        @endforeach
+                        @foreach ($awards['champions'] as $award)
+                            <x-ui.award :badge="$award" />
+                        @endforeach
+                    </div>
+                    <a class="text-sm font-bold text-ink underline underline-offset-2" href="{{ route('leaderboard') }}">This month's board</a>
+                </section>
                 @if ($sports->isNotEmpty())
                     <div class="profile-sports">
                         <p class="profile-sports-label">Sports</p>

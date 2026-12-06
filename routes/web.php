@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\Admin\VenueController as AdminVenueController;
 use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventPhotoController;
+use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\MyGamesController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\PlaceController;
@@ -32,6 +34,9 @@ Route::view('/how-it-works', 'how-it-works')->name('how-it-works');
 Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::view('/terms', 'legal.terms')->name('terms');
 
+Route::get('/badges', BadgeController::class)->name('badges');
+Route::get('/leaderboard', LeaderboardController::class)->name('leaderboard');
+
 Route::get('/games', [EventController::class, 'index'])->name('games.index');
 Route::get('/events', DiscoverController::class)->name('events.board');
 Route::get('/venues', [VenueController::class, 'index'])->name('venues.index');
@@ -41,7 +46,7 @@ Route::get('/avatars/{user}', [AvatarController::class, 'show'])->name('avatars.
 
 Route::get('/games/{event}/photo', [EventPhotoController::class, 'show'])->name('events.photo');
 
-Route::post('/events/{event}/join', [EventController::class, 'join'])
+Route::match(['get', 'post'], '/events/{event}/join', [EventController::class, 'join'])
     ->middleware('throttle:writes')
     ->name('events.join');
 

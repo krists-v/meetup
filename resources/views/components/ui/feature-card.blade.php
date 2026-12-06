@@ -38,6 +38,12 @@
             </p>
         </div>
         <a href="{{ route('events.show', $event) }}"><h3 class="feature-title">{{ $event->title }}</h3></a>
+        <p class="mt-1 flex min-w-0 items-center gap-2 text-sm font-bold text-ink">
+            @if ($event->creator->topBadge())
+                <x-ui.award :badge="$event->creator->topBadge()" mini />
+            @endif
+            <span class="truncate">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</span>
+        </p>
         <a class="feature-place" href="{{ $event->mapUrl() }}" target="_blank" rel="noopener noreferrer">
             <x-ui.icon name="map-pin" class="h-4 w-4" />
             <span>{{ $event->location }}</span>

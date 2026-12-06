@@ -93,7 +93,12 @@
 
                     <div class="host-line">
                         <x-ui.avatar :name="$event->creator->name" :user="$event->creator" />
-                        <p class="min-w-0 flex-1 truncate text-base font-extrabold text-ink">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</p>
+                        <p class="flex min-w-0 flex-1 items-center gap-2 truncate text-base font-extrabold text-ink">
+                            @if ($event->creator->topBadge())
+                                <x-ui.award :badge="$event->creator->topBadge()" mini />
+                            @endif
+                            <span class="truncate">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</span>
+                        </p>
                         @if (auth()->id() !== $event->creator->id)
                             <details class="person-menu">
                                 <summary aria-label="Actions for {{ $event->creator->name }}"><x-ui.icon name="more-horizontal" class="h-5 w-5" /></summary>

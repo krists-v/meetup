@@ -9,6 +9,7 @@ use App\Models\Event;
 use App\Models\EventTimeOption;
 use App\Models\EventTimeVote;
 use App\Models\User;
+use App\Services\BadgeService;
 use App\Services\GooglePlaces;
 use App\Support\AvatarStore;
 use App\Support\GameCalendar;
@@ -99,6 +100,13 @@ class EventController extends Controller
 
         OpenGames::hydrate($involved->concat($openGames));
 
+        $freshBadges = app(BadgeService::class)->sync($user);
+        $badgeNotice = BadgeService::notice($freshBadges);
+        if ($badgeNotice !== null) {
+            $existing = session('status');
+            session()->now('status', is_string($existing) && $existing !== '' ? $existing.' '.$badgeNotice : $badgeNotice);
+        }
+
         return view('dashboard', [
             'nextGame' => $nextGame,
             'hosting' => $rest->filter(fn (Event $event) => $event->user_id === $user->id)->values(),
@@ -160,6 +168,10 @@ class EventController extends Controller
         $token = $request->input('token');
         $user = $request->user();
 
+        if ($user !== null && ! $request->isMethod('POST')) {
+            abort(405);
+        }
+
         if ($user === null) {
             abort_unless($event->visibility === 'public' || $event->matchesInviteToken($token), 404);
 
@@ -170,7 +182,7 @@ class EventController extends Controller
                     : route('events.show', $event)
             );
 
-            return redirect()->route($request->input('account') === 'new' ? 'register' : 'login');
+            return redirect()->route($request->input('account') === 'login' ? 'login' : 'register');
         }
 
         abort_unless(
@@ -269,7 +281,7 @@ class EventController extends Controller
             ->each->markAsRead();
         $request->user()->unsetRelation('unreadNotifications');
 
-        $event->load(['creator', 'participants', 'comments.user', 'timeOptions.votes.user']);
+        $event->load(['creator.badges', 'participants', 'comments.user', 'timeOptions.votes.user']);
         User::loadAttendance($event->participants);
 
         return view('events.show', [
@@ -567,6 +579,7 @@ class EventController extends Controller
 
         if ($revealed) {
             $event->ensureMapCoordinates();
+            $event->load('creator.badges');
         }
 
         return view('events.preview', [

@@ -22,10 +22,30 @@ class RegistrationTest extends TestCase
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'password',
-            'password_confirmation' => 'password',
         ]);
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_a_guest_who_wants_to_host_comes_back_to_the_form(): void
+    {
+        $this->get(route('register', ['next' => '/events/create']));
+
+        $this->post('/register', [
+            'name' => 'Ada',
+            'email' => 'ada-host@example.com',
+            'password' => 'password',
+        ])->assertRedirect(route('events.create'));
+
+        $this->post('/logout');
+
+        $this->get(route('register', ['next' => 'https://evil.test']));
+
+        $this->post('/register', [
+            'name' => 'Bo',
+            'email' => 'bo-host@example.com',
+            'password' => 'password',
+        ])->assertRedirect(route('dashboard', absolute: false));
     }
 }

@@ -38,6 +38,9 @@ return [
     'google' => [
         'places_key' => env('GOOGLE_PLACES_API_KEY'),
         'maps_browser_key' => env('GOOGLE_MAPS_BROWSER_KEY'),
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => '/auth/google/callback',
     ],
 
     'nominatim' => [

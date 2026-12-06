@@ -118,6 +118,8 @@ class SafetyTest extends TestCase
             ->assertSee('<loc>'.$base.'/games</loc>', false)
             ->assertSee('<loc>'.$base.'/events</loc>', false)
             ->assertSee('<loc>'.$base.'/venues</loc>', false)
+            ->assertSee('<loc>'.$base.'/badges</loc>', false)
+            ->assertSee('<loc>'.$base.'/leaderboard</loc>', false)
             ->assertSee('<loc>'.$base.'/privacy</loc>', false)
             ->assertSee('<loc>'.$base.'/terms</loc>', false)
             ->assertSee('<loc>'.$base.'/events/'.$public->id.'</loc>', false)

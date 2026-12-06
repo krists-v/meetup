@@ -51,7 +51,12 @@
                     @include('events.partials.map')
                     <x-ui.game-tags :event="$event" />
                     <div class="border-t border-line pt-4">
-                        <p class="text-base text-ink-muted">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</p>
+                        <p class="flex min-w-0 items-center gap-2 text-base text-ink-muted">
+                            @if ($event->creator->topBadge())
+                                <x-ui.award :badge="$event->creator->topBadge()" mini />
+                            @endif
+                            <span class="truncate">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</span>
+                        </p>
                     </div>
                 </div>
             </article>
@@ -65,22 +70,23 @@
                     <x-ui.button variant="secondary" :href="\App\Support\GameCalendar::for($event)->googleUrl()" target="_blank" rel="noopener noreferrer" block>Google Calendar</x-ui.button>
                 @endunless
             </div>
+            @php
+                $joinQuery = array_filter([
+                    'token' => $joinToken,
+                ]);
+            @endphp
             <div class="space-y-3">
                 <p class="text-base text-ink">Log in or sign up to join this game.</p>
-                <form id="join-form" method="POST" action="{{ route('events.join', $event) }}" class="action-stack">
-                    @csrf
-                    @if ($joinToken)
-                        <input type="hidden" name="token" value="{{ $joinToken }}">
-                    @endif
+                <div class="action-stack">
                     <div class="hidden sm:block">
-                        <x-ui.button type="submit" name="account" value="new" block>Sign up</x-ui.button>
+                        <x-ui.button :href="route('events.join', ['event' => $event, 'account' => 'new'] + $joinQuery)" block>Sign up</x-ui.button>
                     </div>
-                    <x-ui.button type="submit" name="account" value="login" variant="secondary" block>Log in</x-ui.button>
-                </form>
+                    <x-ui.button :href="route('events.join', ['event' => $event, 'account' => 'login'] + $joinQuery)" variant="secondary" block>Log in</x-ui.button>
+                </div>
             </div>
             <div class="h-16 sm:hidden" aria-hidden="true"></div>
             <div class="sticky-action fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white p-3 sm:hidden">
-                <x-ui.button type="submit" form="join-form" name="account" value="new" block>Sign up</x-ui.button>
+                <x-ui.button :href="route('events.join', ['event' => $event, 'account' => 'new'] + $joinQuery)" block>Sign up</x-ui.button>
             </div>
         @else
             <div class="action-row">

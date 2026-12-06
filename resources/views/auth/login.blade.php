@@ -7,6 +7,8 @@
 
     <x-ui.status class="mt-4" :status="session('status')" />
 
+    <x-ui.google />
+
     <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-4">
         @csrf
 
@@ -23,6 +25,6 @@
         @if (Route::has('password.request'))
             <a class="font-medium text-ink underline underline-offset-2 hover:text-ink-muted" href="{{ route('password.request') }}">Forgot your password?</a>
         @endif
-        <a class="font-medium text-ink underline underline-offset-2 hover:text-ink-muted" href="{{ route('register') }}">Create an account</a>
+        <a class="font-medium text-ink underline underline-offset-2 hover:text-ink-muted" href="{{ route('register', request()->only('next')) }}">Create an account</a>
     </p>
 </x-guest-layout>

@@ -2912,6 +2912,68 @@ body:has(.venues-app) { overflow: hidden; }
 }
 .venues-map {
     background: #f5f2eb;
+    opacity: 0;
+    transition: opacity 400ms ease;
+}
+.venues-map.is-ready { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+    .venues-map { opacity: 1; transition: none; }
+}
+.award-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 12px;
+}
+.award {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+}
+.award-tile {
+    display: grid;
+    width: 56px;
+    height: 56px;
+    place-items: center;
+    border-radius: 999px;
+    color: white;
+    box-shadow: inset 0 -6px 0 rgb(0 0 0 / 0.08);
+}
+.award-tile svg { width: 26px; height: 26px; }
+.award.is-mini { display: inline-flex; }
+.award.is-mini .award-tile {
+    width: 22px;
+    height: 22px;
+    box-shadow: none;
+}
+.award.is-mini .award-tile svg { width: 12px; height: 12px; }
+.award-tile.is-bronze { background: #b8734a; }
+.award-tile.is-silver { background: #8b93a1; }
+.award-tile.is-gold { background: #c6a15b; }
+.award-tile.is-champion { background: rgb(var(--orange)); }
+.award.is-locked .award-tile {
+    background: #e6e1d6;
+    color: #8a8478;
+    box-shadow: none;
+}
+.award-name {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: rgb(var(--ink));
+}
+.award.is-locked .award-name { color: rgb(var(--ink-muted)); }
+.award-progress {
+    font-size: 12px;
+    font-weight: 700;
+    color: rgb(var(--ink-muted));
+}
+.profile-awards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
 }
 .venues-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .venues-row {

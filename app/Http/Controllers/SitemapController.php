@@ -16,6 +16,8 @@ class SitemapController extends Controller
             '/games',
             '/events',
             '/venues',
+            '/badges',
+            '/leaderboard',
             '/privacy',
             '/terms',
         ];

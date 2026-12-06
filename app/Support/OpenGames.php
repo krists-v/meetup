@@ -47,7 +47,7 @@ class OpenGames
     {
         return $query
             ->with([
-                'creator',
+                'creator.badges',
                 'goingParticipants' => fn ($players) => $players->orderByPivot('id'),
             ])
             ->withCount(['goingParticipants', 'timeOptions']);

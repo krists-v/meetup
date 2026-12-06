@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\Event;
+use App\Services\BadgeService;
 use App\Support\AvatarStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,11 +23,18 @@ class ProfileController extends Controller
         $user = $request->user();
         $user->ensureCalendarToken();
 
+        $notice = BadgeService::notice(app(BadgeService::class)->sync($user));
+        if ($notice !== null) {
+            $existing = session('status');
+            session()->now('status', is_string($existing) && $existing !== '' ? $existing.' '.$notice : $notice);
+        }
+
         return view('profile.edit', [
             'user' => $user,
             'blocked' => $user->blockedUsers()->orderBy('name')->get(),
             'hostedCount' => $user->createdEvents()->count(),
             'playedCount' => $user->attendance()['total'],
+            'awards' => app(BadgeService::class)->progress($user),
         ]);
     }
 

@@ -83,7 +83,8 @@ class ExternalEventsTest extends TestCase
 
         $this->get(route('games.index'))
             ->assertOk()
-            ->assertSee('Pro padel this week');
+            ->assertSee('Pro padel events')
+            ->assertDontSee('Pro padel this week');
 
         $this->get(route('events.board'))
             ->assertSee(route('events.board'), false);

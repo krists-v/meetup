@@ -91,6 +91,10 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        config([
+            'services.google.redirect' => url('/auth/google/callback'),
+        ]);
+
         if (self::shouldWarnMailIsUnconfigured($this->app->environment(), config('mail.default'))) {
             Log::warning('mail is not configured');
         }

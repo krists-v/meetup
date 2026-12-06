@@ -3,7 +3,9 @@
     <p>Go meet your people.</p>
     <div class="footer-links">
         <a href="{{ route('games.index') }}">Find a game</a>
-        <a href="{{ auth()->check() ? route('events.create') : route('register') }}">Host a game</a>
+        <a href="{{ auth()->check() ? route('events.create') : route('register', ['next' => '/events/create']) }}">Host a game</a>
+        <a href="{{ route('leaderboard') }}">Leaderboard</a>
+        <a href="{{ route('badges') }}">Badges</a>
         <a href="{{ route('how-it-works') }}">How it works</a>
         <a href="{{ url('/#faq') }}">FAQ</a>
         <a href="{{ route('privacy') }}">Privacy</a>

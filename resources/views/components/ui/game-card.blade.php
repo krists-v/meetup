@@ -33,7 +33,12 @@
             @endif
             <a class="join-button bg-orange" href="{{ route('events.show', $event) }}">I'm in <x-ui.icon name="arrow-right" class="h-3.5 w-3.5" /></a>
         </div>
-        <p class="sr-only">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</p>
+        <p class="mt-2 flex min-w-0 items-center gap-2 text-sm font-bold text-ink">
+            @if ($event->creator->topBadge())
+                <x-ui.award :badge="$event->creator->topBadge()" mini />
+            @endif
+            <span class="truncate">{{ $event->hostShowUpLabel() ?? 'Hosted by '.$event->creator->name }}</span>
+        </p>
     </div>
 </article>
 @endif

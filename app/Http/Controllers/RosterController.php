@@ -6,6 +6,7 @@ use App\Models\Block;
 use App\Models\Event;
 use App\Models\User;
 use App\Notifications\PlayerNotice;
+use App\Services\BadgeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -110,6 +111,9 @@ class RosterController extends Controller
             'attended' => $request->boolean('attended'),
         ]);
 
-        return back()->with('status', $validated['attended'] ? 'Marked as showed up.' : 'Marked as a no-show.');
+        $status = $validated['attended'] ? 'Marked as showed up.' : 'Marked as a no-show.';
+        $notice = BadgeService::notice(app(BadgeService::class)->sync($user), $user->name);
+
+        return back()->with('status', $notice === null ? $status : $status.' '.$notice);
     }
 }

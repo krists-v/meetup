@@ -6,6 +6,7 @@ use App\Models\Block;
 use App\Models\Report;
 use App\Models\User;
 use App\Notifications\PlayerReported;
+use App\Services\BadgeService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,10 +17,21 @@ use Throwable;
 
 class PlayerController extends Controller
 {
-    public function show(User $user): View
+    public function show(Request $request, User $user): View
     {
+        $owner = $request->user()->is($user);
+
+        if ($owner) {
+            $notice = BadgeService::notice(app(BadgeService::class)->sync($user));
+            if ($notice !== null) {
+                session()->now('status', $notice);
+            }
+        }
+
         return view('players.show', [
             'player' => $user,
+            'awards' => app(BadgeService::class)->progress($user),
+            'owner' => $owner,
         ]);
     }
 

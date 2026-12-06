@@ -1159,6 +1159,7 @@ Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
         this.overlay = overlay;
 
         this.map.addListener('click', () => this.clearSelection());
+        this.revealMap(maps);
         this.map.addListener('idle', () => {
             const center = this.map.getCenter();
 
@@ -1179,6 +1180,24 @@ Alpine.data('venuesBoard', (venues, base, sportMarks = {}) => ({
         });
 
         this.fit();
+    },
+    revealMap(maps) {
+        const box = this.$refs.map;
+
+        if (! box) {
+            return;
+        }
+
+        const reveal = () => box.classList.add('is-ready');
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            reveal();
+
+            return;
+        }
+
+        maps.event.addListenerOnce(this.map, 'tilesloaded', reveal);
+        window.setTimeout(reveal, 2500);
     },
     fit() {
         const maps = window.google && window.google.maps;

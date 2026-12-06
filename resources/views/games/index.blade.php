@@ -8,9 +8,9 @@
     />
 
     <div class="page-wrap page-stack">
-        @if ($showProPadel)
-            @include('partials.pro-padel')
-        @endif
+        <p class="text-sm font-bold">
+            <a class="text-ink underline decoration-line underline-offset-4 hover:text-ink-muted" href="{{ route('events.board') }}">Pro padel events →</a>
+        </p>
 
         @include('games.partials.starting-soon')
 
