@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schedule;
 use Tests\TestCase;
 
 class ExternalEventsTest extends TestCase
@@ -127,6 +128,33 @@ class ExternalEventsTest extends TestCase
         $this->artisan('external:padel-api', ['--fresh' => true])->assertSuccessful();
         $this->assertSame(0, ExternalEvent::query()->count());
         $this->assertSame(0, ExternalRanking::query()->count());
+    }
+
+    public function test_import_skips_when_external_events_already_exist_and_stays_on_the_daily_schedule(): void
+    {
+        ExternalEvent::query()->create([
+            'source' => 'padel_api',
+            'source_id' => 'already',
+            'title' => 'Already imported',
+            'starts_at' => now(),
+        ]);
+        config(['services.padelapi.key' => 'test-key']);
+        Http::preventStrayRequests();
+
+        $this->artisan('external:padel-api', ['--if-empty' => true])->assertSuccessful();
+        Http::assertNothingSent();
+
+        $entrypoint = file_get_contents(base_path('docker/entrypoint.sh'));
+
+        $this->assertIsString($entrypoint);
+        $this->assertStringContainsString('php artisan external:padel-api --if-empty --no-interaction || true &', $entrypoint);
+
+        $event = collect(Schedule::events())
+            ->first(fn ($scheduled) => str_contains((string) $scheduled->command, 'external:padel-api'));
+
+        $this->assertNotNull($event);
+        $this->assertSame('0 6 * * *', $event->expression);
+        $this->assertSame('Europe/Riga', $event->timezone);
     }
 
     private function fakePadelApi(): void

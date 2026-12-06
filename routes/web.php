@@ -13,10 +13,14 @@ use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RosterController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VenueController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [EventController::class, 'home'])->name('home');
+
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 Route::get('/manifest.webmanifest', function () {
     return response(file_get_contents(public_path('manifest.webmanifest')), 200, [

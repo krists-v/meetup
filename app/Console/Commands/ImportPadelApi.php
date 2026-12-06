@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\ExternalEvent;
 use App\Models\ExternalRanking;
 use App\Services\ExternalEvents\ExternalEventStore;
 use App\Services\PadelApi;
@@ -11,12 +12,16 @@ use Throwable;
 
 class ImportPadelApi extends Command
 {
-    protected $signature = 'external:padel-api {--fresh : Skip the 12 hour cache}';
+    protected $signature = 'external:padel-api {--fresh : Skip the 12 hour cache} {--if-empty : Import only when no external events are stored}';
 
     protected $description = 'Import padel tournaments for the next 30 days and the top 10 rankings';
 
     public function handle(PadelApi $api, ExternalEventStore $store): int
     {
+        if ($this->option('if-empty') && ExternalEvent::query()->exists()) {
+            return self::SUCCESS;
+        }
+
         if (! $api->enabled()) {
             Log::warning('Padel API key is missing. Skipping external:padel-api.');
             $this->warn('PADEL_API_KEY is not set.');

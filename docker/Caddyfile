@@ -9,6 +9,7 @@
 }
 
 :{$PORT:8000} {
+	header -X-Powered-By
 	root * /app/public
 	encode zstd br gzip
 

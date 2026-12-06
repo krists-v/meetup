@@ -8,6 +8,7 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -59,6 +60,20 @@ class AppServiceProvider extends ServiceProvider
         return $mailer;
     }
 
+    public static function shouldWarnMailIsUnconfigured(string $environment, ?string $mailer): bool
+    {
+        return $environment === 'production' && (blank($mailer) || $mailer === 'log');
+    }
+
+    public static function strictTransportSecurity(string $environment, bool $secure): ?string
+    {
+        if ($environment === 'production' && $secure) {
+            return 'max-age=31536000; includeSubDomains';
+        }
+
+        return null;
+    }
+
     /**
      * Register any application services.
      */
@@ -74,6 +89,10 @@ class AppServiceProvider extends ServiceProvider
     {
         if (self::shouldForceHttps($this->app->environment())) {
             URL::forceScheme('https');
+        }
+
+        if (self::shouldWarnMailIsUnconfigured($this->app->environment(), config('mail.default'))) {
+            Log::warning('mail is not configured');
         }
 
         $this->configureRateLimiting();

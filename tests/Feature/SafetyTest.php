@@ -8,6 +8,7 @@ use App\Providers\AppServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
@@ -99,7 +100,53 @@ class SafetyTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'DENY')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
-            ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+            ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self), payment=()')
+            ->assertHeaderMissing('Strict-Transport-Security')
+            ->assertHeaderMissing('X-Powered-By');
+    }
+
+    public function test_sitemap_lists_public_pages_and_public_games(): void
+    {
+        $public = Event::factory()->create();
+        $private = Event::factory()->private()->create();
+        $base = rtrim((string) config('app.url'), '/');
+
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertSee('<loc>'.$base.'/</loc>', false)
+            ->assertSee('<loc>'.$base.'/how-it-works</loc>', false)
+            ->assertSee('<loc>'.$base.'/games</loc>', false)
+            ->assertSee('<loc>'.$base.'/events</loc>', false)
+            ->assertSee('<loc>'.$base.'/venues</loc>', false)
+            ->assertSee('<loc>'.$base.'/privacy</loc>', false)
+            ->assertSee('<loc>'.$base.'/terms</loc>', false)
+            ->assertSee('<loc>'.$base.'/events/'.$public->id.'</loc>', false)
+            ->assertDontSee('/events/'.$private->id, false);
+
+        $this->get('/robots.txt')
+            ->assertOk()
+            ->assertSee('Sitemap: '.$base.'/sitemap.xml', false);
+    }
+
+    public function test_production_sends_hsts_and_warns_when_mail_is_not_configured(): void
+    {
+        $this->app['env'] = 'production';
+        config(['mail.default' => 'log']);
+        Log::spy();
+
+        try {
+            $this->call('GET', '/', server: [
+                'REMOTE_ADDR' => '203.0.113.5',
+                'HTTP_X_FORWARDED_PROTO' => 'https',
+            ])->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+
+            (new AppServiceProvider($this->app))->boot();
+            Log::shouldHaveReceived('warning')->with('mail is not configured')->once();
+        } finally {
+            $this->app['env'] = 'testing';
+            config(['mail.default' => 'array']);
+            URL::forceScheme(null);
+        }
     }
 
     public function test_error_pages_use_the_varza_copy(): void
@@ -169,6 +216,28 @@ class SafetyTest extends TestCase
 
     public function test_production_forces_https_and_secure_cookies(): void
     {
+        $canonical = rtrim((string) config('app.url'), '/');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="'.$canonical.'/">', false)
+            ->assertDontSee('href="'.$canonical.'/?', false);
+
+        $this->get('/games?page=2')
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="'.$canonical.'/games">', false);
+
+        $this->assertNull(AppServiceProvider::strictTransportSecurity('local', true));
+        $this->assertNull(AppServiceProvider::strictTransportSecurity('production', false));
+        $this->assertSame(
+            'max-age=31536000; includeSubDomains',
+            AppServiceProvider::strictTransportSecurity('production', true),
+        );
+        $this->assertTrue(AppServiceProvider::shouldWarnMailIsUnconfigured('production', 'log'));
+        $this->assertTrue(AppServiceProvider::shouldWarnMailIsUnconfigured('production', null));
+        $this->assertFalse(AppServiceProvider::shouldWarnMailIsUnconfigured('production', 'resend'));
+        $this->assertFalse(AppServiceProvider::shouldWarnMailIsUnconfigured('local', 'log'));
+
         $this->assertTrue(AppServiceProvider::shouldForceHttps('production'));
         $this->assertFalse(AppServiceProvider::shouldForceHttps('local'));
         $this->assertTrue(AppServiceProvider::secureSessionCookie('production', null));

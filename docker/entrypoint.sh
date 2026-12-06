@@ -29,8 +29,9 @@ mkdir -p "$AVATAR_ROOT" "$PHOTO_ROOT"
 php artisan migrate --force --no-interaction
 php artisan optimize --no-interaction
 
-# First boot only. A Google failure must not stop the server.
+# First boot only. A Google or Padel failure must not stop the server.
 php artisan venues:import-google --if-empty --no-interaction || true &
+php artisan external:padel-api --if-empty --no-interaction || true &
 
 # Railway has no cron. This runs the Laravel scheduler every minute in the same container.
 php artisan schedule:work --no-interaction &

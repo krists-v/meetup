@@ -11,6 +11,7 @@
 <link rel="preload" href="{{ asset('fonts/dm-sans-700.woff2') }}" as="font" type="font/woff2" crossorigin>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>{{ $previewTitle }}</title>
+<link rel="canonical" href="{{ rtrim((string) config('app.url'), '/').request()->getPathInfo() }}">
 <meta name="description" content="{{ $previewDescription }}">
 @include('partials.pwa')
 <meta property="og:site_name" content="EJAM">

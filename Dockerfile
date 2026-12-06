@@ -34,6 +34,7 @@ COPY --from=vendor /app /app
 COPY --from=frontend /app/public/build /app/public/build
 COPY docker/Caddyfile /etc/frankenphp/Caddyfile
 COPY docker/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
+COPY docker/expose.ini /usr/local/etc/php/conf.d/expose.ini
 COPY docker/entrypoint.sh /entrypoint.sh
 
 RUN chmod +x /entrypoint.sh \
