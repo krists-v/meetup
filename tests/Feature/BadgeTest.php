@@ -75,8 +75,12 @@ class BadgeTest extends TestCase
             ->get(route('profile.edit'))
             ->assertOk()
             ->assertSee('First game')
-            ->assertSee('7/10')
-            ->assertSee('How badges work');
+            ->assertSee('8/10')
+            ->assertSee('3/10')
+            ->assertSee('How badges work')
+            ->assertSee('This month\'s board', false)
+            ->assertDontSee('Show-up')
+            ->assertDontSee('Hosted');
 
         $new = User::factory()->create(['name' => 'Nia']);
         $game = Event::factory()->create([
@@ -119,6 +123,24 @@ class BadgeTest extends TestCase
 
         $this->assertTrue($host->badges()->where('badge', 'host_5')->exists());
         $this->assertFalse($host->badges()->where('badge', 'host_10')->exists());
+
+        $newer = User::factory()->create();
+        foreach (range(1, 2) as $day) {
+            Event::factory()->create([
+                'user_id' => $newer->id,
+                'event_date' => now()->subDays($day),
+            ]);
+        }
+        Event::factory()->create([
+            'user_id' => $newer->id,
+            'event_date' => now()->addDays(2),
+        ]);
+
+        $this->actingAs($newer)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('2/5')
+            ->assertDontSee('Hosted');
 
         $upcoming = Event::factory()->create([
             'user_id' => $host->id,
@@ -166,7 +188,10 @@ class BadgeTest extends TestCase
             ->assertSee('First game')
             ->assertSee('Always shows up')
             ->assertSee('Champion · Nov 2026')
-            ->assertSee('resets on the 1st');
+            ->assertSee('resets on the 1st')
+            ->assertSee('If attendance was never marked')
+            ->assertSee('A cancelled game does not count')
+            ->assertSee('Microsoft Fluent');
 
         $event = collect(Schedule::events())
             ->first(fn ($scheduled) => str_contains((string) $scheduled->command, 'badges:sync'));
@@ -174,6 +199,73 @@ class BadgeTest extends TestCase
         $this->assertNotNull($event);
         $this->assertSame('15 3 * * *', $event->expression);
         $this->assertSame('Europe/Riga', $event->timezone);
+    }
+
+    public function test_an_unmarked_past_game_counts_and_a_no_show_does_not(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-11-20 12:00:00', 'Europe/Riga'));
+        $host = User::factory()->create();
+        $player = User::factory()->create();
+
+        $past = Event::factory()->create([
+            'user_id' => $host->id,
+            'event_date' => now()->subDay(),
+            'sport' => 'football',
+        ]);
+        $past->participants()->attach($player->id, ['status' => 'going', 'attended' => null]);
+
+        $this->artisan('badges:sync')->assertSuccessful();
+        $this->assertTrue($player->badges()->where('badge', 'first_game')->exists());
+
+        $this->actingAs($player)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('1/10');
+
+        $missed = User::factory()->create();
+        $noShow = Event::factory()->create([
+            'user_id' => $host->id,
+            'event_date' => now()->subDay(),
+        ]);
+        $noShow->participants()->attach($missed->id, ['status' => 'going', 'attended' => false]);
+        $future = Event::factory()->create([
+            'user_id' => $host->id,
+            'event_date' => now()->addDay(),
+        ]);
+        $future->participants()->attach($missed->id, ['status' => 'going', 'attended' => null]);
+
+        $this->artisan('badges:sync')->assertSuccessful();
+        $this->assertFalse($missed->badges()->where('badge', 'first_game')->exists());
+    }
+
+    public function test_each_badge_has_its_own_picture(): void
+    {
+        $html = $this->get(route('badges'))->assertOk()->getContent();
+        $files = [
+            'spark-ball' => 'running-shoe.webp',
+            'streak-10' => 'fire.webp',
+            'streak-25' => 'fire.webp',
+            'streak-50' => 'fire.webp',
+            'flag-5' => 'megaphone.webp',
+            'flag-10' => 'megaphone.webp',
+            'sunrise' => 'sunrise.webp',
+            'balls' => 'soccer.webp',
+            'shield-check' => 'check.webp',
+            'trophy' => 'trophy.webp',
+        ];
+
+        foreach ($files as $icon => $file) {
+            $this->assertFileExists(public_path('images/badges/'.$file));
+            $this->assertMatchesRegularExpression(
+                '/data-award-icon="'.preg_quote($icon, '/').'"[\s\S]{0,600}'.preg_quote($file, '/').'/',
+                $html
+            );
+        }
+
+        $this->assertStringContainsString('basketball.webp', $html);
+        foreach (['>10<', '>25<', '>50<', '>5<'] as $number) {
+            $this->assertStringContainsString($number, $html);
+        }
     }
 
     private function attend(User $player, User $host, Carbon $when, string $sport): void

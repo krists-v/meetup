@@ -34,11 +34,12 @@ class AttendanceTest extends TestCase
         $this->assertNull(DB::table('event_user')->where('event_id', $unmarked->id)->value('attended'));
         $this->assertTrue(Schema::hasColumn('event_user', 'attended'));
 
+        $this->assertSame('Shows up 9/10', $player->fresh()->attendanceLabel());
+
         $this->actingAs($player)
             ->get(route('profile.edit'))
             ->assertOk()
-            ->assertSee('data-attendance="Shows up 9/10"', false)
-            ->assertSee('Shows up 9/10');
+            ->assertDontSee('Show-up');
     }
 
     public function test_an_explicit_yes_counts_as_showed_up(): void
@@ -58,12 +59,13 @@ class AttendanceTest extends TestCase
         $this->going($player, now()->subDays(2));
         $this->going($player, now()->subDay());
 
+        $this->assertSame('New player', $player->fresh()->attendanceLabel());
+
         $this->actingAs($player)
             ->get(route('profile.edit'))
             ->assertOk()
-            ->assertSee('data-attendance="New player"', false)
-            ->assertSee('New player')
-            ->assertDontSee('Shows up');
+            ->assertDontSee('Show-up')
+            ->assertDontSee('New player');
     }
 
     public function test_the_going_list_marks_who_shows_up_and_who_is_new(): void

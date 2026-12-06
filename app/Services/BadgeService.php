@@ -32,64 +32,64 @@ class BadgeService
                 'name' => 'First game',
                 'tier' => 'bronze',
                 'goal' => 1,
-                'detail' => 'Show up to one game. The host marks that you were there.',
-                'icon' => 'play',
+                'detail' => 'Play one game that has already happened.',
+                'icon' => 'spark-ball',
             ],
             'games_10' => [
                 'name' => '10 games',
                 'tier' => 'bronze',
                 'goal' => 10,
-                'detail' => 'Show up to 10 games.',
-                'icon' => 'hash',
+                'detail' => 'Play 10 games that have already happened.',
+                'icon' => 'streak-10',
             ],
             'games_25' => [
                 'name' => '25 games',
                 'tier' => 'silver',
                 'goal' => 25,
-                'detail' => 'Show up to 25 games.',
-                'icon' => 'hash',
+                'detail' => 'Play 25 games that have already happened.',
+                'icon' => 'streak-25',
             ],
             'games_50' => [
                 'name' => '50 games',
                 'tier' => 'gold',
                 'goal' => 50,
-                'detail' => 'Show up to 50 games.',
-                'icon' => 'hash',
+                'detail' => 'Play 50 games that have already happened.',
+                'icon' => 'streak-50',
             ],
             'host_5' => [
                 'name' => 'Host of 5',
                 'tier' => 'silver',
                 'goal' => 5,
                 'detail' => 'Host 5 games that have already happened.',
-                'icon' => 'home',
+                'icon' => 'flag-5',
             ],
             'host_10' => [
                 'name' => 'Host of 10',
                 'tier' => 'gold',
                 'goal' => 10,
                 'detail' => 'Host 10 games that have already happened.',
-                'icon' => 'home',
+                'icon' => 'flag-10',
             ],
             'early_bird' => [
                 'name' => 'Early bird',
                 'tier' => 'bronze',
                 'goal' => 1,
-                'detail' => 'Show up to a game that starts before 9:00 in Riga.',
-                'icon' => 'sun',
+                'detail' => 'Play a game that starts before 9:00 in Riga.',
+                'icon' => 'sunrise',
             ],
             'multi_sport' => [
                 'name' => 'Multi-sport',
                 'tier' => 'bronze',
                 'goal' => 3,
-                'detail' => 'Show up to games in 3 different sports.',
-                'icon' => 'layers',
+                'detail' => 'Play games in 3 different sports.',
+                'icon' => 'balls',
             ],
             'always_shows_up' => [
                 'name' => 'Always shows up',
                 'tier' => 'silver',
                 'goal' => 10,
-                'detail' => 'Show up to 10 games, with no no-shows on your record.',
-                'icon' => 'check',
+                'detail' => 'Play 10 games, with no no-shows on your record.',
+                'icon' => 'shield-check',
             ],
         ];
     }
@@ -125,6 +125,20 @@ class BadgeService
         return $badges->count() === 1
             ? 'New badge: '.$labels.'.'
             : 'New badges: '.$labels.'.';
+    }
+
+    /**
+     * @param  Collection<int, UserBadge>  $badges
+     * @return list<array{name: string, tier: string, icon: string, earned: bool}>
+     */
+    public static function tiles(Collection $badges): array
+    {
+        return $badges->map(fn (UserBadge $badge): array => [
+            'name' => $badge->label(),
+            'tier' => $badge->tier(),
+            'icon' => $badge->icon(),
+            'earned' => true,
+        ])->values()->all();
     }
 
     /**
@@ -175,7 +189,7 @@ class BadgeService
     }
 
     /**
-     * @return array{lifetime: list<array{key: string, name: string, tier: string, icon: string, detail: string, current: int, goal: int, earned: bool}>, champions: Collection<int, UserBadge>}
+     * @return array{lifetime: list<array{key: string, name: string, tier: string, icon: string, detail: string, current: int, goal: int, earned: bool, open: bool}>, champions: Collection<int, UserBadge>}
      */
     public function progress(User $user): array
     {
@@ -201,6 +215,7 @@ class BadgeService
                 'current' => min($current, $meta['goal']),
                 'goal' => $meta['goal'],
                 'earned' => $earned->contains(fn (UserBadge $badge) => $badge->badge === $key && (string) $badge->period === self::LIFETIME),
+                'open' => $key !== 'always_shows_up' || $stats['no_shows'] === 0,
             ];
         }
 
@@ -222,7 +237,7 @@ class BadgeService
             ->join('events', 'events.id', '=', 'event_user.event_id')
             ->where('event_user.user_id', $user->id)
             ->where('event_user.status', 'going')
-            ->where('events.event_date', '<=', now())
+            ->where('events.event_date', '<', now())
             ->where(function ($query) {
                 $query->whereNull('events.schedule_type')
                     ->orWhere('events.schedule_type', '!=', 'poll');
@@ -235,7 +250,7 @@ class BadgeService
                 'event_user.attended',
             ]);
 
-        $attended = $rows->filter(fn (object $row) => self::showedUp($row->attended));
+        $attended = $rows->filter(fn (object $row) => ! self::noShow($row->attended));
         $sports = $attended
             ->map(fn (object $row) => self::sportKey($row))
             ->unique()
@@ -249,18 +264,13 @@ class BadgeService
                 return Carbon::parse($row->event_date, 'Europe/Riga')->timezone('Europe/Riga')->hour < 9;
             }),
             'hosted' => $user->createdEvents()
-                ->where('event_date', '<=', now())
+                ->where('event_date', '<', now())
                 ->where(function ($query) {
                     $query->whereNull('schedule_type')
                         ->orWhere('schedule_type', '!=', 'poll');
                 })
                 ->count(),
         ];
-    }
-
-    public static function showedUp(mixed $attended): bool
-    {
-        return $attended === true || $attended === 1 || $attended === '1';
     }
 
     public static function noShow(mixed $attended): bool

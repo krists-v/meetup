@@ -23,17 +23,17 @@ class ProfileController extends Controller
         $user = $request->user();
         $user->ensureCalendarToken();
 
-        $notice = BadgeService::notice(app(BadgeService::class)->sync($user));
+        $freshBadges = app(BadgeService::class)->sync($user);
+        $notice = BadgeService::notice($freshBadges);
         if ($notice !== null) {
             $existing = session('status');
             session()->now('status', is_string($existing) && $existing !== '' ? $existing.' '.$notice : $notice);
+            session()->now('earned_awards', BadgeService::tiles($freshBadges));
         }
 
         return view('profile.edit', [
             'user' => $user,
             'blocked' => $user->blockedUsers()->orderBy('name')->get(),
-            'hostedCount' => $user->createdEvents()->count(),
-            'playedCount' => $user->attendance()['total'],
             'awards' => app(BadgeService::class)->progress($user),
         ]);
     }

@@ -51,12 +51,20 @@ class LeaderboardTest extends TestCase
         ]);
         $missed->participants()->attach($bo->id, ['status' => 'going', 'attended' => false]);
 
+        $open = Event::factory()->create([
+            'user_id' => $host->id,
+            'location' => 'Park',
+            'event_date' => Carbon::parse('2026-11-12 18:00:00', 'Europe/Riga'),
+        ]);
+        $open->participants()->attach($ada->id, ['status' => 'going', 'attended' => null]);
+
         $this->actingAs($bo)
             ->get(route('leaderboard'))
             ->assertOk()
             ->assertSee('November 2026')
             ->assertSee('Ada')
             ->assertSee('You are #2')
+            ->assertSee('3 games')
             ->assertSee('Arena')
             ->assertSee('Host');
 

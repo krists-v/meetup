@@ -22,9 +22,11 @@ class PlayerController extends Controller
         $owner = $request->user()->is($user);
 
         if ($owner) {
-            $notice = BadgeService::notice(app(BadgeService::class)->sync($user));
+            $freshBadges = app(BadgeService::class)->sync($user);
+            $notice = BadgeService::notice($freshBadges);
             if ($notice !== null) {
                 session()->now('status', $notice);
+                session()->now('earned_awards', BadgeService::tiles($freshBadges));
             }
         }
 

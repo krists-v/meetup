@@ -2060,12 +2060,8 @@ body.filters-open {
 .profile-id p { margin: 0; }
 .profile-email, .profile-meta { color: rgb(var(--ink-muted)); font-size: 0.875rem; line-height: 1.35; }
 .profile-bio { color: rgb(var(--ink)); font-size: 16px; line-height: 1.45; }
-.profile-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-width: 0; }
-.profile-stat { min-width: 0; padding: 10px 8px; border: 1px solid rgb(var(--line)); border-radius: 12px; background: white; }
-.profile-stat-value { margin: 0; color: rgb(var(--ink)); font-size: 1.125rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
-.profile-stat-label { margin: 2px 0 0; color: rgb(var(--ink-muted)); font-size: 0.875rem; font-weight: 600; line-height: 1.2; }
 .profile-sports { display: grid; gap: 8px; min-width: 0; }
-.profile-sports-label { margin: 0; color: rgb(var(--ink-muted)); font-size: 0.875rem; font-weight: 700; }
+.profile-sports h2 { margin: 0; }
 .profile-sport-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; min-width: 0; }
 .profile-sport-chip {
     display: inline-flex;
@@ -2921,8 +2917,8 @@ body:has(.venues-app) { overflow: hidden; }
 }
 .award-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 14px 12px;
 }
 .award {
     display: flex;
@@ -2930,33 +2926,129 @@ body:has(.venues-app) { overflow: hidden; }
     align-items: center;
     gap: 6px;
     text-align: center;
+    perspective: 800px;
+}
+.award.is-live {
+    padding: 8px 6px 4px;
+    border-radius: 18px;
+    background: rgb(var(--orange) / 0.12);
+}
+.award-spin {
+    display: flex;
+    transform-style: preserve-3d;
 }
 .award-tile {
-    display: grid;
-    width: 56px;
-    height: 56px;
-    place-items: center;
+    position: relative;
+    display: flex;
+    width: 64px;
+    height: 64px;
+    align-items: center;
+    justify-content: center;
     border-radius: 999px;
     color: white;
-    box-shadow: inset 0 -6px 0 rgb(0 0 0 / 0.08);
+    box-shadow: 0 8px 16px rgb(25 29 25 / 0.14);
 }
-.award-tile svg { width: 26px; height: 26px; }
-.award.is-mini { display: inline-flex; }
-.award.is-mini .award-tile {
+.award-tile::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1.5px solid rgb(255 255 255 / 0.55);
+    border-radius: inherit;
+    pointer-events: none;
+}
+.award-art {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    pointer-events: none;
+}
+.award-art-b {
+    position: absolute;
+    right: 8px;
+    bottom: 10px;
     width: 22px;
     height: 22px;
-    box-shadow: none;
 }
-.award.is-mini .award-tile svg { width: 12px; height: 12px; }
-.award-tile.is-bronze { background: #b8734a; }
-.award-tile.is-silver { background: #8b93a1; }
-.award-tile.is-gold { background: #c6a15b; }
-.award-tile.is-champion { background: rgb(var(--orange)); }
+.award-pill {
+    position: absolute;
+    right: 6px;
+    bottom: 8px;
+    min-width: 18px;
+    padding: 1px 4px;
+    border-radius: 999px;
+    background: white;
+    color: #191d19;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.2;
+    box-shadow: 0 1px 2px rgb(25 29 25 / 0.2);
+}
+.award-num {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+.award.is-mini { display: inline-flex; }
+.award.is-mini.is-live { padding: 0; background: transparent; }
+.award.is-mini .award-tile {
+    width: 20px;
+    height: 20px;
+    box-shadow: 0 1px 2px rgb(25 29 25 / 0.18);
+}
+.award.is-mini .award-tile::before { inset: 2px; border-width: 1px; }
+.award.is-mini .award-art { width: 14px; height: 14px; }
+.award.is-mini .award-art-b { right: 1px; bottom: 1px; width: 8px; height: 8px; }
+.award.is-mini .award-pill {
+    right: 0;
+    bottom: 0;
+    min-width: 0;
+    padding: 0 2px;
+    font-size: 7px;
+    line-height: 1.1;
+}
+.award.is-mini .award-num { font-size: 11px; }
+.award-tile.is-bronze { background: radial-gradient(circle at 35% 28%, #e7b08a, #b56b3c 55%, #7c4524); }
+.award-tile.is-silver { background: radial-gradient(circle at 35% 28%, #eef1f5, #9aa3b2 52%, #5e6774); }
+.award-tile.is-gold {
+    background: radial-gradient(circle at 35% 28%, #ffe7a8, #e0b44a 50%, #a57c1e);
+    color: #3d2c08;
+}
+.award-tile.is-gold::before { border-color: rgb(61 44 8 / 0.28); }
+.award-tile.is-rank {
+    background: white;
+    color: rgb(var(--ink));
+    box-shadow: none;
+    border: 1px solid rgb(var(--line));
+}
+.award-tile.is-champion {
+    margin-bottom: 6px;
+    background: radial-gradient(circle at 35% 28%, #ff8a68, #e95735 52%, #b83a1e);
+}
+.award-tile.is-champion::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: calc(50% - 9px);
+    width: 18px;
+    height: 10px;
+    background: #b83a1e;
+    clip-path: polygon(0 0, 100% 0, 78% 100%, 50% 55%, 22% 100%);
+}
+.award.is-mini .award-tile.is-champion { margin-bottom: 0; }
+.award.is-mini .award-tile.is-champion::after { display: none; }
 .award.is-locked .award-tile {
-    background: #e6e1d6;
+    background: #e4dfd4;
     color: #8a8478;
+    opacity: 0.55;
     box-shadow: none;
+    filter: grayscale(1);
 }
+.award.is-locked .award-tile::before {
+    border-style: dashed;
+    border-color: #8a8478;
+}
+.award.is-locked .award-tile.is-champion::after { display: none; }
 .award-name {
     font-size: 12px;
     font-weight: 800;
@@ -2968,6 +3060,38 @@ body:has(.venues-app) { overflow: hidden; }
     font-size: 12px;
     font-weight: 700;
     color: rgb(var(--ink-muted));
+}
+.award-next { display: grid; gap: 6px; }
+.award-next p { margin: 0; font-size: 14px; font-weight: 700; color: rgb(var(--ink)); }
+.award-bar {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(var(--line));
+}
+.award-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: rgb(var(--orange));
+}
+.toast-awards { display: flex; flex: none; gap: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+    .award.is-live .award-spin { animation: award-sway 4.5s ease-in-out infinite; }
+    .award:hover .award-spin,
+    .award:active .award-spin,
+    .award.is-new .award-spin { animation: award-flip 700ms ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .award-spin { animation: none !important; }
+}
+@keyframes award-flip {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(360deg); }
+}
+@keyframes award-sway {
+    0%, 100% { transform: rotateY(-14deg); }
+    50% { transform: rotateY(14deg); }
 }
 .profile-awards {
     display: flex;

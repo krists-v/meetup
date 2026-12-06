@@ -7,7 +7,16 @@
         filled($user->city) ? $user->city : null,
         $since ? 'Member since '.$since : null,
     ])->filter()->implode(' · ');
-    $attendance = $user->attendance();
+    $lifetime = collect($awards['lifetime']);
+    $earnedBadges = $lifetime->filter(fn ($award) => $award['earned'])->values();
+    $lockedBadges = $lifetime->reject(fn ($award) => $award['earned'])->values();
+    $earnedCount = $earnedBadges->count() + ($awards['champions']->isNotEmpty() ? 1 : 0);
+    $badgeSlots = $lifetime->count() + 1;
+    $nextBadge = $lockedBadges
+        ->filter(fn ($award) => ($award['open'] ?? true) && (int) $award['goal'] > 0)
+        ->sortByDesc(fn ($award) => $award['current'] / max(1, $award['goal']))
+        ->first();
+    $freshBadges = collect(session('earned_awards', []))->pluck('name')->all();
 @endphp
 
 <x-app-layout title="You" description="This is the name people see when you show up.">
@@ -51,38 +60,44 @@
                         <x-ui.error :messages="$errors->get('avatar')" />
                     </div>
                 </div>
-                <div class="profile-stats">
-                    <div class="profile-stat" data-attendance="{{ $user->attendanceLabel() }}">
-                        <p class="profile-stat-value">{{ $attendance['showed'] }}/{{ $attendance['total'] }}</p>
-                        <p class="profile-stat-label">Show-up</p>
-                    </div>
-                    <div class="profile-stat">
-                        <p class="profile-stat-value">{{ $hostedCount }}</p>
-                        <p class="profile-stat-label">Hosted</p>
-                    </div>
-                    <div class="profile-stat">
-                        <p class="profile-stat-value">{{ $playedCount }}</p>
-                        <p class="profile-stat-label">Played</p>
-                    </div>
-                </div>
                 <section class="profile-awards" aria-labelledby="your-badges">
-                    <div class="flex flex-wrap items-baseline justify-between gap-2">
-                        <h2 id="your-badges" class="font-display text-2xl font-normal uppercase text-ink">Badges</h2>
-                        <a class="text-sm font-bold text-ink underline underline-offset-2" href="{{ route('badges') }}">How badges work</a>
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+                        <h2 id="your-badges" class="font-display text-2xl font-normal uppercase text-ink">Badges {{ $earnedCount }}/{{ $badgeSlots }}</h2>
+                        <p class="flex flex-wrap gap-x-4 gap-y-1">
+                            <a class="text-sm font-bold text-ink underline underline-offset-2" href="{{ route('badges') }}">How badges work</a>
+                            <a class="text-sm font-bold text-ink underline underline-offset-2" href="{{ route('leaderboard') }}">This month's board</a>
+                        </p>
                     </div>
+                    @if ($nextBadge)
+                        <div class="award-next">
+                            <p>Next: {{ $nextBadge['name'] }} {{ $nextBadge['current'] }}/{{ $nextBadge['goal'] }}</p>
+                            <div
+                                class="award-bar"
+                                role="progressbar"
+                                aria-valuemin="0"
+                                aria-valuemax="{{ $nextBadge['goal'] }}"
+                                aria-valuenow="{{ $nextBadge['current'] }}"
+                                aria-label="{{ $nextBadge['name'] }}"
+                            >
+                                <span style="width: {{ (int) round(($nextBadge['current'] / max(1, $nextBadge['goal'])) * 100) }}%"></span>
+                            </div>
+                        </div>
+                    @endif
                     <div class="award-grid">
-                        @foreach ($awards['lifetime'] as $award)
-                            <x-ui.award :badge="$award" />
-                        @endforeach
                         @foreach ($awards['champions'] as $award)
+                            <x-ui.award :badge="$award" :fresh="in_array($award->label(), $freshBadges, true)" />
+                        @endforeach
+                        @foreach ($earnedBadges as $award)
+                            <x-ui.award :badge="$award" :fresh="in_array($award['name'], $freshBadges, true)" />
+                        @endforeach
+                        @foreach ($lockedBadges as $award)
                             <x-ui.award :badge="$award" />
                         @endforeach
                     </div>
-                    <a class="text-sm font-bold text-ink underline underline-offset-2" href="{{ route('leaderboard') }}">This month's board</a>
                 </section>
                 @if ($sports->isNotEmpty())
                     <div class="profile-sports">
-                        <p class="profile-sports-label">Sports</p>
+                        <h2 class="font-display text-2xl font-normal uppercase text-ink">Skill level</h2>
                         <ul class="profile-sport-list">
                             @foreach ($sports as $sport)
                                 <li class="profile-sport-chip">

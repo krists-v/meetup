@@ -61,7 +61,15 @@
             <div class="toast-item {{ $index >= 3 ? 'is-extra' : '' }}" @if ($item['auto']) data-auto-dismiss @endif>
                 <div class="toast-clip">
                     <div class="toast-card" role="status">
-                        <span class="toast-icon" aria-hidden="true"><x-ui.icon :name="$item['icon']" class="h-5 w-5" /></span>
+                        @if ($item['id'] === null && is_array(session('earned_awards')) && session('earned_awards') !== [])
+                            <span class="toast-awards">
+                                @foreach (session('earned_awards') as $award)
+                                    <x-ui.award :badge="$award" mini fresh />
+                                @endforeach
+                            </span>
+                        @else
+                            <span class="toast-icon" aria-hidden="true"><x-ui.icon :name="$item['icon']" class="h-5 w-5" /></span>
+                        @endif
                         <p>
                             {{ $item['message'] }}
                             @if ($item['href'])

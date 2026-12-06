@@ -112,8 +112,11 @@ class RosterController extends Controller
         ]);
 
         $status = $validated['attended'] ? 'Marked as showed up.' : 'Marked as a no-show.';
-        $notice = BadgeService::notice(app(BadgeService::class)->sync($user), $user->name);
+        $freshBadges = app(BadgeService::class)->sync($user);
+        $notice = BadgeService::notice($freshBadges, $user->name);
 
-        return back()->with('status', $notice === null ? $status : $status.' '.$notice);
+        return back()
+            ->with('status', $notice === null ? $status : $status.' '.$notice)
+            ->with('earned_awards', BadgeService::tiles($freshBadges));
     }
 }

@@ -105,6 +105,7 @@ class EventController extends Controller
         if ($badgeNotice !== null) {
             $existing = session('status');
             session()->now('status', is_string($existing) && $existing !== '' ? $existing.' '.$badgeNotice : $badgeNotice);
+            session()->now('earned_awards', BadgeService::tiles($freshBadges));
         }
 
         return view('dashboard', [

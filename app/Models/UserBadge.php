@@ -49,9 +49,9 @@ class UserBadge extends Model
     public function icon(): string
     {
         if (str_starts_with($this->badge, 'champion_')) {
-            return 'crown';
+            return 'trophy';
         }
 
-        return BadgeService::catalog()[$this->badge]['icon'] ?? 'star';
+        return BadgeService::catalog()[$this->badge]['icon'] ?? 'spark-ball';
     }
 }
